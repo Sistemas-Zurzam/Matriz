@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Aviso, Boton, EncabezadoPagina, Pestanas } from '@/components/ui'
-import { Avatar, Celda, Cabecera, Fila, Filtro, Insignia, Nombre, Tarjeta } from '@/components/rentabilidad'
+import { Avatar, Celda, Cabecera, Fila, Filtro, Insignia, Nombre, Tarjeta, TarjetaKpi } from '@/components/rentabilidad'
 import { DETALLES, EMPRESAS, miles, monto, porcentaje, soles, tonoVariacion, variacion, type Tono } from '@/lib/rentabilidadMuestra'
 import { cn } from '@/lib/utils'
 import iconoDescargar from '@/assets/icons/descargar.svg'
@@ -22,17 +22,8 @@ const ALTO_BARRA = 162
 
 function Kpi({ icono, titulo, valor, vs, tono }: { icono: string; titulo: string; valor: number; vs: number; tono: Tono }) {
   return (
-    <div className="flex min-w-[200px] flex-1 flex-col gap-3 rounded-[20px] border border-slate-100 bg-white p-5">
-      <div className="flex items-center gap-2.5">
-        <span className="grid size-[34px] place-items-center rounded-[10px] bg-azul-50"><img src={icono} alt="" className="size-[18px]" /></span>
-        <span className="text-sm leading-5 font-medium text-slate-600">{titulo}</span>
-      </div>
-      <div className="text-[28px] leading-10 font-semibold tracking-[-0.01em] whitespace-nowrap text-marino-950 tabular-nums">{soles(valor)}</div>
-      <div className="flex items-center gap-2">
-        <Insignia tono={tono}>{variacion(vs)}</Insignia>
-        <small className="text-xs leading-4 text-slate-400">vs. oct. 2026</small>
-      </div>
-    </div>
+    <TarjetaKpi className="min-w-[200px] flex-1" icono={<img src={icono} alt="" className="size-[18px]" />} titulo={titulo} valor={soles(valor)}
+      pie={<div className="flex items-center gap-2"><Insignia tono={tono}>{variacion(vs)}</Insignia><small className="text-xs leading-4 text-slate-400">vs. oct. 2026</small></div>} />
   )
 }
 

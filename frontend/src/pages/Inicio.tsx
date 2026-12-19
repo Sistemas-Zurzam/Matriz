@@ -3,7 +3,8 @@ import { Spinner } from '@/components/Cargando'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, Banknote, BellRing, ChevronDown, ChevronRight, Landmark, ReceiptText, Users } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
-import { Aviso } from '@/components/ui'
+import { Aviso, EncabezadoPagina } from '@/components/ui'
+import { Insignia, TarjetaKpi } from '@/components/rentabilidad'
 import { api } from '@/lib/api'
 import { importe } from '@/lib/formato'
 import { cn } from '@/lib/utils'
@@ -26,19 +27,10 @@ interface Panel {
 }
 
 function Tarjeta({ titulo, valor, nota, icono: Icono, aviso, abierta, onClick }: { titulo: string; valor: string; nota: string; icono: typeof Landmark; aviso?: string; abierta?: boolean; onClick?: () => void }) {
-  const cuerpo = (
-    <>
-      <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600"><span className="grid size-[34px] place-items-center rounded-[10px] bg-azul-50"><Icono size={18} className="text-azul-600" aria-hidden /></span>{titulo}</div>
-      <div className="mt-3 text-[28px] leading-10 font-semibold tracking-[-0.01em] tabular-nums text-marino-950">{valor}</div>
-      <div className="text-xs text-slate-400">{nota}</div>
-      {aviso && <div className="mt-1 text-xs text-amber-700">{aviso}</div>}
-      {onClick && <div className="mt-2 flex items-center gap-1 text-xs font-medium text-corp">{abierta ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{abierta ? 'Ocultar desglose' : 'Ver desglose'}</div>}
-    </>
+  return (
+    <TarjetaKpi icono={<Icono size={18} className="text-azul-600" aria-hidden />} titulo={titulo} valor={valor} nota={nota} aviso={aviso} onClick={onClick} activo={abierta}
+      pie={onClick && <span className="flex items-center gap-1 text-xs font-medium text-corp">{abierta ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{abierta ? 'Ocultar desglose' : 'Ver desglose'}</span>} />
   )
-  const base = 'rounded-[20px] border border-slate-100 bg-white p-5 text-left'
-  return onClick
-    ? <button type="button" onClick={onClick} aria-expanded={abierta} className={cn(base, 'transition hover:border-corp/40 hover:shadow-sm', abierta && 'ring-2 ring-corp/20')}>{cuerpo}</button>
-    : <div className={base}>{cuerpo}</div>
 }
 
 /** Bloque del panel que se pliega: el título lo abre o lo cierra. */
@@ -59,7 +51,7 @@ function Bloque({ id, titulo, resumen, children, inicial = true }: { id: string;
 function Detalle({ titulo, filas, enlace }: { titulo: string; filas: Desglose[]; enlace?: string }) {
   const [abierta, setAbierta] = useState<string | null>(null)
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-corp/30 bg-white">
+    <div className="mt-3 overflow-hidden rounded-[20px] border border-corp/30 bg-white">
       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm font-semibold">{titulo}{enlace && <Link to={enlace} className="text-xs font-medium text-corp hover:underline">Abrir módulo</Link>}</div>
       {filas.length === 0 && <p className="p-4 text-sm text-slate-500">Sin partidas para desglosar.</p>}
       <ul className="divide-y divide-slate-100 text-[13px]">
@@ -111,20 +103,16 @@ export default function Inicio() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <div className="mb-1.5 text-xs leading-4 font-semibold tracking-[0.06em] text-azul-600 uppercase">Dirección · Inicio</div>
-          <h1>{user.role === 'gerencia' ? 'Panel de gerencia' : `Hola, ${user.name}`}</h1>
-        <p className="mt-1.5 text-sm text-slate-600">Grupo Zurzam{p?.liquidez ? ` · corte ${p.liquidez.corte.split('-').reverse().join('/')}` : ''}</p>
-      </div>
+      <EncabezadoPagina eyebrow="Dirección · Inicio" titulo={user.role === 'gerencia' ? 'Panel de gerencia' : `Hola, ${user.name}`} subtitulo={`Grupo Zurzam${p?.liquidez ? ` · corte ${p.liquidez.corte.split('-').reverse().join('/')}` : ''}`} />
       {error && <Aviso>{error}</Aviso>}
       {!p && !error && <Spinner />}
       {p && (
         <>
           {(p.alertas.total > 0 || p.alertas.sin_revision > 0) && (
-            <section aria-label="Alertas de empresas" className="overflow-hidden rounded-xl border border-amber-200 bg-white">
-              <h2 className="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-4 py-3 font-semibold text-amber-900">
-                <AlertTriangle size={17} aria-hidden />Alertas de empresas
-                {p.alertas.total > 0 && <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-medium">{p.alertas.total}</span>}
+            <section aria-label="Alertas de empresas" className="overflow-hidden rounded-[20px] border border-slate-100 bg-white">
+              <h2 className="flex items-center gap-2 border-b border-slate-100 px-6 py-4 text-lg leading-7">
+                <AlertTriangle size={18} className="text-alerta" aria-hidden />Alertas de empresas
+                {p.alertas.total > 0 && <Insignia tono="alerta">{p.alertas.total}</Insignia>}
                 <Link to="/r/empresas?pestana=fichas" className="ml-auto text-xs font-medium text-corp hover:underline">Ver fichas</Link>
               </h2>
               <ul className="divide-y divide-slate-100 text-[13px]">
@@ -132,7 +120,7 @@ export default function Inicio() {
                   <li key={`${a.empresa_id}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
                     <span className={cn('size-2 shrink-0 rounded-full', a.nivel === 'alta' ? 'bg-red-500' : 'bg-amber-500')} aria-label={a.nivel === 'alta' ? 'Prioridad alta' : 'Prioridad media'} />
                     <span className="font-medium">{a.empresa}</span>
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{a.tipo}</span>
+                    <Insignia tono="neutro">{a.tipo}</Insignia>
                     <span className="text-slate-600">{a.detalle}</span>
                   </li>
                 ))}
@@ -162,7 +150,7 @@ export default function Inicio() {
                 <Tarjeta titulo="Asignadas a mí" icono={Users} valor={String(p.plan_accion.mias)} nota="Pendientes a su nombre" />
               </div>
               {det === 'pa' && (
-                <div className="mt-3 overflow-hidden rounded-xl border border-corp/30 bg-white">
+                <div className="mt-3 overflow-hidden rounded-[20px] border border-corp/30 bg-white">
                   <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm font-semibold">Más urgentes<Link to="/alertas" className="text-xs font-medium text-corp hover:underline">Abrir alertas</Link></div>
                   <ul className="divide-y divide-slate-100 text-[13px]">
                     {p.plan_accion.items.map((a) => <li key={a.id} className="flex flex-wrap items-center gap-x-3 px-4 py-2"><span className={cn('size-2 rounded-full', a.prioridad === 'Alta' ? 'bg-red-500' : 'bg-amber-500')} /><span className="flex-1">{a.titulo}</span><span className="text-slate-500">{a.responsable ?? 'Sin asignar'}</span><span className={cn('whitespace-nowrap', a.vencida && 'font-semibold text-red-700')}>{a.fecha_limite ? a.fecha_limite.split('-').reverse().join('/') : 'Sin fecha'}</span></li>)}
@@ -186,24 +174,24 @@ export default function Inicio() {
 
           <div className={cn('grid gap-3.5', p.grafico && p.pendientes.length >= 0 && user.role === 'gerencia' ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : '')}>
             {p.grafico && (
-              <section className="overflow-hidden rounded-xl border border-slate-100 bg-white">
-                <h2 className="border-b border-slate-100 px-4 py-3.5 font-semibold">Cobros por ventas vs costo laboral · {p.grafico.periodo}</h2>
-                <div className="p-4">
+              <section className="overflow-hidden rounded-[20px] border border-slate-100 bg-white">
+                <h2 className="px-6 pt-6 pb-2 text-lg leading-7">Cobros por ventas vs costo laboral · {p.grafico.periodo}</h2>
+                <div className="px-6 pb-6">
                   {p.grafico.empresas.length ? <Barras datos={p.grafico.empresas} /> : <p className="py-8 text-center text-slate-400">Sin datos del periodo</p>}
                   <div className="mt-3 flex gap-4 text-xs text-slate-500"><span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-corp" />Cobros por ventas</span><span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-slate-300" />Costo laboral</span></div>
                 </div>
               </section>
             )}
             {user.role === 'gerencia' && (
-              <section className="overflow-hidden rounded-xl border border-slate-100 bg-white">
-                <h2 className="flex items-center justify-between border-b border-slate-100 px-4 py-3 font-semibold">Pendientes de validar{p.total_pendientes ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">{p.total_pendientes}</span> : null}</h2>
+              <section className="overflow-hidden rounded-[20px] border border-slate-100 bg-white">
+                <h2 className="flex items-center justify-between px-6 pt-6 pb-4 text-lg leading-7">Pendientes de validar{p.total_pendientes ? <Insignia tono="alerta">{p.total_pendientes}</Insignia> : null}</h2>
                 <table className="w-full text-[13px]">
-                  <thead className="bg-slate-50 text-left text-slate-500"><tr><th className="p-2.5">Empresa</th><th className="p-2.5">Registro</th><th className="p-2.5">Detalle</th><th className="p-2.5" /></tr></thead>
+                  <thead className="text-left"><tr><th className="px-4 py-3">Empresa</th><th className="px-4 py-3">Registro</th><th className="px-4 py-3">Detalle</th><th className="px-4 py-3" /></tr></thead>
                   <tbody>
                     {p.pendientes.map((x) => (
                       <tr key={`${x.recurso}-${x.id}`} className="border-t border-slate-100">
-                        <td className="p-2.5 font-medium">{x.empresa}</td><td className="p-2.5">{x.titulo}</td><td className="p-2.5 text-slate-600">{x.detalle}</td>
-                        <td className="p-2.5 text-right whitespace-nowrap">{x.propio ? <span className="text-xs text-slate-400">Registró usted</span> : <Link to={`/r/${x.recurso}`} className="font-medium text-corp hover:underline">Revisar</Link>}</td>
+                        <td className="px-4 py-3 font-medium">{x.empresa}</td><td className="px-4 py-3">{x.titulo}</td><td className="px-4 py-3 text-slate-600">{x.detalle}</td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">{x.propio ? <span className="text-xs text-slate-400">Registró usted</span> : <Link to={`/r/${x.recurso}`} className="font-medium text-corp hover:underline">Revisar</Link>}</td>
                       </tr>
                     ))}
                     {p.pendientes.length === 0 && <tr><td colSpan={4} className="p-8 text-center text-slate-400">No hay registros por validar</td></tr>}

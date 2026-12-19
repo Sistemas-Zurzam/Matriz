@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, House, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
+import { ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { BarraCarga } from '@/components/Cargando'
@@ -36,9 +36,9 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
   const [abierta, setAbierta] = useState(() => localStorage.getItem(clave) !== '0')
   const alternar = () => setAbierta((v) => { localStorage.setItem(clave, v ? '0' : '1'); return !v })
   return (
-    <div className="mb-3">
-      <button type="button" onClick={alternar} aria-expanded={abierta} className="flex w-full items-center justify-between rounded px-3 pt-2 pb-1.5 text-left text-[11px] font-semibold tracking-[0.08em] text-azul-300 uppercase hover:text-white">
-        {titulo}<ChevronDown size={14} className={cn('transition-transform', !abierta && '-rotate-90')} aria-hidden />
+    <div className="mb-0.5">
+      <button type="button" onClick={alternar} aria-expanded={abierta} className="flex w-full items-center justify-between rounded-md px-3 pt-3.5 pb-1.5 text-left text-[11px] leading-4 font-semibold tracking-[0.08em] text-azul-300 uppercase transition hover:text-white">
+        {titulo}<ChevronDown size={12} className={cn('opacity-60 transition-transform', !abierta && '-rotate-90')} aria-hidden />
       </button>
       <div hidden={!abierta}>{children}</div>
     </div>
@@ -114,7 +114,7 @@ export default function Layout() {
       <aside className="print:hidden sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marino-950 px-4 pt-7 pb-5">
         <Marca />
         <nav className="flex-1" aria-label="Menú principal">
-          <Seccion titulo="Dirección"><Item to="/" end icono={House}>Inicio</Item>{user.role === 'gerencia' && <Item to="/rentabilidad" icono={ChartColumn}>Rentabilidad</Item>}{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
+          <Seccion titulo="Dirección"><Item to="/" end icono={LayoutDashboard}>Inicio</Item>{user.role === 'gerencia' && <Item to="/rentabilidad" icono={ChartPie}>Rentabilidad</Item>}{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
           {SECCIONES.map((sec) => {
             if (sec.titulo === 'Tesorería') return <MenuTesoreria key={sec.titulo} user={user} />
             const items = sec.recursos.filter((r) => user.menu.includes(r))

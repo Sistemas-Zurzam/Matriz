@@ -100,3 +100,30 @@ export function Celda({ children, fuerte, tono, className }: { children: ReactNo
     </div>
   )
 }
+
+/** Tarjeta KPI del diseño: chip con ícono, título, valor grande y un pie (variación o nota). Si recibe `onClick` es un botón. */
+export function TarjetaKpi({ icono, titulo, valor, pie, nota, aviso, onClick, activo, tonoValor, className }: {
+  icono: ReactNode; titulo: string; valor: string; pie?: ReactNode; nota?: string; aviso?: string
+  onClick?: () => void; activo?: boolean; tonoValor?: 'error'; className?: string
+}) {
+  const cuerpo = (
+    <>
+      <div className="flex w-full items-center gap-2.5">
+        <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-azul-50">{icono}</span>
+        <span className="text-sm leading-5 font-medium text-slate-600">{titulo}</span>
+      </div>
+      <div className={cn('text-[28px] leading-10 font-semibold tracking-[-0.01em] whitespace-nowrap tabular-nums', tonoValor === 'error' ? 'text-error' : 'text-marino-950')}>{valor}</div>
+      {(pie || nota || aviso) && (
+        <div className="flex flex-col gap-1">
+          {pie}
+          {nota && <div className="text-xs leading-4 text-slate-400">{nota}</div>}
+          {aviso && <div className="text-xs leading-4 text-amber-700">{aviso}</div>}
+        </div>
+      )}
+    </>
+  )
+  const base = cn('flex min-w-0 flex-col items-start gap-3 rounded-[20px] border border-slate-100 bg-white p-5 text-left', className)
+  return onClick
+    ? <button type="button" onClick={onClick} aria-pressed={activo} className={cn(base, 'transition hover:border-azul-600/40', activo && 'border-azul-600 ring-2 ring-azul-600/15')}>{cuerpo}</button>
+    : <div className={base}>{cuerpo}</div>
+}
