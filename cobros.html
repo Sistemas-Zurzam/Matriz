@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cobros · Zurzam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" data-active="cobros" data-user="TE|Tesorería|Cobros y cuentas"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div class="encabezado__texto">
+        <p class="eyebrow">Registro · Cobros</p>
+        <h1 class="titulo">Cobros</h1>
+        <p class="subtitulo">Qué pedido se cobró, quién lo cobró y a qué cuenta entró. Lo registra Tesorería.</p>
+      </div>
+      <div class="acciones">
+        <button class="btn"><img src="assets/icons/importar.svg" alt="">Importar</button>
+        <button class="btn btn--primario"><img src="assets/icons/mas.svg" alt="">Registrar cobro</button>
+      </div>
+    </header>
+
+    <div class="filtros">
+      <button class="filtro"><img src="assets/icons/empresa.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Empresa</span><span class="filtro__valor">Todas</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <button class="filtro"><img src="assets/icons/cuenta.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Cuenta destino</span><span class="filtro__valor">Todas</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <button class="filtro"><img src="assets/icons/calendario.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Fecha</span><span class="filtro__valor">Hoy, 17 dic. 2026</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <span class="filtros__espacio"></span>
+      <label class="buscador"><img src="assets/icons/buscar.svg" alt=""><input id="buscar" type="search" placeholder="Buscar nota de venta u operación"></label>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-cobros.svg" alt=""></div><span class="kpi__label">Cobrado hoy</span></div>
+        <div class="kpi__valor">S/ 18,640</div>
+        <div class="kpi__pie"><span class="badge">+12%</span><small>42 cobros · vs. ayer</small></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-por-conciliar.svg" alt=""></div><span class="kpi__label">Por conciliar</span></div>
+        <div class="kpi__valor">S/ 6,920</div>
+        <div class="kpi__pie"><span class="badge badge--alerta">17</span><small>17 cobros</small></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-conciliado.svg" alt=""></div><span class="kpi__label">Conciliado del mes</span></div>
+        <div class="kpi__valor">92%</div>
+        <div class="kpi__pie"><span class="badge">+4 pts</span><small>vs. noviembre</small></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-sin-operacion.svg" alt=""></div><span class="kpi__label">Sin número de operación</span></div>
+        <div class="kpi__valor">9</div>
+        <div class="kpi__pie"><span class="badge badge--error">Pendiente</span><small>Completar hoy</small></div>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <div class="tarjeta__cab">
+        <div class="tarjeta__titulos">
+          <h2 class="tarjeta__titulo">Cobros del 17 de diciembre</h2>
+          <p class="tarjeta__sub">Los que vienen del CRM o de Zazu solo se completan, no se editan</p>
+        </div>
+        <div class="tabs" id="estado">
+          <button class="tab is-active" data-tab="todos">Todos · 42</button>
+          <button class="tab" data-tab="por">Por conciliar · 17</button>
+          <button class="tab" data-tab="conc">Conciliados · 25</button>
+        </div>
+        <button class="btn btn--oscuro" id="conciliar"><img src="assets/icons/check.svg" alt="">Marcar como conciliado</button>
+      </div>
+
+      <div class="tabla" id="tabla">
+        <div class="tabla__enc" style="gap:12px">
+          <div class="celda" style="width:16px"></div>
+          <div class="celda" style="width:104px">Nota de venta</div>
+          <div class="celda flex">Empresa / marca</div>
+          <div class="celda" style="width:64px">Cobró</div>
+          <div class="celda" style="width:92px">Medio</div>
+          <div class="celda" style="width:136px">Cuenta destino</div>
+          <div class="celda" style="width:92px">N° operación</div>
+          <div class="celda der" style="width:76px">Monto</div>
+          <div class="celda" style="width:124px">Estado</div>
+          <div class="celda" style="width:56px">Origen</div>
+        </div>
+      </div>
+
+      <div class="paginacion">
+        <span class="paginacion__info" id="info"></span>
+        <button class="pag is-active">1</button><button class="pag">2</button><button class="pag">3</button><button class="pag">…</button><button class="pag">6</button>
+      </div>
+    </section>
+
+    <div class="aviso aviso--pie"><img src="assets/icons/alerta.svg" alt=""><span>Cada registro manual guarda quién lo hizo y cuándo. Un cobro sin cuenta o sin número de operación no se puede conciliar con el banco.</span></div>
+  </main>
+</div>
+
+<script src="layout.js"></script>
+<script>
+  // [nota, hora, empresa, razón, cobró, medio, cuenta, operación, monto, estado, origen, seleccionado]
+  const cobros = [
+    ["B003-004812", "09:12", "Overshark", "Overshark Peru S.A.C.", "LIVEX", "Transferencia", "BBVA Overshark ···4821", "00384712", "289.00", "conc", "CRM", false],
+    ["NV-10233", "09:30", "BRAVOS", "Import Textl Maso E.I.R.L.", "Zazu", "Contra entrega", "BBVA Bravos ···7710", "00385120", "159.90", "por", "Zazu", true],
+    ["NV-10241", "09:47", "Box Prime", "Importaciones Electrónicas", "LIVEX", "Yape", "Yape Box Prime", null, "79.90", "falta-op", "CRM", false],
+    ["NV-10248", "10:05", "Overshark Girls", "Sin empresa asignada", "Courier", "Transferencia", "BBVA Overshark ···4821", "00385577", "219.00", "por", "Manual", true],
+    ["B003-004815", "10:22", "Overshark", "Overshark Peru S.A.C.", "LIVEX", "Tarjeta · Culqi", "BBVA Overshark ···4821", "CQ-88213", "349.00", "conc", "CRM", false],
+    ["NV-10252", "10:41", "BRAVOS", "Import Textl Maso E.I.R.L.", "Zazu", "Yape", "Yape Soni", null, "129.90", "falta-op", "Zazu", false],
+    ["NV-10260", "11:03", "Box Prime", "Importaciones Electrónicas", "LIVEX", "Yape", "Yape Box Prime", "74419021", "99.90", "conc", "CRM", false],
+    ["B003-004819", "11:18", "Overshark", "Overshark Peru S.A.C.", "Courier", "Efectivo", null, null, "189.00", "falta-cuenta", "Manual", false],
+  ];
+  const ESTADO = {
+    conc: ["Conciliado", "exito"], por: ["Por conciliar", "alerta"],
+    "falta-op": ["Falta operación", "error"], "falta-cuenta": ["Falta cuenta", "error"],
+  };
+  // "Por conciliar" incluye los que aún no se pueden conciliar (faltan datos)
+  const grupo = (e) => (e === "conc" ? "conc" : "por");
+
+  const tabla = document.getElementById("tabla");
+  const sel = new Set(cobros.filter((c) => c[11]).map((c) => c[0]));
+  let tab = "todos", q = "";
+
+  function pintar() {
+    tabla.querySelectorAll(".tabla__fila").forEach((f) => f.remove());
+    const vis = cobros.filter((c) =>
+      (tab === "todos" || grupo(c[9]) === tab) &&
+      (!q || (c[0] + c[7]).toLowerCase().includes(q)));
+    tabla.insertAdjacentHTML("beforeend", vis.map((c) => {
+      const [nota, hora, emp, razon, cobro, medio, cuenta, op, monto, est, origen] = c;
+      const [txtE, tonoE] = ESTADO[est];
+      return `<div class="tabla__fila" style="gap:12px">
+        <div class="celda" style="width:16px"><button class="casilla${sel.has(nota) ? " is-on" : ""}" data-nota="${nota}" role="checkbox" aria-checked="${sel.has(nota)}" aria-label="Seleccionar ${nota}"></button></div>
+        <div class="celda" style="width:104px"><div class="bloque"><b>${nota}</b><span>${hora}</span></div></div>
+        <div class="celda flex"><div class="bloque"><b>${emp}</b><span>${razon}</span></div></div>
+        <div class="celda" style="width:64px">${cobro}</div>
+        <div class="celda" style="width:92px;white-space:nowrap">${medio}</div>
+        <div class="celda" style="width:136px">${cuenta || `<span class="alerta">Elegir cuenta</span>`}</div>
+        <div class="celda" style="width:92px">${op || `<span class="alerta">Completar</span>`}</div>
+        <div class="celda der" style="width:76px"><strong>S/ ${monto}</strong></div>
+        <div class="celda" style="width:124px">${Z.badge(txtE, tonoE, true)}</div>
+        <div class="celda" style="width:56px"><span class="origen">${origen}</span></div></div>`;
+    }).join(""));
+    document.getElementById("info").textContent =
+      `Mostrando ${vis.length} de 42 cobros · ${sel.size} seleccionado${sel.size === 1 ? "" : "s"}`;
+  }
+
+  tabla.addEventListener("click", (e) => {
+    const b = e.target.closest(".casilla");
+    if (!b) return;
+    const n = b.dataset.nota;
+    sel.has(n) ? sel.delete(n) : sel.add(n);
+    pintar();
+  });
+  Z.tabs(document.getElementById("estado"));
+  document.getElementById("estado").addEventListener("tabchange", (e) => { tab = e.detail; pintar(); });
+  document.getElementById("buscar").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); pintar(); });
+  // Marcar como conciliado: solo los seleccionados que tienen cuenta y número de operación
+  document.getElementById("conciliar").addEventListener("click", () => {
+    cobros.forEach((c) => {
+      if (sel.has(c[0]) && c[6] && c[7]) { c[9] = "conc"; sel.delete(c[0]); }
+    });
+    pintar();
+  });
+  pintar();
+</script>
+</body>
+</html>

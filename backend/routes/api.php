@@ -1,0 +1,145 @@
+<?php
+
+use App\Http\Controllers\AlertaController;
+use App\Http\Controllers\AuditoriaController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarioTesoreriaController;
+use App\Http\Controllers\CierreCajaController;
+use App\Http\Controllers\ContabilidadController;
+use App\Http\Controllers\CronogramaDeudaController;
+use App\Http\Controllers\EsquemaController;
+use App\Http\Controllers\EstadoRegistroController;
+use App\Http\Controllers\FlujoCajaController;
+use App\Http\Controllers\HistorialController;
+use App\Http\Controllers\ImportacionController;
+use App\Http\Controllers\NtvController;
+use App\Http\Controllers\PagosObservadosController;
+use App\Http\Controllers\PagosProgramadosController;
+use App\Http\Controllers\PanelController;
+use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\RelacionesController;
+use App\Http\Controllers\ReportesTesoreriaController;
+use App\Http\Controllers\ResumenTesoreriaController;
+use App\Http\Controllers\RolController;
+use App\Http\Controllers\RucPdfController;
+use App\Http\Controllers\SustentoController;
+use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\ValidacionController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('auth')->group(function () {
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    Route::middleware(['auth:api', 'sesion'])->group(function () {
+        Route::get('me', [AuthController::class, 'me']);
+        Route::post('refresh', [AuthController::class, 'refresh']);
+        Route::post('logout', [AuthController::class, 'logout']);
+        Route::post('password', [AuthController::class, 'cambiarPassword']);
+    });
+});
+
+Route::middleware(['auth:api', 'sesion'])->group(function () {
+    // Administración: solo Gerencia. Van antes del comodín {recurso}.
+    Route::middleware('rol:gerencia')->group(function () {
+        Route::get('usuarios', [UsuarioController::class, 'index']);
+        Route::post('usuarios', [UsuarioController::class, 'store']);
+        Route::put('usuarios/{usuario}', [UsuarioController::class, 'update']);
+        Route::put('usuarios/{usuario}/empresas', [UsuarioController::class, 'empresas']);
+        Route::post('usuarios/{usuario}/desactivar', [UsuarioController::class, 'desactivar']);
+        Route::post('usuarios/{usuario}/activar', [UsuarioController::class, 'activar']);
+        Route::post('usuarios/{usuario}/reset-password', [UsuarioController::class, 'resetPassword']);
+        Route::get('roles', [RolController::class, 'index']);
+        Route::post('roles', [RolController::class, 'store']);
+        Route::put('roles/{rol}', [RolController::class, 'update'])->whereNumber('rol');
+        Route::delete('roles/{rol}', [RolController::class, 'destroy'])->whereNumber('rol');
+        Route::get('auditoria', [AuditoriaController::class, 'index']);
+        Route::get('auditoria/verificar', [AuditoriaController::class, 'verificar']);
+    });
+
+    Route::post('empresas/leer-ruc', RucPdfController::class)->middleware('throttle:20,1');
+    Route::get('esquema', EsquemaController::class);
+    Route::get('panel', PanelController::class);
+    Route::get('pagos-programados', [PagosProgramadosController::class, 'index']);
+    Route::get('pagos-programados/sugeridos', [PagosProgramadosController::class, 'sugeridos']);
+    Route::post('pagos-programados/{id}/aprobar', [PagosProgramadosController::class, 'aprobar'])->whereNumber('id');
+    Route::post('pagos-programados/{id}/rechazar', [PagosProgramadosController::class, 'rechazar'])->whereNumber('id');
+    Route::post('pagos-programados/{id}/pagar', [PagosProgramadosController::class, 'pagar'])->whereNumber('id');
+    Route::get('tesoreria/resumen', ResumenTesoreriaController::class);
+    Route::get('deudas/{id}/cronograma', [CronogramaDeudaController::class, 'mostrar'])->whereNumber('id');
+    Route::post('deudas/{id}/cronograma', [CronogramaDeudaController::class, 'generar'])->whereNumber('id');
+    Route::post('deudas/{id}/cronograma/importar', [CronogramaDeudaController::class, 'importar'])->whereNumber('id');
+    Route::delete('deudas/{id}/cronograma', [CronogramaDeudaController::class, 'eliminar'])->whereNumber('id');
+    Route::put('cuotas-deuda/{id}', [CronogramaDeudaController::class, 'editar'])->whereNumber('id');
+    Route::post('cuotas-deuda/{id}/pagar', [CronogramaDeudaController::class, 'pagar'])->whereNumber('id');
+    Route::post('cuotas-deuda/{id}/revertir', [CronogramaDeudaController::class, 'revertir'])->whereNumber('id');
+    Route::get('contabilidad/estado-resultados', [ContabilidadController::class, 'estadoResultados']);
+    Route::get('contabilidad/exportar/{reporte}', [ContabilidadController::class, 'exportar']);
+    Route::get('contabilidad/cruces', [ContabilidadController::class, 'cruces']);
+    Route::post('contabilidad/cruces/alerta', [ContabilidadController::class, 'alertaCruce']);
+    Route::get('contabilidad/cierres', [ContabilidadController::class, 'cierres']);
+    Route::post('contabilidad/cierres', [ContabilidadController::class, 'cerrarMes']);
+    Route::post('contabilidad/cierres/reabrir', [ContabilidadController::class, 'reabrirMes']);
+    Route::get('contabilidad/flujo-efectivo', [ContabilidadController::class, 'flujoEfectivo']);
+    Route::get('contabilidad/situacion-financiera', [ContabilidadController::class, 'situacionFinanciera']);
+    Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
+    Route::get('ntv/conciliacion', [NtvController::class, 'index']);
+    Route::get('ntv/conciliacion/{ntv}', [NtvController::class, 'detalle'])->where('ntv', '.+');
+    Route::post('ntv/importar', [NtvController::class, 'importar'])->middleware('throttle:20,1');
+    Route::post('ntv/conciliar', [NtvController::class, 'conciliar'])->middleware('throttle:20,1');
+    Route::get('alertas', [AlertaController::class, 'index']);
+    Route::get('alertas/responsables', [AlertaController::class, 'responsables']);
+    Route::post('alertas', [AlertaController::class, 'store']);
+    Route::put('alertas/{id}/asignar', [AlertaController::class, 'asignar'])->whereNumber('id');
+    Route::post('alertas/{id}/regularizar', [AlertaController::class, 'regularizar'])->whereNumber('id');
+    Route::post('alertas/{id}/validar', [AlertaController::class, 'validar'])->whereNumber('id');
+    Route::post('alertas/{id}/rechazar', [AlertaController::class, 'rechazar'])->whereNumber('id');
+    Route::get('flujo-caja', [FlujoCajaController::class, 'show']);
+    Route::post('flujo-caja/importar', [FlujoCajaController::class, 'importar'])->middleware('throttle:20,1');
+    Route::post('flujo-caja/clasificar', [FlujoCajaController::class, 'clasificar']);
+    Route::post('flujo-caja/cerrar', [FlujoCajaController::class, 'cerrar']);
+    Route::post('flujo-caja/reabrir', [FlujoCajaController::class, 'reabrir']);
+    Route::get('pagos-observados', [PagosObservadosController::class, 'index']);
+    Route::get('pagos-observados/ajustes', [PagosObservadosController::class, 'ajustes']);
+    Route::post('pagos-observados/plan-accion', [PagosObservadosController::class, 'planAccion']);
+    Route::put('pagos-observados/ajustes', [PagosObservadosController::class, 'guardarAjustes']);
+    Route::post('pagos-observados/{id}/sustentar', [PagosObservadosController::class, 'sustentar'])->whereNumber('id');
+    Route::post('pagos-observados/{id}/archivo', [PagosObservadosController::class, 'archivo'])->whereNumber('id')->middleware('throttle:60,1');
+    Route::post('pagos-observados/{id}/conforme', [PagosObservadosController::class, 'conforme'])->whereNumber('id');
+    Route::post('pagos-observados/{id}/reabrir', [PagosObservadosController::class, 'reabrir'])->whereNumber('id');
+    Route::get('tesoreria/antiguedad', [ReportesTesoreriaController::class, 'antiguedad']);
+    Route::get('tesoreria/conciliacion', [ReportesTesoreriaController::class, 'conciliacion']);
+    Route::get('tesoreria/reporte', [ReportesTesoreriaController::class, 'excel']);
+    Route::post('tesoreria/partidas', [ReportesTesoreriaController::class, 'crearPartida']);
+    Route::post('tesoreria/partidas/{id}/conciliar', [ReportesTesoreriaController::class, 'conciliarPartida'])->whereNumber('id');
+    Route::delete('tesoreria/partidas/{id}', [ReportesTesoreriaController::class, 'quitarPartida'])->whereNumber('id');
+    Route::get('cierre-caja', [CierreCajaController::class, 'show']);
+    Route::post('cierre-caja/saldos', [CierreCajaController::class, 'guardar']);
+    Route::post('cierre-caja/enviar', [CierreCajaController::class, 'enviar']);
+    Route::post('cierre-caja/observar', [CierreCajaController::class, 'observar']);
+    Route::post('cierre-caja/aprobar', [CierreCajaController::class, 'aprobar']);
+    Route::post('cierre-caja/validar', [CierreCajaController::class, 'validar']);
+    Route::post('cierre-caja/reabrir', [CierreCajaController::class, 'reabrir']);
+    Route::get('relaciones', RelacionesController::class);
+    Route::get('importaciones', [ImportacionController::class, 'index']);
+    Route::post('importaciones', [ImportacionController::class, 'store'])->middleware('throttle:20,1');
+    Route::post('importaciones/{id}/revertir', [ImportacionController::class, 'revertir'])->whereNumber('id');
+
+    Route::prefix('{recurso}')->group(function () {
+        Route::get('/', [RegistroController::class, 'index']);
+        Route::post('/', [RegistroController::class, 'store']);
+        Route::get('exportar', [RegistroController::class, 'exportar']);
+        Route::get('{id}', [RegistroController::class, 'show'])->whereNumber('id');
+        Route::put('{id}', [RegistroController::class, 'update'])->whereNumber('id');
+        Route::delete('{id}', [RegistroController::class, 'destroy'])->whereNumber('id');
+        Route::get('{id}/historial', HistorialController::class)->whereNumber('id');
+        Route::post('{id}/sustento', [SustentoController::class, 'subir'])->whereNumber('id')->middleware('throttle:60,1');
+        Route::get('{id}/sustento', [SustentoController::class, 'descargar'])->whereNumber('id');
+        Route::delete('{id}/sustento', [SustentoController::class, 'quitar'])->whereNumber('id');
+        Route::post('{id}/enviar', [EstadoRegistroController::class, 'enviar'])->whereNumber('id');
+        Route::post('{id}/observar', [EstadoRegistroController::class, 'observar'])->whereNumber('id');
+        Route::post('{id}/aprobar', [EstadoRegistroController::class, 'aprobar'])->whereNumber('id');
+        Route::post('{id}/cerrar', [EstadoRegistroController::class, 'cerrar'])->whereNumber('id');
+        Route::post('{id}/validar', [ValidacionController::class, 'validar'])->whereNumber('id');
+        Route::post('{id}/reabrir', [ValidacionController::class, 'reabrir'])->whereNumber('id');
+    });
+});

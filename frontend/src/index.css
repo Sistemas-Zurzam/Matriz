@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Paleta "Zurzam — Identidad de marca" */
+  --color-marino-950: #031c36;
+  --color-marino-900: #0a2a4d;
+  --color-marino-800: #183553;
+  --color-marino-700: #1f4574;
+  --color-corp: #125ba3;
+  --color-corp-claro: #4a8bd0;
+  --color-azul-50: #eef5fc;
+  --color-azul-100: #dcebfa;
+  --color-azul-200: #b5d3f2;
+  --color-azul-300: #7fb0e3;
+  --color-azul-400: #4a8bd0;
+  --color-azul-600: #125ba3;
+  /* Neutros de la marca en lugar del slate por defecto */
+  --color-slate-50: #f6f8fb;
+  --color-slate-100: #edf1f6;
+  --color-slate-200: #d9e0e8;
+  --color-slate-300: #c3ccd7;
+  --color-slate-400: #8a97a8;
+  --color-slate-500: #6b7889;
+  --color-slate-600: #4b5869;
+  --color-slate-700: #354253;
+  --color-slate-800: #1e2a38;
+  --color-slate-900: #031c36;
+  --color-exito: #1e8e5a;
+  --color-alerta: #e0a100;
+  --color-error: #d64545;
+  --color-emerald-50: #eef8f3;
+  --color-emerald-100: #dff1e8;
+  --color-emerald-200: #bfe3d1;
+  --color-emerald-300: #8fcdb0;
+  --color-emerald-600: #1e8e5a;
+  --color-emerald-700: #1e8e5a;
+  --color-emerald-800: #176f46;
+  --color-amber-50: #fdf8e8;
+  --color-amber-100: #faf0cf;
+  --color-amber-200: #f3dfa0;
+  --color-amber-300: #e9c75c;
+  --color-amber-600: #b98600;
+  --color-amber-700: #a87900;
+  --color-amber-800: #8a6400;
+  --color-red-50: #fdf1f1;
+  --color-red-100: #fadfdf;
+  --color-red-200: #f3c0c0;
+  --color-red-300: #e99a9a;
+  --color-red-600: #d64545;
+  --color-red-700: #d64545;
+  --color-red-800: #b23636;
+  --color-blue-50: #eef5fc;
+  --color-blue-100: #dcebfa;
+  --color-blue-200: #b5d3f2;
+  --color-blue-600: #125ba3;
+  --color-blue-700: #125ba3;
+  --color-blue-800: #0e4d8c;
+  --color-sky-100: #dcebfa;
+  --color-sky-800: #125ba3;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: #1e2a38;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Títulos de página y de tarjeta con la tipografía de marca */
+main h1 { font-family: var(--font-titulo); font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.01em; color: #031c36; }
+main h2 { font-family: var(--font-titulo); font-weight: 600; letter-spacing: -0.005em; color: #031c36; }
+/* Encabezado de tabla: fila gris suave, 11 px en mayúsculas */
+main thead { background: #f6f8fb; }
+main thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #8a97a8; }
+main thead tr th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+main thead tr th:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+/* «PDF»: se imprime solo el contenido, sin menú ni botones. */
+@media print {
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
+
+/* Ficha en PDF: al imprimir una ficha se oculta la aplicación y solo sale la ventana abierta. */
+@media print {
+  html.imprimiendo #root {
+    display: none !important;
+  }
+  html.imprimiendo .modal-raiz {
+    position: static !important;
+    display: block !important;
+    background: none !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+  }
+  html.imprimiendo .modal-panel {
+    max-height: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+  html.imprimiendo .modal-cuerpo {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  html.imprimiendo section {
+    break-inside: avoid;
+  }
+}
+
+@keyframes barra-carga { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+.barra-carga { animation: barra-carga 1.1s ease-in-out infinite; }
+
+/* Campos: foco con el azul de marca */
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: #125ba3; box-shadow: 0 0 0 3px #125ba31a; }
+.modal-panel h2 { font-family: var(--font-titulo); font-weight: 600; color: #031c36; }

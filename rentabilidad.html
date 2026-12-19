@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rentabilidad por empresa y área · Zurzam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" data-active="rentabilidad" data-user="GG|Gerencia General|Ve todas las empresas"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div class="encabezado__texto">
+        <p class="eyebrow">Análisis · Rentabilidad</p>
+        <h1 class="titulo">LIVEX AGENCY</h1>
+        <p class="subtitulo">Rentabilidad por área. Ingresos, costos directos, personal y gastos en soles.</p>
+      </div>
+      <div class="acciones">
+        <button class="btn"><img src="assets/icons/descargar.svg" alt="">Excel</button>
+        <button class="btn"><img src="assets/icons/pdf.svg" alt="">PDF</button>
+      </div>
+    </header>
+
+    <div class="filtros">
+      <button class="filtro"><img src="assets/icons/empresa.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Empresa</span><span class="filtro__valor">LIVEX AGENCY</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <button class="filtro"><img src="assets/icons/area.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Área</span><span class="filtro__valor">Todas</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <button class="filtro"><img src="assets/icons/calendario.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Periodo</span><span class="filtro__valor">Noviembre 2026</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <button class="filtro"><img src="assets/icons/comparar.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Comparar con</span><span class="filtro__valor">Octubre 2026</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <span class="filtros__espacio"></span>
+      <div class="tabs" id="periodo">
+        <button class="tab is-active" data-tab="mes">Mes</button>
+        <button class="tab" data-tab="trimestre">Trimestre</button>
+        <button class="tab" data-tab="anio">Año</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-cobros.svg" alt=""></div><span class="kpi__label">Ingresos</span></div>
+        <div class="kpi__valor">S/ 612,400</div>
+        <div class="kpi__pie"><span class="badge">+6.2%</span><small>vs. oct. 2026</small></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-costos.svg" alt=""></div><span class="kpi__label">Costos directos</span></div>
+        <div class="kpi__valor">S/ 334,800</div>
+        <div class="kpi__pie"><span class="badge badge--alerta">+4.1%</span><small>vs. oct. 2026</small></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-personal.svg" alt=""></div><span class="kpi__label">Costo de personal</span></div>
+        <div class="kpi__valor">S/ 78,200</div>
+        <div class="kpi__pie"><span class="badge badge--neutro">+0.8%</span><small>vs. oct. 2026</small></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__cab"><div class="kpi__chip"><img src="assets/icons/kpi-utilidad.svg" alt=""></div><span class="kpi__label">Utilidad · margen 21.7%</span></div>
+        <div class="kpi__valor">S/ 132,900</div>
+        <div class="kpi__pie"><span class="badge">+11.5%</span><small>vs. oct. 2026</small></div>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <div class="tarjeta__cab">
+        <div class="tarjeta__titulos">
+          <h2 class="tarjeta__titulo">Rentabilidad por área</h2>
+          <p class="tarjeta__sub">Noviembre 2026 comparado con octubre 2026</p>
+        </div>
+        <div class="tabs" id="vista">
+          <button class="tab is-active" data-tab="tabla">Tabla</button>
+          <button class="tab" data-tab="grafico">Gráfico</button>
+        </div>
+      </div>
+      <div class="tabla" id="tabla">
+        <div class="tabla__enc">
+          <div class="celda flex">Área</div>
+          <div class="celda der" style="width:100px">Ingresos</div>
+          <div class="celda der" style="width:120px">Costos directos</div>
+          <div class="celda der" style="width:90px">Personal</div>
+          <div class="celda der" style="width:90px">Gastos</div>
+          <div class="celda der" style="width:100px">Utilidad</div>
+          <div class="celda der" style="width:120px">Margen</div>
+          <div class="celda der" style="width:80px">vs. oct.</div>
+        </div>
+      </div>
+      <div class="barras-graf" id="grafico-areas" hidden style="min-height:220px"></div>
+    </section>
+
+    <section class="fila-tarjetas">
+      <article class="tarjeta">
+        <div class="tarjeta__cab">
+          <div class="tarjeta__titulos">
+            <h2 class="tarjeta__titulo">Utilidad mensual</h2>
+            <p class="tarjeta__sub">Últimos 6 meses · miles de soles</p>
+          </div>
+          <div class="leyenda">
+            <span><i style="background:var(--azul-600)"></i>Mes elegido</span>
+            <span><i style="background:var(--azul-300)"></i>Comparación</span>
+            <span><i style="background:var(--azul-100)"></i>Otros meses</span>
+          </div>
+        </div>
+        <div class="barras-graf" id="utilidad"></div>
+      </article>
+
+      <article class="tarjeta fija-400">
+        <div class="tarjeta__cab">
+          <div class="tarjeta__titulos">
+            <h2 class="tarjeta__titulo">Composición del costo</h2>
+            <p class="tarjeta__sub">Total S/ 479,500</p>
+          </div>
+        </div>
+        <div class="pila"><i style="flex:243;background:var(--marino)"></i><i style="flex:57;background:var(--azul-600)"></i><i style="flex:48;background:var(--azul-300)"></i></div>
+        <div>
+          <div class="comp"><i style="background:var(--marino)"></i><span>Costos directos</span><b>S/ 334,800</b><small>69.9%</small></div>
+          <div class="comp"><i style="background:var(--azul-600)"></i><span>Costo de personal</span><b>S/ 78,200</b><small>16.3%</small></div>
+          <div class="comp"><i style="background:var(--azul-300)"></i><span>Gastos</span><b>S/ 66,500</b><small>13.9%</small></div>
+        </div>
+        <div class="aviso"><img src="assets/icons/alerta.svg" alt=""><span>Marketing es el área de soporte que más cuesta: 41% de los gastos.</span></div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script src="layout.js"></script>
+<script>
+  Z.tabs(document.getElementById("periodo"));
+  Z.tabs(document.getElementById("vista"));
+
+  // [sigla, área, descripción, ingresos, costos, personal, gastos, utilidad, margen, vsOct, tonoVs]
+  const areas = [
+    ["VE", "Ventas", "Ecommerce de las 4 marcas", "448,200", "236,500", "32,100", "18,400", "161,200", "36.0%", "+7.9%", "exito"],
+    ["MK", "Marketplace", "Plataformas externas", "164,200", "98,300", "9,800", "6,900", "49,200", "30.0%", "+12.3%", "exito"],
+    ["MA", "Marketing", "Pauta en Meta Ads", null, null, "14,600", "32,800", "−47,400", null, "−4.2%", "error"],
+    ["AC", "Atención al cliente", "Postventa y devoluciones", null, null, "12,300", "2,100", "−14,400", null, "+1.0%", "exito"],
+    ["AD", "Administración", "Oficina y servicios", null, null, "9,400", "6,300", "−15,700", null, "−0.5%", "error"],
+  ];
+  const dash = `<span class="vacio">—</span>`;
+  document.getElementById("tabla").insertAdjacentHTML("beforeend", areas.map(([s, n, d, i, c, p, g, u, m, v, t]) => `
+    <div class="tabla__fila">
+      <div class="celda celda--emp flex"><div class="avatar-emp">${s}</div><div class="bloque"><b>${n}</b><span>${d}</span></div></div>
+      <div class="celda der" style="width:100px">${i || dash}</div>
+      <div class="celda der" style="width:120px">${c || dash}</div>
+      <div class="celda der" style="width:90px">${p}</div>
+      <div class="celda der" style="width:90px">${g}</div>
+      <div class="celda der" style="width:100px">${u.startsWith("−") ? `<span class="neg">${u}</span>` : `<strong>${u}</strong>`}</div>
+      <div class="celda der" style="width:120px">${m || Z.badge("Área de soporte", "neutro")}</div>
+      <div class="celda der" style="width:80px">${Z.badge(v, t)}</div>
+    </div>`).join("") + `
+    <div class="tabla__fila is-total">
+      <div class="celda flex"><div class="bloque"><b>Total LIVEX AGENCY</b><span>5 áreas</span></div></div>
+      <div class="celda der" style="width:100px"><strong>612,400</strong></div>
+      <div class="celda der" style="width:120px"><strong>334,800</strong></div>
+      <div class="celda der" style="width:90px"><strong>78,200</strong></div>
+      <div class="celda der" style="width:90px"><strong>66,500</strong></div>
+      <div class="celda der" style="width:100px"><strong>132,900</strong></div>
+      <div class="celda der" style="width:120px"><strong>21.7%</strong></div>
+      <div class="celda der" style="width:80px">${Z.badge("+11.5%")}</div>
+    </div>`);
+
+  // Alterna Tabla / Gráfico: el gráfico muestra utilidad por área (miles de soles)
+  const graf = document.getElementById("grafico-areas");
+  const utilAreas = [["Ventas", 161.2], ["Marketplace", 49.2], ["Marketing", -47.4], ["Atención", -14.4], ["Admin.", -15.7]];
+  graf.innerHTML = utilAreas.map(([n, v]) => `
+    <div class="barras-graf__col">
+      <span class="barras-graf__val">${v < 0 ? "−" : ""}S/ ${Math.abs(v).toFixed(1)}k</span>
+      <div class="barra barra--ancha" style="height:${Math.max(6, Math.abs(v) * 1.1)}px;background:${v < 0 ? "var(--error)" : "var(--azul-600)"}"></div>
+      <span class="barras-graf__lab">${n}</span>
+    </div>`).join("");
+  document.getElementById("vista").addEventListener("tabchange", (e) => {
+    const verGrafico = e.detail === "grafico";
+    document.getElementById("tabla").hidden = verGrafico;
+    graf.hidden = !verGrafico;
+  });
+
+  // Utilidad mensual: [mes, etiqueta, alto, color]
+  const meses = [
+    ["Jun", "S/ 98k", 119, "azul-100"], ["Jul", "S/ 104k", 126, "azul-100"], ["Ago", "S/ 111k", 135, "azul-100"],
+    ["Set", "S/ 108k", 131, "azul-100"], ["Oct", "S/ 119k", 145, "azul-300"], ["Nov", "S/ 133k", 162, "azul-600"],
+  ];
+  document.getElementById("utilidad").innerHTML = meses.map(([m, v, h, c]) => `
+    <div class="barras-graf__col">
+      <span class="barras-graf__val" style="color:${c === "azul-100" ? "var(--neutro-400)" : "var(--texto-titulo)"}">${v}</span>
+      <div class="barra barra--ancha" style="height:${h}px;background:var(--${c})"></div>
+      <span class="barras-graf__lab">${m}</span>
+    </div>`).join("");
+</script>
+</body>
+</html>

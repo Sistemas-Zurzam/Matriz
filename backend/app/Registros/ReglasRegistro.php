@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Registros;
+
+use Illuminate\Validation\Rule;
+
+/** Reglas de validación de un recurso: las del catálogo más las claves únicas; en edición todas pasan a «sometimes». */
+final class ReglasRegistro
+{
+    public function para(array $def, string $recurso, ?int $id = null, bool $parcial = false): array
+    {
+        $reglas = $def['reglas'];
+        $unico = ['empresas' => 'ruc', 'transferencias-internas' => 'referencia', 'marcas' => 'nombre'][$recurso] ?? null;
+        if ($recurso === 'catalogos') {
+            $reglas['nombre'][] = Rule::unique('catalogos', 'nombre')->where('tipo', request()->input('tipo'))->ignore($id);
+        }
+        if ($recurso === 'plan-cuentas') {
+            $reglas['codigo'][] = Rule::unique('plan_cuentas', 'codigo')->ignore($id);
+        }
+        if ($recurso === 'cuentas') {
+            $reglas['nombre'][] = Rule::unique('cuentas', 'nombre')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
+        }
+        if ($recurso === 'saldos-diarios') {
+            $reglas['fecha'][] = Rule::unique('saldos_diarios', 'fecha')->where('cuenta_id', request()->input('cuenta_id'))->ignore($id);
+        }
+        if ($recurso === 'reglas-categoria') {
+            $reglas['texto'][] = Rule::unique('reglas_categoria', 'texto')->ignore($id);
+        }
+        if ($recurso === 'personas') {
+            $reglas['documento_identidad'][] = Rule::unique('personas', 'documento_identidad')->ignore($id);
+        }
+        if ($unico) {
+            $reglas[$unico][] = Rule::unique((new $def['modelo'])->getTable(), $unico)->ignore($id);
+        }
+
+        return $parcial ? array_map(fn ($r) => array_merge(['sometimes'], $r), $reglas) : $reglas;
+    }
+}

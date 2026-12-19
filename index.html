@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio · Zurzam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" data-active="inicio" data-user="GG|Gerencia General|Ve todas las empresas"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div class="encabezado__texto">
+        <p class="eyebrow">Análisis · Inicio</p>
+        <h1 class="titulo">Rentabilidad del grupo</h1>
+        <p class="subtitulo">Ingresos, costos y utilidad de todas las empresas. Montos en soles.</p>
+      </div>
+      <div class="acciones">
+        <button class="btn-icono" aria-label="Notificaciones"><img src="assets/icons/campana.svg" alt=""></button>
+        <button class="btn"><img src="assets/icons/descargar.svg" alt="">Exportar</button>
+      </div>
+    </header>
+
+    <div class="filtros">
+      <button class="filtro"><img src="assets/icons/empresa.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Empresa</span><span class="filtro__valor">Todas</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <button class="filtro"><img src="assets/icons/area.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Área</span><span class="filtro__valor">Todas</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <button class="filtro"><img src="assets/icons/calendario.svg" alt="">
+        <span class="filtro__texto"><span class="filtro__label">Periodo</span><span class="filtro__valor">Noviembre 2026</span></span>
+        <img src="assets/icons/chevron-abajo.svg" alt=""></button>
+      <span class="filtros__espacio"></span>
+      <span class="filtros__nota">Actualizado hoy, 8:40 a. m. · CRM LIVEX, Zazu y ERP</span>
+    </div>
+
+    <section class="hero">
+      <img class="hero__anillo hero__anillo--1" src="assets/decor-anillo-1.svg" alt="">
+      <img class="hero__anillo hero__anillo--2" src="assets/decor-anillo-2.svg" alt="">
+      <div class="hero__principal">
+        <p class="hero__label">Utilidad del grupo · noviembre 2026</p>
+        <p class="hero__valor">S/ 237,800</p>
+        <div class="hero__badges">
+          <span class="badge">+8.4% vs. oct. 2026</span>
+          <span class="badge">+21.6% vs. nov. 2025</span>
+        </div>
+        <p class="hero__nota">Margen 18.9%. No incluye Outsourcing Zurzam porque le falta el costo de personal.</p>
+      </div>
+      <div class="hero__stat">
+        <span class="hero__stat-label">Ingresos</span>
+        <span class="hero__stat-valor">S/ 1,284,500</span>
+        <span class="hero__stat-var"><img src="assets/icons/sube.svg" alt="">+5.1% vs. oct.</span>
+      </div>
+      <div class="hero__stat">
+        <span class="hero__stat-label">Costos y gastos</span>
+        <span class="hero__stat-valor">S/ 846,200</span>
+        <span class="hero__stat-var"><img src="assets/icons/sube.svg" alt="">+3.8% vs. oct.</span>
+      </div>
+      <div class="hero__stat">
+        <span class="hero__stat-label">Costo de personal</span>
+        <span class="hero__stat-valor">S/ 214,800</span>
+        <span class="hero__stat-var"><img src="assets/icons/sube.svg" alt="">+1.2% vs. oct.</span>
+      </div>
+    </section>
+
+    <section class="fila-tarjetas">
+      <article class="tarjeta">
+        <div class="tarjeta__cab">
+          <div class="tarjeta__titulos">
+            <h2 class="tarjeta__titulo">Ingresos vs. costos por empresa</h2>
+            <p class="tarjeta__sub">Miles de soles · noviembre 2026</p>
+          </div>
+          <div class="leyenda">
+            <span><i style="background:var(--azul-600)"></i>Ingresos</span>
+            <span><i style="background:var(--azul-200)"></i>Costos + personal</span>
+          </div>
+        </div>
+        <div class="barras-graf" id="grafico"></div>
+      </article>
+
+      <article class="tarjeta fija-380">
+        <div class="tarjeta__cab">
+          <div class="tarjeta__titulos">
+            <h2 class="tarjeta__titulo">Margen por empresa</h2>
+            <p class="tarjeta__sub">Utilidad ÷ ingresos</p>
+          </div>
+        </div>
+        <div id="margenes" style="display:flex;flex-direction:column;gap:18px"></div>
+      </article>
+    </section>
+
+    <section class="tarjeta">
+      <div class="tarjeta__cab">
+        <div class="tarjeta__titulos">
+          <h2 class="tarjeta__titulo">Detalle por empresa</h2>
+          <p class="tarjeta__sub">Abre una empresa para ver sus áreas</p>
+        </div>
+        <a class="btn" href="rentabilidad.html"><img src="assets/icons/flecha-diagonal.svg" alt="">Ver rentabilidad por área</a>
+      </div>
+      <div class="tabla" id="tabla">
+        <div class="tabla__enc">
+          <div class="celda flex">Empresa</div>
+          <div class="celda der" style="width:96px">Ingresos</div>
+          <div class="celda der" style="width:96px">Costos</div>
+          <div class="celda der" style="width:88px">Personal</div>
+          <div class="celda der" style="width:96px">Utilidad</div>
+          <div class="celda der" style="width:64px">Margen</div>
+          <div class="celda der" style="width:80px">vs. mes</div>
+          <div class="celda der" style="width:80px">vs. año</div>
+          <div class="celda der" style="width:36px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="layout.js"></script>
+<script>
+  // Gráfico de barras: [empresa, etiqueta, alto ingresos, alto costos]
+  const barras = [
+    ["LIVEX", "S/ 612k", 201, 157], ["Overshark", "S/ 285k", 94, 70], ["BRAVOS", "S/ 142k", 47, 39],
+    ["Box Prime", "S/ 97k", 32, 28], ["ZAZU", "S/ 119k", 39, 40], ["Outsourcing", "S/ 30k", 10, 14],
+  ];
+  document.getElementById("grafico").innerHTML = barras.map(([n, v, a, b]) => `
+    <div class="barras-graf__col">
+      <span class="barras-graf__val">${v}</span>
+      <div class="barras-graf__grupo">
+        <div class="barra" style="height:${a}px;background:var(--azul-600)"></div>
+        <div class="barra" style="height:${b}px;background:var(--azul-200)"></div>
+      </div>
+      <span class="barras-graf__lab">${n}</span>
+    </div>`).join("");
+
+  // Margen por empresa: [nombre, texto, % ancho, color]
+  const margenes = [
+    ["Overshark", "25.0%", 25.0, "var(--exito)"], ["LIVEX AGENCY", "21.7%", 21.7, "var(--azul-600)"],
+    ["BRAVOS", "17.4%", 17.4, "var(--azul-600)"], ["Box Prime", "13.4%", 13.4, "var(--azul-400)"],
+    ["ZAZU", "−3.3%", 3.3, "var(--error)", true],
+  ];
+  const escala = 100 / 27.6; // 25% llena ~91% de la pista, igual que el diseño
+  document.getElementById("margenes").innerHTML = margenes.map(([n, t, p, c, neg]) => `
+    <div class="margen">
+      <div class="margen__linea"><span>${n}</span><b${neg ? ' style="color:var(--error)"' : ""}>${t}</b></div>
+      <div class="pista"><i style="width:${(p * escala).toFixed(1)}%;background:${c}"></i></div>
+    </div>`).join("") + `
+    <div class="margen">
+      <div class="margen__linea"><span>Outsourcing Zurzam</span>${Z.badge("Incompleto", "alerta", true)}</div>
+      <div class="pista"><i style="width:2%;background:var(--neutro-200)"></i></div>
+    </div>`;
+
+  // Tabla: [sigla, nombre, sub, ingresos, costos, personal, utilidad, margen, vsMes, vsAño]
+  const filas = [
+    ["LA", "LIVEX AGENCY", "Ecommerce · 4 marcas", "612,400", "401,300", "78,200", "132,900", "21.7%", "+6.2%", "+18.0%"],
+    ["OS", "Overshark", "Overshark Peru S.A.C.", "284,600", "182,100", "31,400", "71,100", "25.0%", "+9.8%", "+31.2%"],
+    ["BR", "BRAVOS", "Import Textl Maso E.I.R.L.", "142,300", "98,700", "18,900", "24,700", "17.4%", "−3.1%", "+4.5%"],
+    ["BP", "Box Prime", "Importaciones Electrónicas del Perú S.A.C.", "96,800", "71,200", "12,600", "13,000", "13.4%", "+2.4%", "+9.0%"],
+    ["ZZ", "ZAZU", "Logística", "118,900", "64,500", "58,300", "−3,900", "−3.3%", "−12.5%", "−20.1%"],
+  ];
+  const tono = (t) => (t.startsWith("−") ? "error" : "exito");
+  const chev = `<button class="btn-icono" aria-label="Abrir empresa"><img src="assets/icons/chevron-derecha.svg" alt=""></button>`;
+  const html = filas.map(([s, n, sub, i, c, p, u, m, vm, va]) => {
+    const neg = u.startsWith("−");
+    return `<div class="tabla__fila">
+      <div class="celda celda--emp flex"><div class="avatar-emp">${s}</div>
+        <div class="bloque"><b>${n}</b><span>${sub}</span></div></div>
+      <div class="celda der" style="width:96px">${i}</div>
+      <div class="celda der" style="width:96px">${c}</div>
+      <div class="celda der" style="width:88px">${p}</div>
+      <div class="celda der" style="width:96px">${neg ? `<span class="neg">${u}</span>` : `<strong>${u}</strong>`}</div>
+      <div class="celda der" style="width:64px">${neg ? `<span style="color:var(--error)">${m}</span>` : m}</div>
+      <div class="celda der" style="width:80px">${Z.badge(vm, tono(vm))}</div>
+      <div class="celda der" style="width:80px">${Z.badge(va, tono(va))}</div>
+      <div class="celda der" style="width:36px">${chev}</div></div>`;
+  }).join("") + `
+    <div class="tabla__fila">
+      <div class="celda celda--emp flex"><div class="avatar-emp is-alerta">OZ</div>
+        <div class="bloque"><b>Outsourcing Zurzam</b><span>Outsourcing Zurzam SAC</span></div></div>
+      <div class="celda der" style="width:96px">29,500</div>
+      <div class="celda der" style="width:96px">28,400</div>
+      <div class="celda der" style="width:88px"><span class="alerta">Falta</span></div>
+      <div class="celda der" style="width:96px">${Z.badge("Incompleto", "alerta", true)}</div>
+      <div class="celda der" style="width:64px"><span class="vacio">—</span></div>
+      <div class="celda der" style="width:80px"><span class="vacio">—</span></div>
+      <div class="celda der" style="width:80px"><span class="vacio">—</span></div>
+      <div class="celda der" style="width:36px">${chev}</div></div>
+    <div class="tabla__fila is-total">
+      <div class="celda flex"><div class="bloque"><b>Total grupo</b><span>6 empresas</span></div></div>
+      <div class="celda der" style="width:96px"><strong>1,284,500</strong></div>
+      <div class="celda der" style="width:96px"><strong>846,200</strong></div>
+      <div class="celda der" style="width:88px"><strong>214,800</strong></div>
+      <div class="celda der" style="width:96px"><strong>237,800</strong></div>
+      <div class="celda der" style="width:64px"><strong>18.9%</strong></div>
+      <div class="celda der" style="width:80px">${Z.badge("+8.4%")}</div>
+      <div class="celda der" style="width:80px">${Z.badge("+21.6%")}</div>
+      <div class="celda der" style="width:36px"></div></div>`;
+  document.getElementById("tabla").insertAdjacentHTML("beforeend", html);
+</script>
+</body>
+</html>
