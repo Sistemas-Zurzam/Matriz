@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle, ChevronDown, ChevronRight, Landmark, ReceiptText, Users } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
 import { Aviso, EncabezadoPagina } from '@/components/ui'
+import RentabilidadGrupo from '@/pages/RentabilidadGrupo'
 import { Insignia, Tarjeta } from '@/components/rentabilidad'
 import anillo1 from '@/assets/decor-anillo-1.svg'
 import anillo2 from '@/assets/decor-anillo-2.svg'
@@ -96,7 +97,18 @@ export default function Inicio() {
 
   return (
     <div className="flex flex-col gap-6">
-      <EncabezadoPagina eyebrow="Dirección · Inicio" titulo={user.role === 'gerencia' ? 'Panel de gerencia' : `Hola, ${user.name}`} subtitulo="Grupo Zurzam" />
+      {user.role === 'gerencia' ? (
+        <>
+          <RentabilidadGrupo />
+          <div className="mt-2 flex flex-col gap-1.5 border-t border-slate-200 pt-8">
+            <div className="text-xs leading-4 font-semibold tracking-[0.06em] text-azul-600 uppercase">Dirección · Operación</div>
+            <h2 className="text-xl leading-7">Tesorería, alertas y pendientes</h2>
+            <p className="text-sm leading-5 text-slate-600">Con lo registrado en el sistema{p?.liquidez ? ` · corte ${p.liquidez.corte.split('-').reverse().join('/')}` : ''}.</p>
+          </div>
+        </>
+      ) : (
+        <EncabezadoPagina eyebrow="Dirección · Inicio" titulo={`Hola, ${user.name}`} subtitulo="Grupo Zurzam" />
+      )}
       {error && <Aviso>{error}</Aviso>}
       {!p && !error && <Spinner />}
       {p && (

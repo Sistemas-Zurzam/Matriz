@@ -29,7 +29,7 @@ function Kpi({ icono, titulo, valor, vs, tono }: { icono: string; titulo: string
 
 /** Pantalla "02 · Rentabilidad por empresa y área" del diseño. Datos de muestra. */
 export default function RentabilidadEmpresa() {
-  const { empresa = '' } = useParams()
+  const { empresa = 'livex-agency' } = useParams()
   const [periodo, setPeriodo] = useState<'mes' | 'trimestre' | 'anio'>('mes')
   const [vista, setVista] = useState<'tabla' | 'grafico'>('tabla')
   const d = DETALLES[empresa]
@@ -49,7 +49,7 @@ export default function RentabilidadEmpresa() {
         <Boton variante="borde" className="inline-flex items-center gap-2" onClick={() => window.print()}><img src={iconoPdf} alt="" className="icono-tinta size-[18px]" />PDF</Boton>
       </EncabezadoPagina>
 
-      <Aviso tipo="info">Datos de muestra del diseño. Todavía no se calculan con lo registrado en el sistema. <Link to="/rentabilidad" className="font-medium underline">Volver al grupo</Link></Aviso>
+      <Aviso tipo="info">Datos de muestra del diseño. Todavía no se calculan con lo registrado en el sistema. <Link to="/" className="font-medium underline">Volver al inicio</Link></Aviso>
 
       <div className="flex flex-wrap items-center gap-2.5">
         <Filtro icono={iconoEmpresa} etiqueta="Empresa" valor={d.nombre} />
@@ -168,7 +168,7 @@ function SinMuestra({ nombre }: { nombre: string }) {
   return (
     <div className="flex flex-col gap-6">
       <EncabezadoPagina eyebrow="Análisis · Rentabilidad" titulo={nombre} />
-      <Aviso tipo="info">El diseño solo trae datos de muestra de LIVEX AGENCY. <Link to="/rentabilidad" className="font-medium underline">Volver al grupo</Link></Aviso>
+      <Aviso tipo="info">El diseño solo trae datos de muestra de LIVEX AGENCY. <Link to="/" className="font-medium underline">Volver al inicio</Link></Aviso>
     </div>
   )
 }

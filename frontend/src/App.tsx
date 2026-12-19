@@ -27,7 +27,6 @@ import Antiguedad from '@/pages/Antiguedad'
 import Conciliacion from '@/pages/Conciliacion'
 import Registros from '@/pages/Registros'
 import Usuarios from '@/pages/Usuarios'
-import RentabilidadGrupo from '@/pages/RentabilidadGrupo'
 import RentabilidadEmpresa from '@/pages/RentabilidadEmpresa'
 
 function Protegida() {
@@ -52,7 +51,7 @@ export default function App() {
           <Route path="/recuperar" element={<RecuperarPassword />} />
           <Route element={<Protegida />}>
             <Route index element={<Inicio />} />
-            <Route path="rentabilidad" element={<SoloGerencia><RentabilidadGrupo /></SoloGerencia>} />
+            <Route path="rentabilidad" element={<SoloGerencia><RentabilidadEmpresa /></SoloGerencia>} />
             <Route path="rentabilidad/:empresa" element={<SoloGerencia><RentabilidadEmpresa /></SoloGerencia>} />
             <Route path="r/:recurso" element={<Registros />} />
             <Route path="tesoreria" element={<ResumenTesoreria />} />
