@@ -7,6 +7,7 @@ import CambiarPassword from '@/pages/CambiarPassword'
 import Importar from '@/pages/Importar'
 import Inicio from '@/pages/Inicio'
 import Login from '@/pages/Login'
+import RecuperarPassword from '@/pages/RecuperarPassword'
 import Perfiles from '@/pages/Perfiles'
 import ResumenTesoreria from '@/pages/ResumenTesoreria'
 import FlujoCaja from '@/pages/FlujoCaja'
@@ -48,6 +49,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/recuperar" element={<RecuperarPassword />} />
           <Route element={<Protegida />}>
             <Route index element={<Inicio />} />
             <Route path="rentabilidad" element={<SoloGerencia><RentabilidadGrupo /></SoloGerencia>} />
