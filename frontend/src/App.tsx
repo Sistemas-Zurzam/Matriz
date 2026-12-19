@@ -26,6 +26,8 @@ import Antiguedad from '@/pages/Antiguedad'
 import Conciliacion from '@/pages/Conciliacion'
 import Registros from '@/pages/Registros'
 import Usuarios from '@/pages/Usuarios'
+import RentabilidadGrupo from '@/pages/RentabilidadGrupo'
+import RentabilidadEmpresa from '@/pages/RentabilidadEmpresa'
 
 function Protegida() {
   const { user, cargando } = useAuth()
@@ -48,6 +50,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route element={<Protegida />}>
             <Route index element={<Inicio />} />
+            <Route path="rentabilidad" element={<SoloGerencia><RentabilidadGrupo /></SoloGerencia>} />
+            <Route path="rentabilidad/:empresa" element={<SoloGerencia><RentabilidadEmpresa /></SoloGerencia>} />
             <Route path="r/:recurso" element={<Registros />} />
             <Route path="tesoreria" element={<ResumenTesoreria />} />
             <Route path="tesoreria/ntv" element={<ConciliacionNtv />} />

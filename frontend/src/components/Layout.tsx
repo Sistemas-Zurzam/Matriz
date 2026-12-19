@@ -112,7 +112,7 @@ export default function Layout() {
       <aside className="print:hidden sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marino-950 px-4 pt-7 pb-5">
         <Marca />
         <nav className="flex-1" aria-label="Menú principal">
-          <Seccion titulo="Dirección"><Item to="/" end icono={House}>Inicio</Item>{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
+          <Seccion titulo="Dirección"><Item to="/" end icono={House}>Inicio</Item>{user.role === 'gerencia' && <Item to="/rentabilidad" icono={ChartColumn}>Rentabilidad</Item>}{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
           {SECCIONES.map((sec) => {
             if (sec.titulo === 'Tesorería') return <MenuTesoreria key={sec.titulo} user={user} />
             const items = sec.recursos.filter((r) => user.menu.includes(r))
