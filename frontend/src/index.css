@@ -123,4 +123,6 @@ main thead tr th:last-child { border-top-right-radius: 10px; border-bottom-right
 
 /* Campos: foco con el azul de marca */
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: #125ba3; box-shadow: 0 0 0 3px #125ba31a; }
+.modal-panel :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea) { border-color: #d9e0e8; border-radius: 10px; outline: none; }
+.modal-panel :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea):focus { border-color: #125ba3; box-shadow: 0 0 0 0.5px #125ba3; }
 .modal-panel h2 { font-family: var(--font-titulo); font-weight: 600; color: #031c36; }
