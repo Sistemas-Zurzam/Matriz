@@ -1,6 +1,12 @@
 import { ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
-import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { BarraSuperiorMovil, MenuInferiorMovil, type TabMovil } from '@/components/NavegacionMovil'
+import tabInicio from '@/assets/movil/inicio.svg'
+import tabRentabilidad from '@/assets/movil/rentabilidad.svg'
+import tabCobros from '@/assets/movil/cobros.svg'
+import tabPersonal from '@/assets/movil/personal.svg'
+import tabMas from '@/assets/movil/mas.svg'
 import { BarraCarga } from '@/components/Cargando'
 import { useAuth } from '@/auth/AuthContext'
 import { RECURSOS } from '@/components/ui'
@@ -107,11 +113,21 @@ function iniciales(nombre: string) {
 export default function Layout() {
   const { user, salir } = useAuth()
   const { tema, alternar } = useTema()
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => setMenuAbierto(false), [pathname])
   if (!user) return null
+  const tabs: TabMovil[] = [
+    { to: '/', texto: 'Inicio', icono: tabInicio, end: true },
+    ...(user.role === 'gerencia' ? [{ to: '/rentabilidad', texto: 'Rentabilidad', icono: tabRentabilidad }] : []),
+    ...(user.menu.includes('cobros-pagos') ? [{ to: '/r/cobros-pagos', texto: 'Cobros', icono: tabCobros }] : []),
+    ...(user.menu.includes('dotacion') ? [{ to: '/r/dotacion', texto: 'Personal', icono: tabPersonal }] : []),
+  ].slice(0, 4)
   const puedeCargar = Object.values(user.permisos ?? {}).some((a) => a.includes('crear'))
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <aside className="print:hidden sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marino-950 px-4 pt-7 pb-5">
+      {menuAbierto && <div className="no-print fixed inset-0 z-40 bg-marino-950/60 md:hidden" onClick={() => setMenuAbierto(false)} aria-hidden />}
+      <aside className={cn('print:hidden fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marino-950 px-4 pt-7 pb-5 transition-transform md:sticky md:top-0 md:z-auto md:translate-x-0 md:visible', menuAbierto ? 'translate-x-0' : 'invisible -translate-x-full')}>
         <Marca />
         <nav className="flex-1" aria-label="Menú principal">
           <Seccion titulo="Dirección"><Item to="/" end icono={LayoutDashboard}>Inicio</Item>{user.role === 'gerencia' && <Item to="/rentabilidad" icono={ChartPie}>Rentabilidad</Item>}{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
@@ -143,7 +159,11 @@ export default function Layout() {
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 overflow-x-auto p-8"><BarraCarga /><Outlet /></main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <BarraSuperiorMovil iniciales={iniciales(user.name)} alertas={(user.permisos?.alertas ?? []).includes('ver')} onMenu={() => setMenuAbierto(true)} />
+        <main className="min-w-0 flex-1 overflow-x-auto p-4 pb-28 md:p-8 md:pb-8"><BarraCarga /><Outlet /></main>
+      </div>
+      <MenuInferiorMovil tabs={tabs} masIcono={tabMas} onMas={() => setMenuAbierto(true)} />
     </div>
   )
 }
