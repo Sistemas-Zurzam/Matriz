@@ -67,16 +67,16 @@
 
 body {
   font-family: var(--font-sans);
-  color: #1e2a38;
+  color: var(--texto-cuerpo, #1e2a38);
   -webkit-font-smoothing: antialiased;
 }
 
 /* Títulos de página y de tarjeta con la tipografía de marca */
-main h1 { font-family: var(--font-titulo); font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.01em; color: #031c36; }
-main h2 { font-family: var(--font-titulo); font-weight: 600; letter-spacing: -0.005em; color: #031c36; }
+main h1 { font-family: var(--font-titulo); font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.01em; color: var(--texto-titulo, #031c36); }
+main h2 { font-family: var(--font-titulo); font-weight: 600; letter-spacing: -0.005em; color: var(--texto-titulo, #031c36); }
 /* Encabezado de tabla: fila gris suave, 11 px en mayúsculas */
-main thead { background: #f6f8fb; }
-main thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #8a97a8; }
+main thead { background: var(--color-slate-50); }
+main thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--color-slate-400); }
 main thead tr th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
 main thead tr th:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
 
@@ -123,4 +123,91 @@ main thead tr th:last-child { border-top-right-radius: 10px; border-bottom-right
 
 /* Campos: foco con el azul de marca */
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: #125ba3; box-shadow: 0 0 0 3px #125ba31a; }
-.modal-panel h2 { font-family: var(--font-titulo); font-weight: 600; color: #031c36; }
+.modal-panel :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea) { border-color: var(--color-slate-200); border-radius: 10px; outline: none; }
+.modal-panel :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea):focus { border-color: #125ba3; box-shadow: 0 0 0 0.5px #125ba3; }
+.modal-panel h2 { font-family: var(--font-titulo); font-weight: 600; color: var(--texto-titulo, #031c36); }
+
+/* ── Modo oscuro ("Zurzam — Identidad de marca", etapa 1 oscuro) ─────────────────────────────
+   Se reasignan las variables de la paleta; los componentes no cambian. Solo en pantalla: al imprimir sale claro. */
+@media screen {
+  :root.dark {
+    color-scheme: dark;
+    --texto-titulo: #eef4fb;
+    --texto-cuerpo: #dce5ef;
+    --superficie: #0e2034;
+    --color-slate-50: #071526;
+    --color-slate-100: #1a2f47;
+    --color-slate-200: #29425f;
+    --color-slate-300: #3a5578;
+    --color-slate-400: #7c90a8;
+    --color-slate-500: #93a5ba;
+    --color-slate-600: #a7b6c8;
+    --color-slate-700: #c3cfdd;
+    --color-slate-800: #dce5ef;
+    --color-slate-900: #eef4fb;
+    --color-marino-950: #020f1f;
+    --color-azul-50: #11304f;
+    --color-azul-100: #17406a;
+    --color-azul-500: #1f6fbf;
+    --color-emerald-50: #0f2a22;
+    --color-emerald-100: #123628;
+    --color-emerald-200: #1b5a40;
+    --color-emerald-300: #2a7a58;
+    --color-emerald-800: #8fd1b0;
+    --color-amber-50: #2b2410;
+    --color-amber-100: #3a3015;
+    --color-amber-200: #5a4a1c;
+    --color-amber-300: #8a6e24;
+    --color-amber-700: #e9b73a;
+    --color-amber-800: #f0c866;
+    --color-red-50: #2e1618;
+    --color-red-100: #3d1c1f;
+    --color-red-200: #5c2a2e;
+    --color-red-300: #8a3c42;
+    --color-red-800: #f1a3a3;
+    --color-blue-50: #11304f;
+    --color-blue-100: #17406a;
+    --color-blue-200: #1f5185;
+    --color-blue-800: #9cc6ee;
+    --color-sky-100: #17406a;
+    --color-sky-800: #9cc6ee;
+  }
+  /* El blanco como superficie (tarjetas, campos, botones de borde) pasa a azul noche; el blanco del texto no cambia. */
+  :root.dark .bg-white, :root.dark .hover\:bg-white:hover { background-color: var(--superficie); }
+  /* marino-950 es a la vez color de títulos y de fondos oscuros: el texto se aclara, el fondo no. */
+  :root.dark .text-marino-950, :root.dark .text-marino-900, :root.dark .hover\:text-marino-950:hover { color: var(--texto-titulo); }
+  :root.dark .text-\[\#a87900\] { color: #e9b73a; }
+  /* Íconos dibujados con tinta oscura fija: en oscuro se aclaran. */
+  :root.dark .icono-tinta { filter: brightness(0) invert(0.92); }
+  :root.dark input, :root.dark select, :root.dark textarea { color: var(--texto-cuerpo); }
+  :root.dark input::placeholder, :root.dark textarea::placeholder { color: var(--color-slate-400); }
+}
+
+/* ── Tablas en pantallas angostas (ver lib/tablasMoviles.ts) ───────────────────────────────── */
+@media screen and (max-width: 767px) {
+  :is(table, [role=table])[data-modo=tarjetas] { display: block; width: 100%; min-width: 0; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(thead, tbody, tfoot, tr, [role=row]) { display: block; min-width: 0; }
+  /* La cabecera sigue en el documento para los lectores de pantalla, pero fuera de la vista. */
+  table[data-modo=tarjetas] thead, [role=table][data-modo=tarjetas] [role=row]:has(> [role=columnheader]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(tbody > tr, tfoot > tr, [role=row]:not(:has(> [role=columnheader]))) { padding: 12px 16px; border-top: 1px solid var(--color-slate-100); }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 3px 0; border: 0; text-align: right; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell])[data-label]::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-slate-400); }
+  /* La primera celda es el nombre del registro: va arriba, sin etiqueta y destacada. */
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]):first-child { justify-content: flex-start; padding-bottom: 6px; text-align: left; font-weight: 600; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]):first-child::before { display: none; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]):empty { display: none; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell])[data-vacio] { display: none; }
+  :is(table, [role=table])[data-modo=tarjetas] td[colspan] { display: block; text-align: center; }
+  :is(table, [role=table])[data-modo=tarjetas] td[colspan]::before { display: none; }
+
+  /* Cuadros anchos: se deslizan y la primera columna queda fija para no perder de qué fila se trata. */
+  table[data-modo=matriz] :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background-color: var(--superficie, #fff); box-shadow: 1px 0 0 var(--color-slate-100); }
+  table[data-modo=matriz] thead th:first-child { background-color: var(--color-slate-50); }
+}
+
+/* Una rejilla sin columnas declaradas se ajusta al ancho de la pantalla en vez de al de su contenido más ancho. */
+@media screen and (max-width: 639px) {
+  main .grid:not([class^="grid-cols-"]):not([class*=" grid-cols-"]):not([class*="grid-rows"]) { grid-template-columns: minmax(0, 1fr); }
+}
+
+input[type=file] { max-width: 100%; }

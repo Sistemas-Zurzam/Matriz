@@ -3,7 +3,9 @@ import { useAuth } from '@/auth/AuthContext'
 import { Chip } from '@/components/chips'
 import { Paginador } from '@/components/Paginador'
 import { Modal } from '@/components/Modal'
-import { Aviso, Boton } from '@/components/ui'
+import { Aviso, Boton, EncabezadoPagina } from '@/components/ui'
+import { Insignia, TarjetaKpi } from '@/components/rentabilidad'
+import { AlertTriangle, BellRing, CircleCheck, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
 import { api, descargar, type Autor } from '@/lib/api'
 import { importe } from '@/lib/formato'
 import { cn } from '@/lib/utils'
@@ -18,16 +20,11 @@ interface Resumen { abiertas: number; con_evidencia: number; cerradas: number; v
 interface Persona { id: number; name: string }
 
 const fecha = (f?: string | null) => (f ? f.slice(0, 10).split('-').reverse().join('/') : 'Sin fecha')
-const PRIO = { Alta: 'bg-red-100 text-red-800', Media: 'bg-amber-100 text-amber-800', Baja: 'bg-slate-100 text-slate-600' }
+const PRIO = { Alta: 'error', Media: 'alerta', Baja: 'neutro' } as const
 const campo = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm shadow-sm outline-none focus:border-corp focus:ring-2 focus:ring-corp/20'
 
-function Tarjeta({ titulo, valor, activo, onClick, alerta }: { titulo: string; valor: number; activo: boolean; onClick: () => void; alerta?: boolean }) {
-  return (
-    <button type="button" onClick={onClick} className={cn('rounded-[20px] border bg-white p-5 text-left transition', activo ? 'border-azul-600 ring-2 ring-azul-600/15' : 'border-slate-100 hover:border-slate-200', alerta && valor && 'bg-red-50')}>
-      <div className="text-sm font-medium text-slate-600">{titulo}</div>
-      <div className={cn('mt-2 text-[28px] leading-10 font-semibold tracking-[-0.01em] tabular-nums', alerta && valor ? 'text-error' : 'text-marino-950')}>{valor}</div>
-    </button>
-  )
+function Tarjeta({ titulo, valor, activo, onClick, alerta, icono: Icono }: { titulo: string; valor: number; activo: boolean; onClick: () => void; alerta?: boolean; icono: LucideIcon }) {
+  return <TarjetaKpi icono={<Icono size={18} className="text-azul-600" aria-hidden />} titulo={titulo} valor={String(valor)} onClick={onClick} activo={activo} tonoValor={alerta && valor ? 'error' : undefined} />
 }
 
 export function Alertas() {
@@ -51,31 +48,26 @@ export function Alertas() {
   const r = datos?.resumen
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="mb-1.5 text-xs leading-4 font-semibold tracking-[0.06em] text-azul-600 uppercase">Dirección · Alertas</div>
-          <h1>Alertas y planes de acción</h1>
-          <p className="mt-1.5 text-sm text-slate-600">Cada alerta tiene responsable, fecha límite y evidencia; la regulariza el responsable y la cierra Gerencia.</p>
-        </div>
+      <EncabezadoPagina eyebrow="Dirección · Alertas" titulo="Alertas y planes de acción" subtitulo="Cada alerta tiene responsable, fecha límite y evidencia; la regulariza el responsable y la cierra Gerencia.">
         {p.includes('crear') && <Boton onClick={() => setAbierta('nueva')}>Nueva alerta</Boton>}
-      </div>
+      </EncabezadoPagina>
       {error && <Aviso>{error}</Aviso>}
       {r && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          <Tarjeta titulo="Abiertas" valor={r.abiertas} activo={vista === 'Abierta'} onClick={() => setVista(vista === 'Abierta' ? '' : 'Abierta')} />
-          <Tarjeta titulo="Con evidencia" valor={r.con_evidencia} activo={vista === 'Con evidencia'} onClick={() => setVista(vista === 'Con evidencia' ? '' : 'Con evidencia')} />
-          <Tarjeta titulo="Vencidas" valor={r.vencidas} alerta activo={vista === 'vencidas'} onClick={() => setVista(vista === 'vencidas' ? '' : 'vencidas')} />
-          <Tarjeta titulo="Asignadas a mí" valor={r.mias} activo={vista === 'mias'} onClick={() => setVista(vista === 'mias' ? '' : 'mias')} />
-          <Tarjeta titulo="Cerradas" valor={r.cerradas} activo={vista === 'Cerrada'} onClick={() => setVista(vista === 'Cerrada' ? '' : 'Cerrada')} />
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+          <Tarjeta icono={BellRing} titulo="Abiertas" valor={r.abiertas} activo={vista === 'Abierta'} onClick={() => setVista(vista === 'Abierta' ? '' : 'Abierta')} />
+          <Tarjeta icono={ShieldCheck} titulo="Con evidencia" valor={r.con_evidencia} activo={vista === 'Con evidencia'} onClick={() => setVista(vista === 'Con evidencia' ? '' : 'Con evidencia')} />
+          <Tarjeta icono={AlertTriangle} titulo="Vencidas" valor={r.vencidas} alerta activo={vista === 'vencidas'} onClick={() => setVista(vista === 'vencidas' ? '' : 'vencidas')} />
+          <Tarjeta icono={Users} titulo="Asignadas a mí" valor={r.mias} activo={vista === 'mias'} onClick={() => setVista(vista === 'mias' ? '' : 'mias')} />
+          <Tarjeta icono={CircleCheck} titulo="Cerradas" valor={r.cerradas} activo={vista === 'Cerrada'} onClick={() => setVista(vista === 'Cerrada' ? '' : 'Cerrada')} />
         </div>
       )}
-      <div className="overflow-x-auto rounded-xl border border-slate-100 bg-white">
+      <div className="overflow-x-auto rounded-[20px] border border-slate-100 bg-white p-2">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs text-slate-500 uppercase"><tr><th className="p-3">Prioridad</th><th className="p-3">Alerta</th><th className="p-3">Responsable</th><th className="p-3">Fecha límite</th><th className="p-3">Estado</th></tr></thead>
           <tbody>
             {datos?.data.map((a) => (
               <tr key={a.id} className="cursor-pointer border-t border-slate-100 hover:bg-slate-50" onClick={() => setAbierta(a)}>
-                <td className="p-3"><span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', PRIO[a.prioridad])}>{a.prioridad}</span></td>
+                <td className="p-3"><Insignia tono={PRIO[a.prioridad]}>{a.prioridad}</Insignia></td>
                 <td className="p-3"><div className="font-medium text-slate-800">{a.titulo}</div><div className="text-xs text-slate-500">{a.area ? `${a.area} · ` : ''}{a.ntv ? `NTV ${a.ntv} · ` : ''}{a.importe ? `S/ ${importe(a.importe)} · ` : ''}{a.tipo}</div></td>
                 <td className="p-3">{a.responsable?.name ?? <span className="text-amber-700">Sin asignar</span>}</td>
                 <td className={cn('p-3 whitespace-nowrap', a.vencida && 'font-semibold text-red-700')}>{fecha(a.fecha_limite)}{a.vencida && ' · vencida'}</td>
@@ -140,7 +132,7 @@ function Detalle({ inicial, personas, onClose, onCambio }: { inicial: Alerta | '
   })
 
   return (
-    <Modal eyebrow={`Alerta · ${a.tipo}`} titulo={a.titulo} subtitulo={<span className="flex items-center gap-2"><Chip valor={a.estado} /><span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', PRIO[a.prioridad])}>{a.prioridad}</span></span>} onClose={onClose} pie={<>
+    <Modal eyebrow={`Alerta · ${a.tipo}`} titulo={a.titulo} subtitulo={<span className="flex items-center gap-2"><Chip valor={a.estado} /><Insignia tono={PRIO[a.prioridad]}>{a.prioridad}</Insignia></span>} onClose={onClose} pie={<>
       <Boton variante="borde" onClick={onClose}>Cerrar</Boton>
       {p.includes('validar') && a.estado === 'Con evidencia' && <Boton variante="borde" disabled={ocupado || motivo.trim().length < 10} title="Escriba el motivo (mín. 10 caracteres)" onClick={() => void accion('rechazar', { motivo: motivo.trim() })}>Rechazar evidencia</Boton>}
       {p.includes('validar') && a.estado === 'Con evidencia' && <Boton disabled={ocupado} onClick={() => void accion('validar')}>Validar y cerrar</Boton>}

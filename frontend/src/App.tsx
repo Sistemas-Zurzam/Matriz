@@ -7,6 +7,7 @@ import CambiarPassword from '@/pages/CambiarPassword'
 import Importar from '@/pages/Importar'
 import Inicio from '@/pages/Inicio'
 import Login from '@/pages/Login'
+import RecuperarPassword from '@/pages/RecuperarPassword'
 import Perfiles from '@/pages/Perfiles'
 import ResumenTesoreria from '@/pages/ResumenTesoreria'
 import FlujoCaja from '@/pages/FlujoCaja'
@@ -26,6 +27,7 @@ import Antiguedad from '@/pages/Antiguedad'
 import Conciliacion from '@/pages/Conciliacion'
 import Registros from '@/pages/Registros'
 import Usuarios from '@/pages/Usuarios'
+import RentabilidadEmpresa from '@/pages/RentabilidadEmpresa'
 
 function Protegida() {
   const { user, cargando } = useAuth()
@@ -46,8 +48,11 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/recuperar" element={<RecuperarPassword />} />
           <Route element={<Protegida />}>
             <Route index element={<Inicio />} />
+            <Route path="rentabilidad" element={<SoloGerencia><RentabilidadEmpresa /></SoloGerencia>} />
+            <Route path="rentabilidad/:empresa" element={<SoloGerencia><RentabilidadEmpresa /></SoloGerencia>} />
             <Route path="r/:recurso" element={<Registros />} />
             <Route path="tesoreria" element={<ResumenTesoreria />} />
             <Route path="tesoreria/ntv" element={<ConciliacionNtv />} />

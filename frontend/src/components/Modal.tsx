@@ -1,7 +1,7 @@
-import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
+import iconoCerrar from '@/assets/icons/cerrar.svg'
 
 /**
  * Ventana corporativa: franja azul, cabecera con título y subtítulo, cuerpo con desplazamiento
@@ -23,17 +23,17 @@ export function Modal({ eyebrow, titulo, subtitulo, onClose, cerrarConEsc = true
 
   return createPortal(
     <div className="modal-raiz fixed inset-0 z-20 flex items-center justify-center bg-marino-950/60 p-4 backdrop-blur-[2px]">
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={cn('modal-panel flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-[20px] bg-white shadow-2xl outline-none', ancho)}>
-        <header className="modal-cabecera flex shrink-0 items-start gap-4 border-b border-slate-100 px-6 py-5">
-          <div className="min-w-0 flex-1">
-            {eyebrow && <div className="text-xs font-semibold tracking-[0.06em] text-azul-600 uppercase">{eyebrow}</div>}
-            <h2 id={id} className="truncate text-lg leading-7 font-semibold text-marino-950">{titulo}</h2>
-            {subtitulo && <div className="mt-0.5 text-sm text-slate-500">{subtitulo}</div>}
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={cn('modal-panel flex max-h-[calc(100vh-2rem)] w-full flex-col gap-5 overflow-hidden rounded-[24px] border border-slate-200 bg-white p-7 shadow-[0_24px_48px_rgba(3,18,36,0.25)] outline-none', ancho)}>
+        <header className="modal-cabecera flex shrink-0 items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {eyebrow && <div className="text-xs leading-4 font-semibold tracking-[0.06em] text-azul-600 uppercase">{eyebrow}</div>}
+            <h2 id={id} className="text-xl leading-7 font-semibold tracking-[-0.005em] text-marino-950">{titulo}</h2>
+            {subtitulo && <div className="text-[13px] leading-5 text-slate-600">{subtitulo}</div>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="no-print grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="no-print grid shrink-0 place-items-center rounded-full bg-slate-50 p-2 transition hover:bg-slate-100"><img src={iconoCerrar} alt="" aria-hidden className="icono-tinta size-4" /></button>
         </header>
-        <div className="modal-cuerpo min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
-        {pie && <footer className="no-print flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-3.5">{pie}</footer>}
+        <div className="modal-cuerpo -mr-2 min-h-0 flex-1 overflow-y-auto pr-2">{children}</div>
+        {pie && <footer className="no-print flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">{pie}</footer>}
       </div>
     </div>,
     document.body,
@@ -44,7 +44,7 @@ export function Modal({ eyebrow, titulo, subtitulo, onClose, cerrarConEsc = true
 export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="mb-6 last:mb-0">
-      <h3 className="mb-3 flex items-center gap-3 text-[11px] font-semibold tracking-[0.08em] text-slate-400 uppercase after:h-px after:flex-1 after:bg-slate-200">{titulo}</h3>
+      <h3 className="mb-3 text-sm leading-5 font-semibold text-marino-950">{titulo}</h3>
       {children}
     </section>
   )

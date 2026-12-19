@@ -1,10 +1,18 @@
-import { ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, House, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
-import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { BarraSuperiorMovil, MenuInferiorMovil, type TabMovil } from '@/components/NavegacionMovil'
+import { useTablasMoviles } from '@/lib/tablasMoviles'
+import tabInicio from '@/assets/movil/inicio.svg'
+import tabRentabilidad from '@/assets/movil/rentabilidad.svg'
+import tabCobros from '@/assets/movil/cobros.svg'
+import tabPersonal from '@/assets/movil/personal.svg'
+import tabMas from '@/assets/movil/mas.svg'
 import { BarraCarga } from '@/components/Cargando'
 import { useAuth } from '@/auth/AuthContext'
 import { RECURSOS } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import { useTema } from '@/lib/tema'
 import logoZurzam from '@/assets/logo-zurzam-negativo.svg'
 
 const ICONOS: Record<string, LucideIcon> = {
@@ -35,9 +43,9 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
   const [abierta, setAbierta] = useState(() => localStorage.getItem(clave) !== '0')
   const alternar = () => setAbierta((v) => { localStorage.setItem(clave, v ? '0' : '1'); return !v })
   return (
-    <div className="mb-3">
-      <button type="button" onClick={alternar} aria-expanded={abierta} className="flex w-full items-center justify-between rounded px-3 pt-2 pb-1.5 text-left text-[11px] font-semibold tracking-[0.08em] text-azul-300 uppercase hover:text-white">
-        {titulo}<ChevronDown size={14} className={cn('transition-transform', !abierta && '-rotate-90')} aria-hidden />
+    <div className="mb-0.5">
+      <button type="button" onClick={alternar} aria-expanded={abierta} className="flex w-full items-center justify-between rounded-md px-3 pt-3.5 pb-1.5 text-left text-[11px] leading-4 font-semibold tracking-[0.08em] text-azul-300 uppercase transition hover:text-white">
+        {titulo}<ChevronDown size={12} className={cn('opacity-60 transition-transform', !abierta && '-rotate-90')} aria-hidden />
       </button>
       <div hidden={!abierta}>{children}</div>
     </div>
@@ -105,14 +113,27 @@ function iniciales(nombre: string) {
 
 export default function Layout() {
   const { user, salir } = useAuth()
+  const { tema, alternar } = useTema()
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const principal = useRef<HTMLElement>(null)
+  useTablasMoviles(principal)
+  const { pathname } = useLocation()
+  useEffect(() => setMenuAbierto(false), [pathname])
   if (!user) return null
+  const tabs: TabMovil[] = [
+    { to: '/', texto: 'Inicio', icono: tabInicio, end: true },
+    ...(user.role === 'gerencia' ? [{ to: '/rentabilidad', texto: 'Rentabilidad', icono: tabRentabilidad }] : []),
+    ...(user.menu.includes('cobros-pagos') ? [{ to: '/r/cobros-pagos', texto: 'Cobros', icono: tabCobros }] : []),
+    ...(user.menu.includes('dotacion') ? [{ to: '/r/dotacion', texto: 'Personal', icono: tabPersonal }] : []),
+  ].slice(0, 4)
   const puedeCargar = Object.values(user.permisos ?? {}).some((a) => a.includes('crear'))
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <aside className="print:hidden sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marino-950 px-4 pt-7 pb-5">
+      {menuAbierto && <div className="no-print fixed inset-0 z-40 bg-marino-950/60 md:hidden" onClick={() => setMenuAbierto(false)} aria-hidden />}
+      <aside className={cn('print:hidden fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marino-950 px-4 pt-7 pb-5 transition-transform md:sticky md:top-0 md:z-auto md:translate-x-0 md:visible', menuAbierto ? 'translate-x-0' : 'invisible -translate-x-full')}>
         <Marca />
         <nav className="flex-1" aria-label="Menú principal">
-          <Seccion titulo="Dirección"><Item to="/" end icono={House}>Inicio</Item>{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
+          <Seccion titulo="Dirección"><Item to="/" end icono={LayoutDashboard}>Inicio</Item>{user.role === 'gerencia' && <Item to="/rentabilidad" icono={ChartPie}>Rentabilidad</Item>}{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
           {SECCIONES.map((sec) => {
             if (sec.titulo === 'Tesorería') return <MenuTesoreria key={sec.titulo} user={user} />
             const items = sec.recursos.filter((r) => user.menu.includes(r))
@@ -137,10 +158,15 @@ export default function Layout() {
           <div className="mt-2.5 flex gap-3 border-t border-white/10 pt-2.5 text-xs text-azul-200">
             <NavLink to="/clave" className="underline hover:text-white">Cambiar contraseña</NavLink>
             <button onClick={() => void salir()} className="underline hover:text-white">Salir</button>
+            <button type="button" onClick={alternar} aria-label={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} title={tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'} className="ml-auto grid size-5 place-items-center hover:text-white">{tema === 'oscuro' ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />}</button>
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 overflow-x-auto p-8"><BarraCarga /><Outlet /></main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <BarraSuperiorMovil iniciales={iniciales(user.name)} alertas={(user.permisos?.alertas ?? []).includes('ver')} onMenu={() => setMenuAbierto(true)} />
+        <main ref={principal} className="min-w-0 flex-1 overflow-x-auto p-4 pb-28 md:p-8 md:pb-8"><BarraCarga /><Outlet /></main>
+      </div>
+      <MenuInferiorMovil tabs={tabs} masIcono={tabMas} onMas={() => setMenuAbierto(true)} />
     </div>
   )
 }

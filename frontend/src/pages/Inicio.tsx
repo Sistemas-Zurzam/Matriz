@@ -1,9 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Spinner } from '@/components/Cargando'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Banknote, BellRing, ChevronDown, ChevronRight, Landmark, ReceiptText, Users } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronRight, Landmark, ReceiptText, Users } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
-import { Aviso } from '@/components/ui'
+import { Aviso, EncabezadoPagina } from '@/components/ui'
+import RentabilidadGrupo from '@/pages/RentabilidadGrupo'
+import { Insignia, Tarjeta } from '@/components/rentabilidad'
+import anillo1 from '@/assets/decor-anillo-1.svg'
+import anillo2 from '@/assets/decor-anillo-2.svg'
 import { api } from '@/lib/api'
 import { importe } from '@/lib/formato'
 import { cn } from '@/lib/utils'
@@ -25,33 +29,25 @@ interface Panel {
   total_pendientes?: number
 }
 
-function Tarjeta({ titulo, valor, nota, icono: Icono, aviso, abierta, onClick }: { titulo: string; valor: string; nota: string; icono: typeof Landmark; aviso?: string; abierta?: boolean; onClick?: () => void }) {
-  const cuerpo = (
-    <>
-      <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600"><span className="grid size-[34px] place-items-center rounded-[10px] bg-azul-50"><Icono size={18} className="text-azul-600" aria-hidden /></span>{titulo}</div>
-      <div className="mt-3 text-[28px] leading-10 font-semibold tracking-[-0.01em] tabular-nums text-marino-950">{valor}</div>
-      <div className="text-xs text-slate-400">{nota}</div>
-      {aviso && <div className="mt-1 text-xs text-amber-700">{aviso}</div>}
-      {onClick && <div className="mt-2 flex items-center gap-1 text-xs font-medium text-corp">{abierta ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{abierta ? 'Ocultar desglose' : 'Ver desglose'}</div>}
-    </>
+const ALTO_GRAFICO = 200
+
+function Resumen({ titulo, valor, nota, icono: Icono, abierta, onClick }: { titulo: string; valor: string; nota: string; icono: typeof Landmark; abierta: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-expanded={abierta} className={cn('flex w-[210px] shrink-0 flex-col gap-1.5 rounded-2xl border bg-white/[0.07] p-[18px] text-left transition hover:bg-white/[0.12]', abierta ? 'border-azul-300' : 'border-white/[0.14]')}>
+      <span className="flex items-center gap-2 text-xs leading-4 font-medium text-azul-200"><Icono size={14} aria-hidden />{titulo}</span>
+      <span className="text-[22px] leading-10 font-semibold tracking-[-0.01em] text-white tabular-nums">{valor}</span>
+      <span className="flex items-center gap-1 text-[11px] leading-4 font-medium text-azul-300">{abierta ? <ChevronDown size={12} /> : <ChevronRight size={12} />}{nota}</span>
+    </button>
   )
-  const base = 'rounded-[20px] border border-slate-100 bg-white p-5 text-left'
-  return onClick
-    ? <button type="button" onClick={onClick} aria-expanded={abierta} className={cn(base, 'transition hover:border-corp/40 hover:shadow-sm', abierta && 'ring-2 ring-corp/20')}>{cuerpo}</button>
-    : <div className={base}>{cuerpo}</div>
 }
 
-/** Bloque del panel que se pliega: el título lo abre o lo cierra. */
-function Bloque({ id, titulo, resumen, children, inicial = true }: { id: string; titulo: string; resumen?: ReactNode; children: ReactNode; inicial?: boolean }) {
-  const [abierto, setAbierto] = useState(() => { const g = localStorage.getItem(`panel.${id}`); return g === null ? inicial : g === '1' })
-  const alternar = () => setAbierto((a) => { localStorage.setItem(`panel.${id}`, a ? '0' : '1'); return !a })
+function Fila({ etiqueta, valor, total, tono, nota }: { etiqueta: string; valor: number; total: number; tono: string; nota: string }) {
   return (
-    <section aria-label={titulo}>
-      <button type="button" onClick={alternar} aria-expanded={abierto} className="mb-2 flex w-full items-center gap-1.5 text-left text-[11px] font-medium tracking-[0.08em] text-slate-400 uppercase hover:text-slate-800">
-        {abierto ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{titulo}{!abierto && resumen && <span className="ml-2 font-normal tracking-normal normal-case">{resumen}</span>}
-      </button>
-      {abierto && children}
-    </section>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center text-[13px] leading-5"><span className="mr-auto font-medium text-slate-800">{etiqueta}</span><span className="font-semibold text-marino-950 tabular-nums">{valor}</span></div>
+      <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${etiqueta}: ${valor}. ${nota}`}><div className={cn('h-2 rounded-full', tono)} style={{ width: valor ? `${Math.max(6, (valor / total) * 100)}%` : 0 }} /></div>
+      <div className="-mt-1 text-xs leading-4 text-slate-400">{nota}</div>
+    </div>
   )
 }
 
@@ -59,7 +55,7 @@ function Bloque({ id, titulo, resumen, children, inicial = true }: { id: string;
 function Detalle({ titulo, filas, enlace }: { titulo: string; filas: Desglose[]; enlace?: string }) {
   const [abierta, setAbierta] = useState<string | null>(null)
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-corp/30 bg-white">
+    <div className="mt-3 overflow-hidden rounded-[20px] border border-corp/30 bg-white">
       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm font-semibold">{titulo}{enlace && <Link to={enlace} className="text-xs font-medium text-corp hover:underline">Abrir módulo</Link>}</div>
       {filas.length === 0 && <p className="p-4 text-sm text-slate-500">Sin partidas para desglosar.</p>}
       <ul className="divide-y divide-slate-100 text-[13px]">
@@ -82,23 +78,6 @@ function Detalle({ titulo, filas, enlace }: { titulo: string; filas: Desglose[];
   )
 }
 
-function Barras({ datos }: { datos: NonNullable<Panel['grafico']>['empresas'] }) {
-  const max = Math.max(1, ...datos.flatMap((d) => [d.cobros, d.costo_laboral]))
-  return (
-    <div role="img" aria-label="Cobros por ventas frente a costo laboral por empresa" className="flex h-48 items-end justify-around gap-4 px-2">
-      {datos.map((d) => (
-        <div key={d.empresa} className="flex h-full min-w-0 flex-1 flex-col justify-end">
-          <div className="flex flex-1 items-end justify-center gap-1.5">
-            <div title={`Cobros: S/ ${importe(d.cobros)}`} className="w-8 rounded-t bg-corp" style={{ height: `${(d.cobros / max) * 100}%`, minHeight: d.cobros ? 3 : 0 }} />
-            <div title={`Costo laboral: S/ ${importe(d.costo_laboral)}`} className="w-8 rounded-t bg-slate-300" style={{ height: `${(d.costo_laboral / max) * 100}%`, minHeight: d.costo_laboral ? 3 : 0 }} />
-          </div>
-          <div className="mt-2 truncate text-center text-xs text-slate-500" title={d.empresa}>{d.empresa}</div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 export default function Inicio() {
   const { user } = useAuth()
   const [p, setP] = useState<Panel | null>(null)
@@ -109,22 +88,97 @@ export default function Inicio() {
   if (!user) return null
   const s = (n: number) => `S/ ${importe(n)}`
 
+  const principal = p?.liquidez ? { titulo: 'Liquidez disponible', valor: s(p.liquidez.monto), sub: p.liquidez.incompletos ? `${p.liquidez.incompletos} cuenta(s) sin dato completo, no incluidas` : 'Extracto menos fondos restringidos', corte: p.liquidez.corte.split('-').reverse().join('/') } : null
+  const pa = p?.plan_accion
+  const maxPa = pa ? Math.max(1, pa.abiertas, pa.con_evidencia, pa.vencidas, pa.mias) : 1
+  const maxGraf = p?.grafico ? Math.max(1, ...p.grafico.empresas.flatMap((d) => [d.cobros, d.costo_laboral])) : 1
+  const alto = (v: number) => (v ? Math.max(10, Math.round((v / maxGraf) * ALTO_GRAFICO)) : 0)
+  const hayCifras = !!(p && (p.liquidez || p.deuda || p.por_cobrar_vencido || p.costo_laboral))
+
   return (
-    <div className="space-y-5">
-      <div>
-        <div className="mb-1.5 text-xs leading-4 font-semibold tracking-[0.06em] text-azul-600 uppercase">Dirección · Inicio</div>
-          <h1>{user.role === 'gerencia' ? 'Panel de gerencia' : `Hola, ${user.name}`}</h1>
-        <p className="mt-1.5 text-sm text-slate-600">Grupo Zurzam{p?.liquidez ? ` · corte ${p.liquidez.corte.split('-').reverse().join('/')}` : ''}</p>
-      </div>
+    <div className="flex flex-col gap-6">
+      {user.role === 'gerencia' ? (
+        <>
+          <RentabilidadGrupo />
+          <div className="mt-2 flex flex-col gap-1.5 border-t border-slate-200 pt-8">
+            <div className="text-xs leading-4 font-semibold tracking-[0.06em] text-azul-600 uppercase">Dirección · Operación</div>
+            <h2 className="text-xl leading-7">Tesorería, alertas y pendientes</h2>
+            <p className="text-sm leading-5 text-slate-600">Con lo registrado en el sistema{p?.liquidez ? ` · corte ${p.liquidez.corte.split('-').reverse().join('/')}` : ''}.</p>
+          </div>
+        </>
+      ) : (
+        <EncabezadoPagina eyebrow="Dirección · Inicio" titulo={`Hola, ${user.name}`} subtitulo="Grupo Zurzam" />
+      )}
       {error && <Aviso>{error}</Aviso>}
       {!p && !error && <Spinner />}
       {p && (
         <>
+          {hayCifras ? (
+            <section aria-label="Resumen del grupo" className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-[24px] bg-marino-950 p-7">
+              <img src={anillo1} alt="" aria-hidden className="pointer-events-none absolute -top-[150px] -right-5 size-[280px] max-w-none" />
+              <img src={anillo2} alt="" aria-hidden className="pointer-events-none absolute top-[60px] -right-[100px] size-[220px] max-w-none" />
+              <div className="relative flex min-w-[260px] flex-1 flex-col gap-2.5">
+                {principal ? (
+                  <>
+                    <p className="text-sm leading-5 font-medium text-azul-200">{principal.titulo} · corte {principal.corte}</p>
+                    <button type="button" onClick={alt('liq')} aria-expanded={det === 'liq'} className="w-fit text-left font-titulo text-[46px] leading-[72px] font-extrabold tracking-[-0.02em] whitespace-nowrap text-white">{principal.valor}</button>
+                    <p className="text-xs leading-4 text-azul-200">{principal.sub}</p>
+                    <button type="button" onClick={alt('liq')} className="flex w-fit items-center gap-1 text-xs font-medium text-azul-300 hover:text-white">{det === 'liq' ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{det === 'liq' ? 'Ocultar desglose' : 'Ver desglose por empresa'}</button>
+                  </>
+                ) : <p className="text-lg font-medium text-azul-200">Situación financiera del grupo</p>}
+              </div>
+              <div className="relative flex flex-wrap gap-4">
+                {p.deuda && <Resumen titulo="Deuda financiera" icono={Landmark} valor={s(p.deuda.monto)} nota={`${p.deuda.cantidad} préstamo(s) · ver desglose`} abierta={det === 'deu'} onClick={alt('deu')} />}
+                {p.por_cobrar_vencido && <Resumen titulo="Por cobrar vencido" icono={ReceiptText} valor={s(p.por_cobrar_vencido.monto)} nota={`${p.por_cobrar_vencido.cantidad} documento(s) · ver desglose`} abierta={det === 'cob'} onClick={alt('cob')} />}
+                {p.costo_laboral && <Resumen titulo={`Costo laboral ${p.costo_laboral.periodo}`} icono={Users} valor={s(p.costo_laboral.monto)} nota={`${p.costo_laboral.personas} persona(s) · ver desglose`} abierta={det === 'cl'} onClick={alt('cl')} />}
+              </div>
+            </section>
+          ) : (
+            <Aviso tipo="info">Aún no hay datos registrados. Use el menú de la izquierda o «Cargar Excel» para comenzar.</Aviso>
+          )}
+          {det === 'liq' && p.liquidez && <Detalle titulo="Liquidez disponible por empresa" filas={p.liquidez.desglose} enlace="/tesoreria" />}
+          {det === 'deu' && p.deuda && <Detalle titulo="Deuda financiera por empresa" filas={p.deuda.desglose} enlace="/r/deudas" />}
+          {det === 'cob' && p.por_cobrar_vencido && <Detalle titulo="Por cobrar vencido por empresa" filas={p.por_cobrar_vencido.desglose} enlace="/tesoreria/antiguedad" />}
+          {det === 'cl' && p.costo_laboral && <Detalle titulo="Costo laboral por empresa" filas={p.costo_laboral.desglose} enlace="/r/dotacion" />}
+          {p.costo_laboral?.incompletos ? <Aviso tipo="info">{p.costo_laboral.incompletos} fila(s) con costo laboral incompleto no se sumaron.</Aviso> : null}
+
+          {(p.grafico || pa) && (
+            <div className="flex flex-wrap items-stretch gap-6">
+              {p.grafico && (
+                <Tarjeta titulo="Cobros por ventas vs costo laboral" subtitulo={`Soles · ${p.grafico.periodo}`} className="min-w-0 flex-1 md:min-w-[420px]"
+                  derecha={<div className="flex items-center gap-4 text-xs leading-4 font-medium text-slate-600"><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-azul-600" />Cobros por ventas</span><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-azul-200" />Costo laboral</span></div>}>
+                  {p.grafico.empresas.length ? (
+                    <div role="img" aria-label="Cobros por ventas frente a costo laboral por empresa" className="mt-auto flex items-end justify-around gap-3 overflow-x-auto px-2 pb-1">
+                      {p.grafico.empresas.map((d) => (
+                        <div key={d.empresa} className="flex shrink-0 flex-col items-center gap-2">
+                          <span className="text-[11px] leading-4 font-semibold text-slate-600">{importe(d.cobros)}</span>
+                          <div className="flex items-end gap-1.5">
+                            <div title={`Cobros: S/ ${importe(d.cobros)}`} className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-600" style={{ height: alto(d.cobros) }} />
+                            <div title={`Costo laboral: S/ ${importe(d.costo_laboral)}`} className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-200" style={{ height: alto(d.costo_laboral) }} />
+                          </div>
+                          <span className="max-w-24 truncate text-xs leading-4 font-medium text-slate-600" title={d.empresa}>{d.empresa}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="py-8 text-center text-slate-400">Sin datos del periodo</p>}
+                </Tarjeta>
+              )}
+              {pa && (
+                <Tarjeta titulo="Alertas y planes de acción" subtitulo={`${pa.vencidas} vencida(s), ${pa.abiertas} abierta(s)`} className="w-full gap-[18px] md:w-[380px]"
+                  derecha={<Link to="/alertas" className="text-xs font-medium text-corp hover:underline">Abrir alertas</Link>}>
+                  <Fila etiqueta="Abiertas" valor={pa.abiertas} total={maxPa} tono="bg-azul-600" nota="Sin evidencia todavía" />
+                  <Fila etiqueta="Con evidencia" valor={pa.con_evidencia} total={maxPa} tono="bg-azul-400" nota="Esperan validación de Gerencia" />
+                  <Fila etiqueta="Vencidas" valor={pa.vencidas} total={maxPa} tono="bg-error" nota="Pasaron su fecha límite" />
+                  <Fila etiqueta="Asignadas a mí" valor={pa.mias} total={maxPa} tono="bg-exito" nota="Pendientes a su nombre" />
+                </Tarjeta>
+              )}
+            </div>
+          )}
           {(p.alertas.total > 0 || p.alertas.sin_revision > 0) && (
-            <section aria-label="Alertas de empresas" className="overflow-hidden rounded-xl border border-amber-200 bg-white">
-              <h2 className="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-4 py-3 font-semibold text-amber-900">
-                <AlertTriangle size={17} aria-hidden />Alertas de empresas
-                {p.alertas.total > 0 && <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-medium">{p.alertas.total}</span>}
+            <section aria-label="Alertas de empresas" className="overflow-hidden rounded-[20px] border border-slate-100 bg-white">
+              <h2 className="flex items-center gap-2 border-b border-slate-100 px-6 py-4 text-lg leading-7">
+                <AlertTriangle size={18} className="text-alerta" aria-hidden />Alertas de empresas
+                {p.alertas.total > 0 && <Insignia tono="alerta">{p.alertas.total}</Insignia>}
                 <Link to="/r/empresas?pestana=fichas" className="ml-auto text-xs font-medium text-corp hover:underline">Ver fichas</Link>
               </h2>
               <ul className="divide-y divide-slate-100 text-[13px]">
@@ -132,7 +186,7 @@ export default function Inicio() {
                   <li key={`${a.empresa_id}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
                     <span className={cn('size-2 shrink-0 rounded-full', a.nivel === 'alta' ? 'bg-red-500' : 'bg-amber-500')} aria-label={a.nivel === 'alta' ? 'Prioridad alta' : 'Prioridad media'} />
                     <span className="font-medium">{a.empresa}</span>
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{a.tipo}</span>
+                    <Insignia tono="neutro">{a.tipo}</Insignia>
                     <span className="text-slate-600">{a.detalle}</span>
                   </li>
                 ))}
@@ -141,69 +195,17 @@ export default function Inicio() {
               </ul>
             </section>
           )}
-          {(p.liquidez || p.deuda || p.por_cobrar_vencido) && (
-            <Bloque id="tesoreria" titulo="Tesorería" resumen={p.liquidez ? `Liquidez ${s(p.liquidez.monto)}` : undefined}>
-              <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-                {p.liquidez && <Tarjeta titulo="Liquidez disponible" icono={Banknote} abierta={det === 'liq'} onClick={alt('liq')} valor={s(p.liquidez.monto)} nota="Extracto menos fondos restringidos" aviso={p.liquidez.incompletos ? `${p.liquidez.incompletos} cuenta(s) sin dato completo, no incluidas` : undefined} />}
-                {p.deuda && <Tarjeta titulo="Deuda financiera" icono={Landmark} abierta={det === 'deu'} onClick={alt('deu')} valor={s(p.deuda.monto)} nota={`${p.deuda.cantidad} préstamo(s) vigente(s)`} />}
-                {p.por_cobrar_vencido && <Tarjeta titulo="Por cobrar vencido" icono={ReceiptText} abierta={det === 'cob'} onClick={alt('cob')} valor={s(p.por_cobrar_vencido.monto)} nota={`${p.por_cobrar_vencido.cantidad} documento(s)`} />}
-              </div>
-              {det === 'liq' && p.liquidez && <Detalle titulo="Liquidez disponible por empresa" filas={p.liquidez.desglose} enlace="/tesoreria" />}
-              {det === 'deu' && p.deuda && <Detalle titulo="Deuda financiera por empresa" filas={p.deuda.desglose} enlace="/r/deudas" />}
-              {det === 'cob' && p.por_cobrar_vencido && <Detalle titulo="Por cobrar vencido por empresa" filas={p.por_cobrar_vencido.desglose} enlace="/tesoreria/antiguedad" />}
-            </Bloque>
-          )}
-          {p.plan_accion && (
-            <Bloque id="plan" titulo="Alertas y planes de acción" resumen={`${p.plan_accion.vencidas} vencida(s), ${p.plan_accion.abiertas} abierta(s)`}>
-              <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-                <Tarjeta titulo="Abiertas" icono={BellRing} valor={String(p.plan_accion.abiertas)} nota="Sin evidencia todavía" abierta={det === 'pa'} onClick={alt('pa')} />
-                <Tarjeta titulo="Con evidencia" icono={BellRing} valor={String(p.plan_accion.con_evidencia)} nota="Esperan validación de Gerencia" />
-                <Tarjeta titulo="Vencidas" icono={AlertTriangle} valor={String(p.plan_accion.vencidas)} nota="Pasaron su fecha límite" aviso={p.plan_accion.vencidas ? 'Requieren atención' : undefined} />
-                <Tarjeta titulo="Asignadas a mí" icono={Users} valor={String(p.plan_accion.mias)} nota="Pendientes a su nombre" />
-              </div>
-              {det === 'pa' && (
-                <div className="mt-3 overflow-hidden rounded-xl border border-corp/30 bg-white">
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm font-semibold">Más urgentes<Link to="/alertas" className="text-xs font-medium text-corp hover:underline">Abrir alertas</Link></div>
-                  <ul className="divide-y divide-slate-100 text-[13px]">
-                    {p.plan_accion.items.map((a) => <li key={a.id} className="flex flex-wrap items-center gap-x-3 px-4 py-2"><span className={cn('size-2 rounded-full', a.prioridad === 'Alta' ? 'bg-red-500' : 'bg-amber-500')} /><span className="flex-1">{a.titulo}</span><span className="text-slate-500">{a.responsable ?? 'Sin asignar'}</span><span className={cn('whitespace-nowrap', a.vencida && 'font-semibold text-red-700')}>{a.fecha_limite ? a.fecha_limite.split('-').reverse().join('/') : 'Sin fecha'}</span></li>)}
-                    {p.plan_accion.items.length === 0 && <li className="p-4 text-slate-500">No hay alertas pendientes.</li>}
-                  </ul>
-                </div>
-              )}
-            </Bloque>
-          )}
-          {p.costo_laboral && (
-            <Bloque id="rrhh" titulo="Recursos humanos" resumen={`Costo laboral ${s(p.costo_laboral.monto)}`}>
-              <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-                <Tarjeta titulo={`Costo laboral ${p.costo_laboral.periodo}`} icono={Users} abierta={det === 'cl'} onClick={alt('cl')} valor={s(p.costo_laboral.monto)} nota={`${p.costo_laboral.personas} persona(s)`} aviso={p.costo_laboral.incompletos ? `${p.costo_laboral.incompletos} fila(s) con costo incompleto, no sumadas` : undefined} />
-              </div>
-              {det === 'cl' && <Detalle titulo="Costo laboral por empresa" filas={p.costo_laboral.desglose} enlace="/r/dotacion" />}
-            </Bloque>
-          )}
-          {!p.liquidez && !p.deuda && !p.por_cobrar_vencido && !p.costo_laboral && (
-            <Aviso tipo="info">Aún no hay datos registrados. Use el menú de la izquierda o «Cargar Excel» para comenzar.</Aviso>
-          )}
 
-          <div className={cn('grid gap-3.5', p.grafico && p.pendientes.length >= 0 && user.role === 'gerencia' ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : '')}>
-            {p.grafico && (
-              <section className="overflow-hidden rounded-xl border border-slate-100 bg-white">
-                <h2 className="border-b border-slate-100 px-4 py-3.5 font-semibold">Cobros por ventas vs costo laboral · {p.grafico.periodo}</h2>
-                <div className="p-4">
-                  {p.grafico.empresas.length ? <Barras datos={p.grafico.empresas} /> : <p className="py-8 text-center text-slate-400">Sin datos del periodo</p>}
-                  <div className="mt-3 flex gap-4 text-xs text-slate-500"><span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-corp" />Cobros por ventas</span><span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-slate-300" />Costo laboral</span></div>
-                </div>
-              </section>
-            )}
-            {user.role === 'gerencia' && (
-              <section className="overflow-hidden rounded-xl border border-slate-100 bg-white">
-                <h2 className="flex items-center justify-between border-b border-slate-100 px-4 py-3 font-semibold">Pendientes de validar{p.total_pendientes ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">{p.total_pendientes}</span> : null}</h2>
+          {user.role === 'gerencia' && (
+              <section className="overflow-hidden rounded-[20px] border border-slate-100 bg-white">
+                <h2 className="flex items-center justify-between px-6 pt-6 pb-4 text-lg leading-7">Pendientes de validar{p.total_pendientes ? <Insignia tono="alerta">{p.total_pendientes}</Insignia> : null}</h2>
                 <table className="w-full text-[13px]">
-                  <thead className="bg-slate-50 text-left text-slate-500"><tr><th className="p-2.5">Empresa</th><th className="p-2.5">Registro</th><th className="p-2.5">Detalle</th><th className="p-2.5" /></tr></thead>
+                  <thead className="text-left"><tr><th className="px-4 py-3">Empresa</th><th className="px-4 py-3">Registro</th><th className="px-4 py-3">Detalle</th><th className="px-4 py-3" /></tr></thead>
                   <tbody>
                     {p.pendientes.map((x) => (
                       <tr key={`${x.recurso}-${x.id}`} className="border-t border-slate-100">
-                        <td className="p-2.5 font-medium">{x.empresa}</td><td className="p-2.5">{x.titulo}</td><td className="p-2.5 text-slate-600">{x.detalle}</td>
-                        <td className="p-2.5 text-right whitespace-nowrap">{x.propio ? <span className="text-xs text-slate-400">Registró usted</span> : <Link to={`/r/${x.recurso}`} className="font-medium text-corp hover:underline">Revisar</Link>}</td>
+                        <td className="px-4 py-3 font-medium">{x.empresa}</td><td className="px-4 py-3">{x.titulo}</td><td className="px-4 py-3 text-slate-600">{x.detalle}</td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">{x.propio ? <span className="text-xs text-slate-400">Registró usted</span> : <Link to={`/r/${x.recurso}`} className="font-medium text-corp hover:underline">Revisar</Link>}</td>
                       </tr>
                     ))}
                     {p.pendientes.length === 0 && <tr><td colSpan={4} className="p-8 text-center text-slate-400">No hay registros por validar</td></tr>}
@@ -211,7 +213,6 @@ export default function Inicio() {
                 </table>
               </section>
             )}
-          </div>
         </>
       )}
     </div>
