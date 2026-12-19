@@ -7,6 +7,7 @@ use App\Contabilidad\CierreMensual;
 use App\Contabilidad\CrucesTesoreria;
 use App\Contabilidad\EstadoResultados;
 use App\Contabilidad\FlujoEfectivo;
+use App\Contabilidad\Rentabilidad;
 use App\Contabilidad\ReporteContableExcel;
 use App\Contabilidad\SituacionFinanciera;
 use App\Models\CierreContable;
@@ -26,6 +27,25 @@ class ContabilidadController extends Controller
         abort_unless(empty($f['empresa_id']) || Alcance::permiteEmpresas($r->user(), [$f['empresa_id']]), 403, 'No tiene asignada esa empresa');
 
         return response()->json($estado->generar($r->user(), $f['periodo'], isset($f['empresa_id']) ? (int) $f['empresa_id'] : null, $f['tipo_corte'] ?? null));
+    }
+
+    public function rentabilidadGrupo(Request $r, Rentabilidad $rentabilidad): JsonResponse
+    {
+        abort_unless(Permisos::puede($r->user(), 'contab-resultados', 'ver'), 403, 'Su perfil no tiene permiso para esta acción');
+        $f = $r->validate(['periodo' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'], 'empresa_id' => ['nullable', 'integer'], 'area_id' => ['nullable', 'integer'], 'tipo_corte' => ['nullable', 'in:Cierre real,Real parcial,Proyección']]);
+        abort_unless(empty($f['empresa_id']) || Alcance::permiteEmpresas($r->user(), [$f['empresa_id']]), 403, 'No tiene asignada esa empresa');
+
+        return response()->json($rentabilidad->grupo($r->user(), $f['periodo'] ?? $rentabilidad->periodoPorDefecto($r->user()), isset($f['empresa_id']) ? (int) $f['empresa_id'] : null, isset($f['area_id']) ? (int) $f['area_id'] : null, $f['tipo_corte'] ?? null));
+    }
+
+    public function rentabilidadEmpresa(Request $r, int $empresa, Rentabilidad $rentabilidad): JsonResponse
+    {
+        abort_unless(Permisos::puede($r->user(), 'contab-resultados', 'ver'), 403, 'Su perfil no tiene permiso para esta acción');
+        $f = $r->validate(['periodo' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'], 'comparar' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'], 'tipo_corte' => ['nullable', 'in:Cierre real,Real parcial,Proyección']]);
+        $datos = $rentabilidad->empresa($r->user(), $empresa, $f['periodo'] ?? $rentabilidad->periodoPorDefecto($r->user()), $f['comparar'] ?? null, $f['tipo_corte'] ?? null);
+        abort_if($datos === null, 404, 'No se encontró la empresa o no tiene acceso a ella');
+
+        return response()->json($datos);
     }
 
     public function situacionFinanciera(Request $r, SituacionFinanciera $situacion): JsonResponse

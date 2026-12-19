@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import type { Tono } from '@/lib/rentabilidadMuestra'
+import type { Tono } from '@/lib/rentabilidad'
 import iconoChevronAbajo from '@/assets/icons/chevron-abajo.svg'
 import puntoExito from '@/assets/icons/punto-exito.svg'
 import puntoAlerta from '@/assets/icons/punto-alerta.svg'
@@ -26,16 +26,20 @@ export function Insignia({ tono = 'exito', punto = false, children, className }:
 }
 
 /** Filtro en píldora: ícono, etiqueta pequeña, valor y flecha. */
-export function Filtro({ icono, etiqueta, valor }: { icono: string; etiqueta: string; valor: string }) {
+export function Filtro({ icono, etiqueta, valor, opciones, onChange }: { icono: string; etiqueta: string; valor: string; opciones: { valor: string; texto: string }[]; onChange: (v: string) => void }) {
+  const actual = opciones.find((o) => o.valor === valor)?.texto ?? valor
   return (
-    <button type="button" className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left transition hover:border-slate-400">
+    <label className="relative flex cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left transition focus-within:border-azul-600 hover:border-slate-400">
       <img src={icono} alt="" className="size-[18px]" />
       <span className="flex flex-col">
         <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase">{etiqueta}</span>
-        <span className="text-sm leading-5 font-semibold whitespace-nowrap text-marino-950">{valor}</span>
+        <span className="max-w-48 truncate text-sm leading-5 font-semibold text-marino-950">{actual}</span>
       </span>
       <img src={iconoChevronAbajo} alt="" className="size-4" />
-    </button>
+      <select aria-label={etiqueta} value={valor} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0">
+        {opciones.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
+      </select>
+    </label>
   )
 }
 

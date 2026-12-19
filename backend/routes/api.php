@@ -73,6 +73,8 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::post('cuotas-deuda/{id}/pagar', [CronogramaDeudaController::class, 'pagar'])->whereNumber('id');
     Route::post('cuotas-deuda/{id}/revertir', [CronogramaDeudaController::class, 'revertir'])->whereNumber('id');
     Route::get('contabilidad/estado-resultados', [ContabilidadController::class, 'estadoResultados']);
+    Route::get('rentabilidad/grupo', [ContabilidadController::class, 'rentabilidadGrupo']);
+    Route::get('rentabilidad/empresa/{empresa}', [ContabilidadController::class, 'rentabilidadEmpresa'])->whereNumber('empresa');
     Route::get('contabilidad/exportar/{reporte}', [ContabilidadController::class, 'exportar']);
     Route::get('contabilidad/cruces', [ContabilidadController::class, 'cruces']);
     Route::post('contabilidad/cruces/alerta', [ContabilidadController::class, 'alertaCruce']);
