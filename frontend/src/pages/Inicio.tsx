@@ -145,12 +145,12 @@ export default function Inicio() {
           {(p.grafico || pa) && (
             <div className="flex flex-wrap items-stretch gap-6">
               {p.grafico && (
-                <Tarjeta titulo="Cobros por ventas vs costo laboral" subtitulo={`Soles · ${p.grafico.periodo}`} className="min-w-[420px] flex-1"
+                <Tarjeta titulo="Cobros por ventas vs costo laboral" subtitulo={`Soles · ${p.grafico.periodo}`} className="min-w-0 flex-1 md:min-w-[420px]"
                   derecha={<div className="flex items-center gap-4 text-xs leading-4 font-medium text-slate-600"><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-azul-600" />Cobros por ventas</span><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-azul-200" />Costo laboral</span></div>}>
                   {p.grafico.empresas.length ? (
-                    <div role="img" aria-label="Cobros por ventas frente a costo laboral por empresa" className="mt-auto flex items-end justify-around gap-3 px-2">
+                    <div role="img" aria-label="Cobros por ventas frente a costo laboral por empresa" className="mt-auto flex items-end justify-around gap-3 overflow-x-auto px-2 pb-1">
                       {p.grafico.empresas.map((d) => (
-                        <div key={d.empresa} className="flex min-w-0 flex-col items-center gap-2">
+                        <div key={d.empresa} className="flex shrink-0 flex-col items-center gap-2">
                           <span className="text-[11px] leading-4 font-semibold text-slate-600">{importe(d.cobros)}</span>
                           <div className="flex items-end gap-1.5">
                             <div title={`Cobros: S/ ${importe(d.cobros)}`} className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-600" style={{ height: alto(d.cobros) }} />
@@ -164,7 +164,7 @@ export default function Inicio() {
                 </Tarjeta>
               )}
               {pa && (
-                <Tarjeta titulo="Alertas y planes de acción" subtitulo={`${pa.vencidas} vencida(s), ${pa.abiertas} abierta(s)`} className="w-[380px] gap-[18px]"
+                <Tarjeta titulo="Alertas y planes de acción" subtitulo={`${pa.vencidas} vencida(s), ${pa.abiertas} abierta(s)`} className="w-full gap-[18px] md:w-[380px]"
                   derecha={<Link to="/alertas" className="text-xs font-medium text-corp hover:underline">Abrir alertas</Link>}>
                   <Fila etiqueta="Abiertas" valor={pa.abiertas} total={maxPa} tono="bg-azul-600" nota="Sin evidencia todavía" />
                   <Fila etiqueta="Con evidencia" valor={pa.con_evidencia} total={maxPa} tono="bg-azul-400" nota="Esperan validación de Gerencia" />

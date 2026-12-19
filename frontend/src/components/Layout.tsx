@@ -1,7 +1,8 @@
 import { ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BarraSuperiorMovil, MenuInferiorMovil, type TabMovil } from '@/components/NavegacionMovil'
+import { useTablasMoviles } from '@/lib/tablasMoviles'
 import tabInicio from '@/assets/movil/inicio.svg'
 import tabRentabilidad from '@/assets/movil/rentabilidad.svg'
 import tabCobros from '@/assets/movil/cobros.svg'
@@ -114,6 +115,8 @@ export default function Layout() {
   const { user, salir } = useAuth()
   const { tema, alternar } = useTema()
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const principal = useRef<HTMLElement>(null)
+  useTablasMoviles(principal)
   const { pathname } = useLocation()
   useEffect(() => setMenuAbierto(false), [pathname])
   if (!user) return null
@@ -161,7 +164,7 @@ export default function Layout() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <BarraSuperiorMovil iniciales={iniciales(user.name)} alertas={(user.permisos?.alertas ?? []).includes('ver')} onMenu={() => setMenuAbierto(true)} />
-        <main className="min-w-0 flex-1 overflow-x-auto p-4 pb-28 md:p-8 md:pb-8"><BarraCarga /><Outlet /></main>
+        <main ref={principal} className="min-w-0 flex-1 overflow-x-auto p-4 pb-28 md:p-8 md:pb-8"><BarraCarga /><Outlet /></main>
       </div>
       <MenuInferiorMovil tabs={tabs} masIcono={tabMas} onMas={() => setMenuAbierto(true)} />
     </div>

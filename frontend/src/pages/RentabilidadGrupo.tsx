@@ -117,7 +117,7 @@ export default function RentabilidadGrupo() {
             <Tarjeta
               titulo="Ingresos vs. costos por empresa"
               subtitulo={`Miles de soles · ${nombreMes}`}
-              className="min-w-[420px] flex-1"
+              className="min-w-0 flex-1 md:min-w-[420px]"
               derecha={
                 <div className="flex items-center gap-4 text-xs leading-4 font-medium text-slate-600">
                   <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-azul-600" />Ingresos</span>
@@ -125,9 +125,9 @@ export default function RentabilidadGrupo() {
                 </div>
               }
             >
-              <div role="img" aria-label="Ingresos y costos más personal por empresa, en miles de soles" className="mt-auto flex items-end justify-between gap-2 px-2">
+              <div role="img" aria-label="Ingresos y costos más personal por empresa, en miles de soles" className="mt-auto flex items-end justify-between gap-3 overflow-x-auto px-2 pb-1">
                 {d.empresas.map((e) => (
-                  <div key={e.id} className="flex min-w-0 flex-col items-center gap-2">
+                  <div key={e.id} className="flex shrink-0 flex-col items-center gap-2">
                     <span className="text-[11px] leading-4 font-semibold text-slate-600">{miles(e.ingresos)}</span>
                     <div className="flex items-end gap-1.5">
                       <div className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-600" style={{ height: Math.max(10, Math.round((e.ingresos / maxIngreso) * ALTO_GRAFICO)) }} />
@@ -139,7 +139,7 @@ export default function RentabilidadGrupo() {
               </div>
             </Tarjeta>
 
-            <Tarjeta titulo="Margen por empresa" subtitulo="Utilidad ÷ ingresos" className="w-[380px] gap-[18px]">
+            <Tarjeta titulo="Margen por empresa" subtitulo="Utilidad ÷ ingresos" className="w-full gap-[18px] md:w-[380px]">
               {porMargen.map((e) => (
                 <div key={e.id} className="flex flex-col gap-2">
                   <div className="flex items-center text-[13px] leading-5">
@@ -161,8 +161,8 @@ export default function RentabilidadGrupo() {
             subtitulo="Abre una empresa para ver sus áreas"
             derecha={d.empresas[0] && <Link to={`/rentabilidad/${d.empresas[0].id}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm leading-5 font-semibold text-marino-950 transition hover:border-slate-400 hover:bg-slate-50"><img src={iconoFlecha} alt="" className="icono-tinta size-[18px]" />Ver rentabilidad por área</Link>}
           >
-            <div role="table" aria-label="Detalle por empresa" className="overflow-x-auto">
-              <div className="min-w-[860px]">
+            <div role="table" data-modo="tarjetas" aria-label="Detalle por empresa" className="overflow-x-auto">
+              <div className="md:min-w-[860px]">
                 <Cabecera plantilla={COLUMNAS} columnas={['Empresa', 'Ingresos', 'Costos', 'Personal', 'Utilidad', 'Margen', 'vs. mes', 'vs. año', '']} />
                 {d.empresas.map((e) => (
                   <Fila key={e.id} plantilla={COLUMNAS}>

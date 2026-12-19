@@ -110,8 +110,8 @@ function Detalle({ id }: { id: string }) {
             derecha={<Pestanas etiqueta="Vista" valor={vista} onChange={setVista} opciones={[['tabla', 'Tabla'], ['grafico', 'Gráfico']]} />}
           >
             {vista === 'tabla' ? (
-              <div role="table" aria-label="Rentabilidad por área" className="overflow-x-auto">
-                <div className="min-w-[860px]">
+              <div role="table" data-modo="tarjetas" aria-label="Rentabilidad por área" className="overflow-x-auto">
+                <div className="md:min-w-[860px]">
                   <Cabecera plantilla={COLUMNAS} columnas={['Área', 'Ingresos', 'Costos directos', 'Personal', 'Gastos', 'Utilidad', 'Margen', vsTexto]} />
                   {d.areas.map((a) => (
                     <Fila key={a.id ?? 'sin'} plantilla={COLUMNAS}>
@@ -158,7 +158,7 @@ function Detalle({ id }: { id: string }) {
             <Tarjeta
               titulo="Utilidad mensual"
               subtitulo="Últimos 6 meses · miles de soles"
-              className="min-w-[420px] flex-1"
+              className="min-w-0 flex-1 md:min-w-[420px]"
               derecha={
                 <div className="flex items-center gap-4 text-xs leading-4 font-medium text-slate-600">
                   <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-azul-600" />Mes elegido</span>
@@ -178,7 +178,7 @@ function Detalle({ id }: { id: string }) {
               </div>
             </Tarjeta>
 
-            <Tarjeta titulo="Composición del costo" subtitulo={`Total ${soles(c.total)}`} className="w-[400px] gap-5">
+            <Tarjeta titulo="Composición del costo" subtitulo={`Total ${soles(c.total)}`} className="w-full gap-5 md:w-[400px]">
               <div className="flex gap-1" role="img" aria-label="Composición del costo: costos directos, personal y gastos">
                 {c.total > 0 && <>
                   <div className="h-3.5 rounded-[4px] bg-marino-950" style={{ flex: `${c.costos_directos.monto} 1 0` }} />

@@ -33,10 +33,10 @@ export function EncabezadoPagina({ eyebrow, titulo, subtitulo, children }: { eye
 /** Pestañas en píldora (control segmentado). */
 export function Pestanas<T extends string>({ valor, opciones, onChange, etiqueta }: { valor: T; opciones: [T, string][]; onChange: (v: T) => void; etiqueta: string }) {
   return (
-    <div role="tablist" aria-label={etiqueta} className="no-print inline-flex gap-1 rounded-full bg-slate-100 p-1">
+    <div role="tablist" aria-label={etiqueta} className="no-print inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-slate-100 p-1">
       {opciones.map(([k, t]) => (
         <button key={k} type="button" role="tab" aria-selected={valor === k} onClick={() => onChange(k)}
-          className={cn('rounded-full px-3.5 py-1.5 text-[13px] leading-5 transition', valor === k ? 'bg-white font-semibold text-marino-950' : 'font-medium text-slate-600 hover:text-marino-950')}>{t}</button>
+          className={cn('shrink-0 rounded-full px-3.5 py-1.5 text-[13px] leading-5 whitespace-nowrap transition', valor === k ? 'bg-white font-semibold text-marino-950' : 'font-medium text-slate-600 hover:text-marino-950')}>{t}</button>
       ))}
     </div>
   )

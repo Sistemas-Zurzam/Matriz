@@ -182,3 +182,32 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
   :root.dark input, :root.dark select, :root.dark textarea { color: var(--texto-cuerpo); }
   :root.dark input::placeholder, :root.dark textarea::placeholder { color: var(--color-slate-400); }
 }
+
+/* ── Tablas en pantallas angostas (ver lib/tablasMoviles.ts) ───────────────────────────────── */
+@media screen and (max-width: 767px) {
+  :is(table, [role=table])[data-modo=tarjetas] { display: block; width: 100%; min-width: 0; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(thead, tbody, tfoot, tr, [role=row]) { display: block; min-width: 0; }
+  /* La cabecera sigue en el documento para los lectores de pantalla, pero fuera de la vista. */
+  table[data-modo=tarjetas] thead, [role=table][data-modo=tarjetas] [role=row]:has(> [role=columnheader]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(tbody > tr, tfoot > tr, [role=row]:not(:has(> [role=columnheader]))) { padding: 12px 16px; border-top: 1px solid var(--color-slate-100); }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 3px 0; border: 0; text-align: right; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell])[data-label]::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-slate-400); }
+  /* La primera celda es el nombre del registro: va arriba, sin etiqueta y destacada. */
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]):first-child { justify-content: flex-start; padding-bottom: 6px; text-align: left; font-weight: 600; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]):first-child::before { display: none; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell]):empty { display: none; }
+  :is(table, [role=table])[data-modo=tarjetas] :is(td, [role=cell])[data-vacio] { display: none; }
+  :is(table, [role=table])[data-modo=tarjetas] td[colspan] { display: block; text-align: center; }
+  :is(table, [role=table])[data-modo=tarjetas] td[colspan]::before { display: none; }
+
+  /* Cuadros anchos: se deslizan y la primera columna queda fija para no perder de qué fila se trata. */
+  table[data-modo=matriz] :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background-color: var(--superficie, #fff); box-shadow: 1px 0 0 var(--color-slate-100); }
+  table[data-modo=matriz] thead th:first-child { background-color: var(--color-slate-50); }
+}
+
+/* Una rejilla sin columnas declaradas se ajusta al ancho de la pantalla en vez de al de su contenido más ancho. */
+@media screen and (max-width: 639px) {
+  main .grid:not([class^="grid-cols-"]):not([class*=" grid-cols-"]):not([class*="grid-rows"]) { grid-template-columns: minmax(0, 1fr); }
+}
+
+input[type=file] { max-width: 100%; }
