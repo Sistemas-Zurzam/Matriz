@@ -30,7 +30,7 @@ export function Modal({ eyebrow, titulo, subtitulo, onClose, cerrarConEsc = true
             <h2 id={id} className="text-xl leading-7 font-semibold tracking-[-0.005em] text-marino-950">{titulo}</h2>
             {subtitulo && <div className="text-[13px] leading-5 text-slate-600">{subtitulo}</div>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="no-print grid shrink-0 place-items-center rounded-full bg-slate-50 p-2 transition hover:bg-slate-100"><img src={iconoCerrar} alt="" aria-hidden className="size-4" /></button>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="no-print grid shrink-0 place-items-center rounded-full bg-slate-50 p-2 transition hover:bg-slate-100"><img src={iconoCerrar} alt="" aria-hidden className="icono-tinta size-4" /></button>
         </header>
         <div className="modal-cuerpo -mr-2 min-h-0 flex-1 overflow-y-auto pr-2">{children}</div>
         {pie && <footer className="no-print flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">{pie}</footer>}

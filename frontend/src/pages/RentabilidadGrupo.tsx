@@ -47,8 +47,8 @@ export default function RentabilidadGrupo() {
   return (
     <div className="flex flex-col gap-6">
       <EncabezadoPagina eyebrow="Análisis · Inicio" titulo="Rentabilidad del grupo" subtitulo="Ingresos, costos y utilidad de todas las empresas. Montos en soles.">
-        <button type="button" aria-label="Notificaciones" className="rounded-full border border-slate-200 bg-white p-[9px] transition hover:border-slate-400"><img src={iconoCampana} alt="" className="size-4" /></button>
-        <Boton variante="borde" className="inline-flex items-center gap-2"><img src={iconoDescargar} alt="" className="size-[18px]" />Exportar</Boton>
+        <button type="button" aria-label="Notificaciones" className="rounded-full border border-slate-200 bg-white p-[9px] transition hover:border-slate-400"><img src={iconoCampana} alt="" className="icono-tinta size-4" /></button>
+        <Boton variante="borde" className="inline-flex items-center gap-2"><img src={iconoDescargar} alt="" className="icono-tinta size-[18px]" />Exportar</Boton>
       </EncabezadoPagina>
 
       <Aviso tipo="info">Datos de muestra del diseño. Todavía no se calculan con lo registrado en el sistema.</Aviso>
@@ -125,7 +125,7 @@ export default function RentabilidadGrupo() {
       <Tarjeta
         titulo="Detalle por empresa"
         subtitulo="Abre una empresa para ver sus áreas"
-        derecha={<Link to="/rentabilidad/livex-agency" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm leading-5 font-semibold text-marino-950 transition hover:border-slate-400 hover:bg-slate-50"><img src={iconoFlecha} alt="" className="size-[18px]" />Ver rentabilidad por área</Link>}
+        derecha={<Link to="/rentabilidad/livex-agency" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm leading-5 font-semibold text-marino-950 transition hover:border-slate-400 hover:bg-slate-50"><img src={iconoFlecha} alt="" className="icono-tinta size-[18px]" />Ver rentabilidad por área</Link>}
       >
         <div role="table" aria-label="Detalle por empresa" className="overflow-x-auto">
           <div className="min-w-[860px]">

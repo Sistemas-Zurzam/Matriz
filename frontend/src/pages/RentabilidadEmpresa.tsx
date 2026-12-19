@@ -54,8 +54,8 @@ export default function RentabilidadEmpresa() {
   return (
     <div className="flex flex-col gap-6">
       <EncabezadoPagina eyebrow="Análisis · Rentabilidad" titulo={d.nombre} subtitulo="Rentabilidad por área. Ingresos, costos directos, personal y gastos en soles.">
-        <Boton variante="borde" className="inline-flex items-center gap-2"><img src={iconoDescargar} alt="" className="size-[18px]" />Excel</Boton>
-        <Boton variante="borde" className="inline-flex items-center gap-2" onClick={() => window.print()}><img src={iconoPdf} alt="" className="size-[18px]" />PDF</Boton>
+        <Boton variante="borde" className="inline-flex items-center gap-2"><img src={iconoDescargar} alt="" className="icono-tinta size-[18px]" />Excel</Boton>
+        <Boton variante="borde" className="inline-flex items-center gap-2" onClick={() => window.print()}><img src={iconoPdf} alt="" className="icono-tinta size-[18px]" />PDF</Boton>
       </EncabezadoPagina>
 
       <Aviso tipo="info">Datos de muestra del diseño. Todavía no se calculan con lo registrado en el sistema. <Link to="/rentabilidad" className="font-medium underline">Volver al grupo</Link></Aviso>

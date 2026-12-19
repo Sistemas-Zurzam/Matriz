@@ -1,10 +1,11 @@
-import { ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, House, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
+import { ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, House, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { BarraCarga } from '@/components/Cargando'
 import { useAuth } from '@/auth/AuthContext'
 import { RECURSOS } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import { useTema } from '@/lib/tema'
 import logoZurzam from '@/assets/logo-zurzam-negativo.svg'
 
 const ICONOS: Record<string, LucideIcon> = {
@@ -105,6 +106,7 @@ function iniciales(nombre: string) {
 
 export default function Layout() {
   const { user, salir } = useAuth()
+  const { tema, alternar } = useTema()
   if (!user) return null
   const puedeCargar = Object.values(user.permisos ?? {}).some((a) => a.includes('crear'))
   return (
@@ -137,6 +139,7 @@ export default function Layout() {
           <div className="mt-2.5 flex gap-3 border-t border-white/10 pt-2.5 text-xs text-azul-200">
             <NavLink to="/clave" className="underline hover:text-white">Cambiar contraseña</NavLink>
             <button onClick={() => void salir()} className="underline hover:text-white">Salir</button>
+            <button type="button" onClick={alternar} aria-label={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} title={tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'} className="ml-auto grid size-5 place-items-center hover:text-white">{tema === 'oscuro' ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />}</button>
           </div>
         </div>
       </aside>
