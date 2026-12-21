@@ -20,7 +20,7 @@ const COLUMNAS = 'minmax(0,1fr) 100px 120px 90px 90px 100px 120px 80px'
 /** Alto en px de la barra del mes con mayor utilidad. */
 const ALTO_BARRA = 162
 
-function Kpi({ icono, titulo, valor, vs, comparar, invertido }: { icono: string; titulo: string; valor: number; vs: number | null; comparar: string; invertido?: boolean }) {
+function Kpi({ icono, titulo, valor, vs, comparar, invertido }: { icono: string; titulo: string; valor: number | null; vs: number | null; comparar: string; invertido?: boolean }) {
   // En costos, que suban no es una buena noticia: el color se invierte.
   const tono = vs === null ? 'neutro' : invertido ? (vs > 0 ? 'alerta' : 'exito') : tonoVariacion(vs)
   return (
@@ -65,7 +65,7 @@ function Detalle({ id }: { id: string }) {
 
   const o = d.opciones
   const periodos = [...new Set([d.periodo, d.comparar, ...o.periodos])].sort().reverse()
-  const maxMes = Math.max(1, ...d.serie.map((m) => Math.abs(m.utilidad)))
+  const maxMes = Math.max(1, ...d.serie.map((m) => Math.abs(m.utilidad ?? 0)))
   const maxArea = Math.max(1, ...d.areas.map((a) => Math.abs(a.utilidad)))
   const c = d.composicion
   const soporteMayor = [...d.areas].filter((a) => a.soporte).sort((a, b) => b.costos + b.personal - (a.costos + a.personal))[0]
@@ -97,6 +97,7 @@ function Detalle({ id }: { id: string }) {
       ) : (
         <>
           {d.estado === 'Preliminar' && <Aviso tipo="info">Hay registros sin validar: las cifras son preliminares.</Aviso>}
+          {d.incompleto && <Aviso tipo="info">Falta el costo de personal de {etiquetaPeriodo(d.periodo, true)}: la utilidad y el margen no se calculan. Se toma de las cuentas 62 del registro de resultados; la dotación de RR. HH. no se suma para no contarla dos veces.</Aviso>}
           <section aria-label="Indicadores" className="flex flex-wrap gap-4">
             <Kpi icono={iconoCobros} titulo="Ingresos" valor={d.kpis.ingresos.valor} vs={d.kpis.ingresos.vs} comparar={d.comparar} />
             <Kpi icono={iconoCostos} titulo="Costos directos" valor={d.kpis.costos_directos.valor} vs={d.kpis.costos_directos.vs} comparar={d.comparar} invertido />
@@ -131,7 +132,7 @@ function Detalle({ id }: { id: string }) {
                     <Celda fuerte>{monto(d.total.costos_directos)}</Celda>
                     <Celda fuerte>{monto(d.total.personal)}</Celda>
                     <Celda fuerte>{monto(d.total.gastos)}</Celda>
-                    <Celda fuerte>{monto(d.total.utilidad)}</Celda>
+                    <Celda fuerte>{d.total.utilidad === null ? <Insignia tono="alerta" punto>Incompleto</Insignia> : monto(d.total.utilidad)}</Celda>
                     <Celda fuerte>{d.total.margen === null ? '—' : porcentaje(d.total.margen)}</Celda>
                     <Celda>{d.total.vs === null ? '—' : <Insignia tono={tonoVariacion(d.total.vs)}>{variacion(d.total.vs)}</Insignia>}</Celda>
                   </Fila>
@@ -170,8 +171,8 @@ function Detalle({ id }: { id: string }) {
               <div role="img" aria-label="Utilidad de los últimos seis meses, en miles de soles" className="mt-auto flex items-end justify-between px-2">
                 {d.serie.map((m) => (
                   <div key={m.periodo} className="flex flex-col items-center gap-2">
-                    <span className={cn('text-[11px] leading-4 font-semibold', m.rol !== 'otro' ? 'text-marino-950' : 'text-slate-400')}>{miles(m.utilidad)}</span>
-                    <div className={cn('w-12 rounded-t-[8px] rounded-b-[3px]', m.utilidad < 0 ? 'bg-error' : m.rol === 'elegido' ? 'bg-azul-600' : m.rol === 'comparacion' ? 'bg-azul-300' : 'bg-azul-100')} style={{ height: Math.max(4, Math.round((Math.abs(m.utilidad) / maxMes) * ALTO_BARRA)) }} />
+                    <span className={cn('text-xs leading-4 font-semibold', m.rol !== 'otro' ? 'text-marino-950' : 'text-slate-400')}>{miles(m.utilidad)}</span>
+                    <div className={cn('w-12 rounded-t-[8px] rounded-b-[3px]', (m.utilidad ?? 0) < 0 ? 'bg-error' : m.rol === 'elegido' ? 'bg-azul-600' : m.rol === 'comparacion' ? 'bg-azul-300' : 'bg-azul-100')} style={{ height: Math.max(4, Math.round((Math.abs(m.utilidad ?? 0) / maxMes) * ALTO_BARRA)) }} />
                     <span className="text-xs leading-4 font-medium text-slate-600">{mesCorto(m.periodo)}</span>
                   </div>
                 ))}

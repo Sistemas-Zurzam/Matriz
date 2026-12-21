@@ -41,7 +41,7 @@ export default function CierreContable() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <div className="text-[11px] font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
+          <div className="text-xs font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
           <h1 className="text-2xl font-semibold">Cierre mensual</h1>
           <p className="text-sm text-slate-500">Al cerrar un mes, sus resultados y balances quedan en Cerrado: no se editan ni se agregan otros. Reabrirlo exige el motivo y queda en la bitácora.</p>
         </div>

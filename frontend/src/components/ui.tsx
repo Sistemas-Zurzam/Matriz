@@ -1,4 +1,6 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import { MoreHorizontal } from 'lucide-react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 
 export function Boton({ variante = 'primario', className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: 'primario' | 'borde' | 'peligro' }) {
@@ -57,6 +59,73 @@ export function Aviso({ tipo = 'error', children }: { tipo?: 'error' | 'ok' | 'i
 }
 
 
+/**
+ * Menú de acciones «⋯» de una fila. Se abre con clic, Enter o Espacio; flechas para moverse, Esc para cerrar.
+ * Se dibuja fuera de la tabla (posición fija) para que el desplazamiento horizontal no lo corte.
+ */
+export function MenuAcciones({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+  const [pos, setPos] = useState<{ top: number; right: number } | null>(null)
+  const boton = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const abierto = pos !== null
+  const cerrar = (foco = true) => { setPos(null); if (foco) boton.current?.focus() }
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e: MouseEvent) => { if (!menu.current?.contains(e.target as Node) && !boton.current?.contains(e.target as Node)) setPos(null) }
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); cerrar() }
+      if (e.key === 'Tab') setPos(null)
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])]
+        const i = items.indexOf(document.activeElement as HTMLElement)
+        items[e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length]?.focus()
+      }
+    }
+    // Si la página o la tabla se desplazan, el menú sigue al botón en vez de cerrarse.
+    const mover = () => { const r = boton.current?.getBoundingClientRect(); if (r) setPos({ top: r.bottom + 6, right: window.innerWidth - r.right }) }
+    document.addEventListener('mousedown', fuera); document.addEventListener('keydown', tecla); window.addEventListener('resize', mover); window.addEventListener('scroll', mover, true)
+    requestAnimationFrame(() => menu.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus())
+    return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', tecla); window.removeEventListener('resize', mover); window.removeEventListener('scroll', mover, true) }
+  }, [abierto])
+  const abrir = () => { const r = boton.current?.getBoundingClientRect(); if (r) setPos({ top: r.bottom + 6, right: window.innerWidth - r.right }) }
+  return (
+    <>
+      <button ref={boton} type="button" aria-haspopup="menu" aria-expanded={abierto} aria-label={etiqueta} title={etiqueta} onClick={() => (pos ? cerrar(false) : abrir())}
+        className="grid size-11 place-items-center rounded-full border-[1.5px] border-borde-campo bg-white text-marino-950 transition hover:bg-slate-50">
+        <MoreHorizontal size={20} aria-hidden />
+      </button>
+      {pos && createPortal(
+        <div ref={menu} role="menu" aria-label={etiqueta} style={{ top: pos.top, right: pos.right }} onClick={(e) => { if ((e.target as HTMLElement).closest('[role=menuitem]')) cerrar() }}
+          className="fixed z-[70] min-w-60 rounded-[14px] border border-slate-200 bg-white p-1.5 shadow-[0_12px_32px_rgba(3,18,36,0.18)]">
+          {children}
+        </div>, document.body)}
+    </>
+  )
+}
+
+/** Opción del menú de acciones. */
+export function ItemMenu({ onClick, peligro, icono, children }: { onClick: () => void; peligro?: boolean; icono?: ReactNode; children: ReactNode }) {
+  return (
+    <button type="button" role="menuitem" onClick={onClick}
+      className={cn('flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-sm font-medium transition hover:bg-slate-50 focus-visible:bg-slate-50', peligro ? 'text-error' : 'text-marino-950')}>
+      {icono}{children}
+    </button>
+  )
+}
+
+/** Estado vacío: dice qué pasa, qué hacer y ofrece el botón para hacerlo. Nunca una tabla en blanco. */
+export function EstadoVacio({ icono, titulo, texto, children }: { icono: ReactNode; titulo: string; texto: string; children?: ReactNode }) {
+  return (
+    <div role="status" className="mx-auto flex max-w-xl flex-col items-center gap-3 px-4 py-10 text-center">
+      <span className="grid size-16 place-items-center rounded-full bg-azul-50 text-azul-600" aria-hidden>{icono}</span>
+      <p className="font-titulo text-xl leading-7 font-bold text-marino-950">{titulo}</p>
+      <p className="text-base leading-6 text-slate-600">{texto}</p>
+      {children && <div className="mt-2 flex flex-wrap justify-center gap-3">{children}</div>}
+    </div>
+  )
+}
+
 export const RECURSOS: Record<string, string> = {
   empresas: 'Empresas',
   cuentas: 'Cuentas',
@@ -70,4 +139,5 @@ export const RECURSOS: Record<string, string> = {
   'contab-resultados': 'Registro de resultados',
   'contab-balances': 'Registro de balance',
   'plan-cuentas': 'Plan de cuentas',
+  tributos: 'Obligaciones tributarias', legal: 'Expedientes y contingencias', riesgos: 'Matriz de riesgos', procesos: 'Catálogo de procesos', presupuestos: 'Presupuestos por empresa y periodo', 'operaciones-vinculadas': 'Operaciones vinculadas', 'oportunidades-tributarias': 'Oportunidades de ahorro legal', 'reglas-tributarias': 'Reglas tributarias', 'recomendaciones-tributarias': 'Recomendaciones del contador',
 }

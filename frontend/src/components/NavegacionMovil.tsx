@@ -15,7 +15,7 @@ export function BarraSuperiorMovil({ iniciales, alertas, onMenu }: { iniciales: 
       {alertas && (
         <NavLink to="/alertas" aria-label="Alertas y planes de acción" className="grid size-8 place-items-center"><img src={campana} alt="" className="size-5" /></NavLink>
       )}
-      <button type="button" onClick={onMenu} aria-label="Abrir el menú" className="grid size-8 place-items-center rounded-full bg-azul-600 text-[11px] leading-4 font-bold text-white">{iniciales}</button>
+      <button type="button" onClick={onMenu} aria-label="Abrir el menú" className="grid size-8 place-items-center rounded-full bg-azul-600 text-xs leading-4 font-bold text-white">{iniciales}</button>
     </header>
   )
 }
@@ -28,7 +28,7 @@ function Icono({ src }: { src: string }) {
 
 /** Menú inferior del diseño móvil: hasta cuatro atajos y «Más», que abre el menú completo. */
 export function MenuInferiorMovil({ tabs, masIcono, onMas }: { tabs: TabMovil[]; masIcono: string; onMas: () => void }) {
-  const tab = 'flex flex-1 flex-col items-center gap-1 py-1 text-[11px] leading-4'
+  const tab = 'flex flex-1 flex-col items-center gap-1 py-1 text-xs leading-4'
   return (
     <nav aria-label="Menú inferior" className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-100 bg-white px-2 pt-2 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
       {tabs.map((t) => (

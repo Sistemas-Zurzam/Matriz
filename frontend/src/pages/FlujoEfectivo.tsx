@@ -49,7 +49,7 @@ export default function FlujoEfectivo() {
       <EncabezadoImpresion titulo="Flujo de efectivo" detalle={`Año ${anio}${empresa ? ` · ${empresas.find((e) => String(e.id) === empresa)?.razon_social ?? ''}` : ' · Todo el grupo'}`} />
       <header className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="mr-auto">
-          <div className="text-[11px] font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
+          <div className="text-xs font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
           <h1 className="text-2xl font-semibold">Flujo de efectivo</h1>
           <p className="text-sm text-slate-500">Mes a mes, separado en operación, financiamiento y movimientos entre empresas del grupo. Sale de los <Link to="/r/flujos" className="text-corp underline">ingresos y egresos</Link> de Tesorería.</p>
         </div>

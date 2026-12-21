@@ -40,7 +40,7 @@ function Celda({ clave, v, estado, variacion }: { clave: string; v: number | nul
   return (
     <>
       {soles(v)}
-      {clave === 'utilidad_neta' && variacion !== null && variacion !== undefined && <span className="ml-1 text-[10px] font-normal text-slate-500">({variacion >= 0 ? '+' : ''}{variacion} % frente al mes anterior)</span>}
+      {clave === 'utilidad_neta' && variacion !== null && variacion !== undefined && <span className="ml-1 text-xs font-normal text-slate-500">({variacion >= 0 ? '+' : ''}{variacion} % frente al mes anterior)</span>}
     </>
   )
 }
@@ -63,7 +63,7 @@ export default function EstadoResultados() {
       <EncabezadoImpresion titulo="Estado de resultados" detalle={`Periodo ${periodo}${empresa ? ` · ${empresas.find((e) => String(e.id) === empresa)?.razon_social ?? ''}` : ' · Todo el grupo'}`} />
       <header className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="mr-auto">
-          <div className="text-[11px] font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
+          <div className="text-xs font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
           <h1 className="text-2xl font-semibold">Estado de resultados</h1>
           <p className="text-sm text-slate-500">Cada columna es una empresa con todas sus operaciones. «Grupo» es una vista gerencial que quita las operaciones entre vinculadas para no duplicar ingresos ni costos.</p>
         </div>

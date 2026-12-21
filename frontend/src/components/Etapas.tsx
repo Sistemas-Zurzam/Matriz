@@ -13,7 +13,7 @@ export function Etapas({ estado }: { estado: string }) {
         const hecha = i < actual || (i === actual && e === 'Cerrado')
         return (
           <li key={e} className={cn('flex items-center gap-1.5', i === actual ? 'font-semibold text-slate-900' : hecha ? 'text-emerald-700' : 'text-slate-400')} aria-current={i === actual ? 'step' : undefined}>
-            <span className={cn('grid h-[18px] w-[18px] place-items-center rounded-full border text-[10px]', hecha ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : i === actual ? 'border-corp bg-corp text-white' : 'border-slate-200')}>
+            <span className={cn('grid h-[18px] w-[18px] place-items-center rounded-full border text-xs', hecha ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : i === actual ? 'border-corp bg-corp text-white' : 'border-slate-200')}>
               {hecha ? <Check size={11} strokeWidth={3} /> : i + 1}
             </span>
             {e}

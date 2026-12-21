@@ -34,8 +34,8 @@ class ConciliacionNtvTest extends TestCase
 
     private function escenario(): void
     {
-        $a = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'Empresa A']);
-        $b = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'Empresa B']);
+        $a = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'Empresa A']);
+        $b = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'Empresa B']);
         $ca = Cuenta::forceCreate(['empresa_id' => $a->id, 'nombre' => 'BCP A', 'moneda' => 'PEN', 'tipo_saldo' => 'Banco', 'activa' => true]);
         Cuenta::forceCreate(['empresa_id' => $b->id, 'nombre' => 'BBVA B', 'moneda' => 'PEN', 'tipo_saldo' => 'Banco', 'activa' => true]);
         MovimientoBancario::forceCreate(['empresa_id' => $a->id, 'cuenta_id' => $ca->id, 'fecha' => '2026-12-02', 'nro_documento' => '000123', 'concepto' => 'ABONO TRANSF', 'importe' => 500]);
@@ -71,7 +71,7 @@ class ConciliacionNtvTest extends TestCase
 
     public function test_no_asume_lo_que_no_se_cargo(): void
     {
-        Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'Empresa A']);
+        Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'Empresa A']);
         $this->cargar('ntv', "NTV,Empresa,Fecha,Total,Separación,Medio,Cuenta,Op\nNTV-9,Empresa A,01/12/2026,100,100,Transferencia,BCP A,555\n")->assertOk();
         $x = $this->como('gerencia')->getJson('/api/ntv/conciliacion')->assertOk()->json('ntvs.0');
         $this->assertSame([], $x['hallazgos']);          // sin banco ni logístico cargados no se inventan diferencias

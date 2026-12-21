@@ -20,8 +20,8 @@ class EmpresasModuloTest extends TestCase
 
     private function empresas(): array
     {
-        return [Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']),
-            Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'TEXAJO SAC'])];
+        return [Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']),
+            Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'TEXAJO SAC'])];
     }
 
     public function test_socios_marcas_y_catalogos_no_aparecen_en_el_menu_pero_si_en_el_esquema(): void
@@ -103,7 +103,7 @@ class EmpresasModuloTest extends TestCase
             'servicios_presta' => 'Producción textil', 'costo_adm_mensual' => 12000, 'costo_tributario_mensual' => 3200, 'costo_laboral_mensual' => 5200,
             'estado_operativo' => 'Operativa', 'fecha_ultima_revision' => '2026-10-02',
         ])->assertCreated()->json('id');
-        $g->postJson('/api/empresas', ['ruc' => '20100000008', 'razon_social' => 'X SAC', 'condicion_tributaria' => 'Inventada'])->assertStatus(422);
+        $g->postJson('/api/empresas', ['ruc' => '20100000084', 'razon_social' => 'X SAC', 'condicion_tributaria' => 'Inventada'])->assertStatus(422);
 
         $fila = $g->getJson('/api/empresas')->json('data.0');
         $this->assertSame($id, $fila['id']);
@@ -165,10 +165,10 @@ class EmpresasModuloTest extends TestCase
     public function test_socios_se_registran_con_la_empresa_y_se_sincronizan(): void
     {
         $g = $this->como('gerencia');
-        $base = ['ruc' => '20100000077', 'razon_social' => 'CON SOCIOS SAC'];
+        $base = ['ruc' => '20100000777', 'razon_social' => 'CON SOCIOS SAC'];
         $g->postJson('/api/empresas', $base + ['socios' => [['socio' => 'A', 'participacion_directa' => 70], ['socio' => 'B', 'participacion_directa' => 40]]])
             ->assertStatus(422)->assertJsonValidationErrors('socios');
-        $this->assertDatabaseMissing('empresas', ['ruc' => '20100000077']);
+        $this->assertDatabaseMissing('empresas', ['ruc' => '20100000777']);
 
         $id = $g->postJson('/api/empresas', $base + ['socios' => [['socio' => 'A', 'tipo_persona' => 'Natural', 'participacion_directa' => 60, 'cargo' => 'Gerente'], ['socio' => 'B', 'participacion_directa' => 40]]])
             ->assertCreated()->json('id');
@@ -219,7 +219,7 @@ class EmpresasModuloTest extends TestCase
     public function test_marcas_viven_solo_en_su_tabla_y_la_ficha_las_recibe_como_lista(): void
     {
         $g = $this->como('gerencia');
-        $a = $g->postJson('/api/empresas', ['ruc' => '20100000031', 'razon_social' => 'UNO SAC', 'marcas' => 'Overshark, Box Prime, overshark'])->assertCreated();
+        $a = $g->postJson('/api/empresas', ['ruc' => '20100000319', 'razon_social' => 'UNO SAC', 'marcas' => 'Overshark, Box Prime, overshark'])->assertCreated();
         $this->assertSame('Overshark, Box Prime', $a->json('marcas'));
         $this->assertSame(2, \App\Models\Marca::count());
         $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('empresas', 'marcas'));
@@ -230,8 +230,8 @@ class EmpresasModuloTest extends TestCase
         $g->putJson("/api/empresas/{$id}", ['gerente' => 'Ana'])->assertOk()->assertJsonPath('marcas', 'Box Prime, BRAVOS');   // sin «marcas» no se toca
 
         // Una marca no puede pertenecer a dos razones sociales; y no queda nada a medias.
-        $g->postJson('/api/empresas', ['ruc' => '20100000032', 'razon_social' => 'DOS SAC', 'marcas' => 'Nueva, BRAVOS'])->assertStatus(422)->assertJsonValidationErrors('marcas');
-        $this->assertDatabaseMissing('empresas', ['ruc' => '20100000032']);
+        $g->postJson('/api/empresas', ['ruc' => '20100000327', 'razon_social' => 'DOS SAC', 'marcas' => 'Nueva, BRAVOS'])->assertStatus(422)->assertJsonValidationErrors('marcas');
+        $this->assertDatabaseMissing('empresas', ['ruc' => '20100000327']);
         $this->assertDatabaseMissing('marcas', ['nombre' => 'Nueva']);
 
         $g->getJson('/api/empresas?buscar=bravos')->assertJsonCount(1, 'data');

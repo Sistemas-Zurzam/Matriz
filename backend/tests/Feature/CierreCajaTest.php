@@ -22,7 +22,7 @@ class CierreCajaTest extends TestCase
         return $this->actingAs(User::factory()->create(['role' => $rol] + $extra), 'api');
     }
 
-    private function empresa(string $ruc = '20100000001'): Empresa
+    private function empresa(string $ruc = '20100000017'): Empresa
     {
         return Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => "EMPRESA $ruc"]);
     }
@@ -107,8 +107,8 @@ class CierreCajaTest extends TestCase
 
     public function test_alcance_por_empresa_y_perfil_sin_permiso(): void
     {
-        $e1 = $this->empresa('20100000001');
-        $e2 = $this->empresa('20100000002');
+        $e1 = $this->empresa('20100000017');
+        $e2 = $this->empresa('20100000025');
         $c1 = $this->cuenta($e1, 'BCP');
         $c2 = $this->cuenta($e2, 'BCP');
         $u = User::factory()->create(['role' => 'tesoreria']);

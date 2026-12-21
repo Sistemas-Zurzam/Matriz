@@ -15,7 +15,7 @@ class PaginacionTest extends TestCase
 
     public function test_los_registros_vienen_de_15_en_15(): void
     {
-        $e = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'Empresa A']);
+        $e = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'Empresa A']);
         for ($i = 1; $i <= 20; $i++) {
             $this->actingAs(User::factory()->create(['role' => 'gerencia']), 'api')->postJson('/api/cobros-pagos', ['empresa_id' => $e->id, 'tipo' => 'Cobrar', 'contraparte' => 'Cliente', 'documento' => "F-$i", 'saldo' => 10])->assertCreated();
         }

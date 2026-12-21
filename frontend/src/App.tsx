@@ -24,6 +24,16 @@ import FlujoEfectivo from '@/pages/FlujoEfectivo'
 import SituacionFinanciera from '@/pages/SituacionFinanciera'
 import ProgramacionPagos from '@/pages/ProgramacionPagos'
 import Antiguedad from '@/pages/Antiguedad'
+import CalendarioObligaciones from '@/pages/CalendarioObligaciones'
+import Inteligencia from '@/pages/Inteligencia'
+import Reportes from '@/pages/Reportes'
+import InformeEjecutivo from '@/pages/InformeEjecutivo'
+import Procesos from '@/pages/Procesos'
+import Presupuestos from '@/pages/Presupuestos'
+import Vinculadas from '@/pages/Vinculadas'
+import Legal from '@/pages/Legal'
+import RecursosHumanos from '@/pages/RecursosHumanos'
+import Tributario from '@/pages/Tributario'
 import Conciliacion from '@/pages/Conciliacion'
 import Registros from '@/pages/Registros'
 import Usuarios from '@/pages/Usuarios'
@@ -62,6 +72,16 @@ export default function App() {
             <Route path="tesoreria/prestamos/:id" element={<Cronograma />} />
             <Route path="contabilidad/cruces" element={<CrucesTesoreria />} />
             <Route path="contabilidad/cierre" element={<CierreContable />} />
+            <Route path="tributario" element={<Tributario />} />
+        <Route path="recursos-humanos" element={<RecursosHumanos />} />
+        <Route path="legal" element={<Legal />} />
+        <Route path="vinculadas" element={<Vinculadas />} />
+        <Route path="presupuestos" element={<Presupuestos />} />
+        <Route path="procesos" element={<Procesos />} />
+        <Route path="calendario" element={<CalendarioObligaciones />} />
+        <Route path="reportes" element={<Reportes />} />
+        <Route path="informe-ejecutivo" element={<InformeEjecutivo />} />
+        <Route path="inteligencia" element={<Inteligencia />} />
             <Route path="contabilidad/flujo" element={<FlujoEfectivo />} />
             <Route path="contabilidad/situacion" element={<SituacionFinanciera />} />
             <Route path="contabilidad/resultados" element={<EstadoResultados />} />

@@ -32,7 +32,7 @@ final class Alcance
         if ($recurso === 'empresas') {
             return $q->whereIn('id', $ids);
         }
-        if ($recurso === 'transferencias-internas') {
+        if (in_array($recurso, ['transferencias-internas', 'operaciones-vinculadas'], true)) {
             return $q->where(fn ($w) => $w->whereIn('empresa_origen_id', $ids)->orWhereIn('empresa_destino_id', $ids));
         }
         if ($recurso === 'ntv-lineas') {

@@ -39,7 +39,7 @@ export default function CrucesTesoreria() {
       <EncabezadoImpresion titulo="Cruce con Tesorería" detalle={`Balance ${d?.fecha ? `al ${fecha(d.fecha)}` : ''}${empresa ? ` · ${empresas.find((e) => String(e.id) === empresa)?.razon_social ?? ''}` : ' · Todas las empresas'}`} />
       <header className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="mr-auto">
-          <div className="text-[11px] font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
+          <div className="text-xs font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
           <h1 className="text-2xl font-semibold">Cruce con Tesorería</h1>
           <p className="text-sm text-slate-500">Compara el balance contable con Bancos y caja, Por cobrar y pagar y Préstamos. Una diferencia mayor a S/ 1 indica que las dos áreas no registran lo mismo.</p>
         </div>

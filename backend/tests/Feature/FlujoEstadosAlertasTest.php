@@ -22,7 +22,7 @@ class FlujoEstadosAlertasTest extends TestCase
 
     private function registro(User $reg): int
     {
-        $e = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'E1']);
+        $e = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'E1']);
 
         return $this->como('tesoreria', $reg)->postJson('/api/flujos', [
             'empresa_id' => $e->id, 'periodo' => '2026-11', 'entrada_salida' => 'Entrada', 'categoria' => 'Ventas', 'importe' => 500,
@@ -61,7 +61,7 @@ class FlujoEstadosAlertasTest extends TestCase
     public function test_quien_registra_no_revisa_lo_suyo_ni_sin_permiso(): void
     {
         $g = User::factory()->create(['role' => 'gerencia']);
-        $e = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'E2']);
+        $e = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'E2']);
         $id = $this->como('gerencia', $g)->postJson('/api/flujos', ['empresa_id' => $e->id, 'periodo' => '2026-11', 'entrada_salida' => 'Salida', 'categoria' => 'Ventas', 'importe' => 5])->assertCreated()->json('id');
         $this->como('gerencia', $g)->postJson("/api/flujos/$id/enviar")->assertOk();
         $this->como('gerencia', $g)->postJson("/api/flujos/$id/aprobar")->assertForbidden();
@@ -93,8 +93,8 @@ class FlujoEstadosAlertasTest extends TestCase
 
     public function test_alerta_vencida_y_alcance(): void
     {
-        $e1 = Empresa::forceCreate(['ruc' => '20100000003', 'razon_social' => 'E3']);
-        $e2 = Empresa::forceCreate(['ruc' => '20100000004', 'razon_social' => 'E4']);
+        $e1 = Empresa::forceCreate(['ruc' => '20100000033', 'razon_social' => 'E3']);
+        $e2 = Empresa::forceCreate(['ruc' => '20100000041', 'razon_social' => 'E4']);
         $u = User::factory()->create(['role' => 'tesoreria']);
         $u->empresasAsignadas()->attach($e1->id);
         $g = $this->como('gerencia');

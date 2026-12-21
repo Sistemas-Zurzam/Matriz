@@ -15,7 +15,7 @@ class PanelTest extends TestCase
 
     private function datos(): void
     {
-        $e = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        $e = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
         Banco::forceCreate(['empresa_id' => $e->id, 'fecha_corte' => '2026-12-16', 'banco' => 'BCP', 'saldo_extracto' => 1000, 'fondos_restringidos' => 100]);
         Banco::forceCreate(['empresa_id' => $e->id, 'fecha_corte' => '2026-12-16', 'banco' => 'BBVA', 'saldo_extracto' => 500]);   // sin restringidos: no se asume 0
         Dotacion::forceCreate(['empresa_id' => $e->id, 'periodo' => '2026-12', 'area_id' => $this->area('Ventas'), 'modalidad' => 'Planilla', 'personas' => 3, 'remuneracion' => 3000, 'aportes' => 300, 'provision' => 400, 'otros' => 100]);
@@ -45,7 +45,7 @@ class PanelTest extends TestCase
 
     public function test_panel_con_desglose_y_con_saldos_diarios_pendientes_no_falla(): void
     {
-        $e = \App\Models\Empresa::forceCreate(['ruc' => '20100000077', 'razon_social' => 'Desglose SA']);
+        $e = \App\Models\Empresa::forceCreate(['ruc' => '20100000777', 'razon_social' => 'Desglose SA']);
         $c = \App\Models\Cuenta::forceCreate(['empresa_id' => $e->id, 'nombre' => 'BCP', 'moneda' => 'PEN', 'tipo_saldo' => 'Banco', 'activa' => true]);
         \App\Models\SaldoDiario::forceCreate(['empresa_id' => $e->id, 'cuenta_id' => $c->id, 'fecha' => '2026-12-01', 'saldo_cierre' => 100]);
         \App\Models\Deuda::forceCreate(['empresa_id' => $e->id, 'acreedor' => 'Banco X', 'capital_pendiente' => 500]);

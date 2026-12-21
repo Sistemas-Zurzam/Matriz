@@ -70,13 +70,16 @@ final class Rentabilidad
         $c = $completo['actual'];
         $incompletas = array_values(array_map(fn ($f) => $f['nombre'], array_filter($filas, fn ($f) => $f['incompleto'])));
         $conDatos = array_values(array_filter($estados, fn ($x) => $x !== 'Sin datos'));
+        // Si ninguna empresa con datos tiene el personal completo, la utilidad del grupo no se puede calcular: no se muestra como cero.
+        $sinUtilidad = $filas !== [] && count($incompletas) === count($filas);
 
         return [
             'periodo' => $periodo, 'periodo_mes' => $periodos[1], 'periodo_anio' => $periodos[2],
             'hay_datos' => $conDatos !== [],
             'estado' => ! $conDatos ? 'Sin datos' : (in_array('Preliminar', $conDatos, true) ? 'Preliminar' : (count(array_unique($conDatos)) === 1 && $conDatos[0] === 'Cerrado' ? 'Cerrado' : 'Revisado')),
-            'utilidad' => ['valor' => round($c['utilidad'], 2), 'vs_mes' => $this->variacion($c['utilidad'], $completo['mes']['utilidad']), 'vs_anio' => $this->variacion($c['utilidad'], $completo['anio']['utilidad'])],
-            'margen' => $this->margen($c),
+            'utilidad' => $sinUtilidad ? ['valor' => null, 'vs_mes' => null, 'vs_anio' => null]
+                : ['valor' => round($c['utilidad'], 2), 'vs_mes' => $this->variacion($c['utilidad'], $completo['mes']['utilidad']), 'vs_anio' => $this->variacion($c['utilidad'], $completo['anio']['utilidad'])],
+            'margen' => $sinUtilidad ? null : $this->margen($c),
             'incompletas' => $incompletas,
             'ingresos' => ['valor' => round($g['ingresos'], 2), 'vs_mes' => $this->variacion($g['ingresos'], $grupo['mes']['ingresos'])],
             'costos' => ['valor' => round($g['costos'], 2), 'vs_mes' => $this->variacion($g['costos'], $grupo['mes']['costos'])],
@@ -84,8 +87,9 @@ final class Rentabilidad
             'eliminaciones' => ['ingresos' => round($elim['ingresos'], 2), 'costos' => round($elim['costos'], 2)],
             'empresas' => $filas,
             'sin_datos' => $sinDatos,
-            'total' => ['ingresos' => round($g['ingresos'], 2), 'costos' => round($g['costos'], 2), 'personal' => round($g['personal'], 2), 'utilidad' => round($c['utilidad'], 2), 'margen' => $this->margen($c),
-                'vs_mes' => $this->variacion($c['utilidad'], $completo['mes']['utilidad']), 'vs_anio' => $this->variacion($c['utilidad'], $completo['anio']['utilidad'])],
+            'total' => ['ingresos' => round($g['ingresos'], 2), 'costos' => round($g['costos'], 2), 'personal' => $sinUtilidad ? null : round($g['personal'], 2),
+                'utilidad' => $sinUtilidad ? null : round($c['utilidad'], 2), 'margen' => $sinUtilidad ? null : $this->margen($c),
+                'vs_mes' => $sinUtilidad ? null : $this->variacion($c['utilidad'], $completo['mes']['utilidad']), 'vs_anio' => $sinUtilidad ? null : $this->variacion($c['utilidad'], $completo['anio']['utilidad'])],
             'opciones' => $this->opciones($u),
         ];
     }
@@ -116,7 +120,8 @@ final class Rentabilidad
         }
         usort($areas, fn ($x, $y) => [$x['soporte'], -$x['ingresos'], $x['nombre']] <=> [$y['soporte'], -$y['ingresos'], $y['nombre']]);
 
-        $serie = array_map(fn ($p) => ['periodo' => $p, 'utilidad' => round($this->total($porArea($p))['utilidad'], 2), 'rol' => $p === $periodo ? 'elegido' : ($p === $comparar ? 'comparacion' : 'otro')], $seis);
+        $serie = array_map(fn ($p) => ['periodo' => $p, 'utilidad' => $this->utilidadSerie($porArea($p)), 'rol' => $p === $periodo ? 'elegido' : ($p === $comparar ? 'comparacion' : 'otro')], $seis);
+        $incompleto = $actual['ingresos'] > 0 && $actual['personal'] == 0.0;
         $costoTotal = $actual['costos_directos'] + $actual['personal'] + $actual['gastos'];
         $partes = fn (float $x) => ['monto' => round($x, 2), 'porcentaje' => $costoTotal > 0 ? round($x / $costoTotal * 100, 1) : null];
         $kpi = fn (string $k) => ['valor' => round($actual[$k], 2), 'vs' => $this->variacion($actual[$k], $previo[$k])];
@@ -124,11 +129,12 @@ final class Rentabilidad
         return [
             'empresa' => ['id' => $e->id, 'nombre' => $e->nombre_comercial ?: $e->razon_social, 'detalle' => $e->actividad],
             'periodo' => $periodo, 'comparar' => $comparar, 'estado' => $this->estado($porArea($periodo)), 'hay_datos' => $this->estado($porArea($periodo)) !== 'Sin datos',
-            'kpis' => ['ingresos' => $kpi('ingresos'), 'costos_directos' => $kpi('costos_directos'), 'personal' => $kpi('personal'),
-                'utilidad' => $kpi('utilidad') + ['margen' => $actual['ingresos'] > 0 ? $this->margen($actual) : null]],
+            'incompleto' => $incompleto,
+            'kpis' => ['ingresos' => $kpi('ingresos'), 'costos_directos' => $kpi('costos_directos'), 'personal' => $incompleto ? ['valor' => null, 'vs' => null] : $kpi('personal'),
+                'utilidad' => $incompleto ? ['valor' => null, 'vs' => null, 'margen' => null] : $kpi('utilidad') + ['margen' => $actual['ingresos'] > 0 ? $this->margen($actual) : null]],
             'areas' => $areas,
             'total' => ['ingresos' => round($actual['ingresos'], 2), 'costos_directos' => round($actual['costos_directos'], 2), 'personal' => round($actual['personal'], 2), 'gastos' => round($actual['gastos'], 2),
-                'utilidad' => round($actual['utilidad'], 2), 'margen' => $actual['ingresos'] > 0 ? $this->margen($actual) : null, 'vs' => $this->variacion($actual['utilidad'], $previo['utilidad'])],
+                'utilidad' => $incompleto ? null : round($actual['utilidad'], 2), 'margen' => ($incompleto || $actual['ingresos'] <= 0) ? null : $this->margen($actual), 'vs' => $incompleto ? null : $this->variacion($actual['utilidad'], $previo['utilidad'])],
             'serie' => $serie,
             'composicion' => ['total' => round($costoTotal, 2), 'costos_directos' => $partes($actual['costos_directos']), 'personal' => $partes($actual['personal']), 'gastos' => $partes($actual['gastos'])],
             'opciones' => $this->opciones($u),
@@ -215,6 +221,14 @@ final class Rentabilidad
         $t['utilidad'] = $t['ingresos'] - $t['costos'] - $t['personal'];
 
         return $t;
+    }
+
+    /** Utilidad de un mes para la serie: vacía si no hay datos o si falta el costo de personal. */
+    private function utilidadSerie(array $areas): ?float
+    {
+        $t = $this->total($areas);
+
+        return ($areas === [] || ($t['ingresos'] > 0 && $t['personal'] == 0.0)) ? null : round($t['utilidad'], 2);
     }
 
     /** @return array<string, float> */

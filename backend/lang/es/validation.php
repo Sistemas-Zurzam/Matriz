@@ -16,7 +16,21 @@ return [
     'in' => ':attribute tiene un valor no permitido.',
     'digits' => ':attribute debe tener :digits dígitos.',
     'regex' => ':attribute tiene un formato inválido (use AAAA-MM).',
-    'different' => ':attribute no puede ser igual a la otra empresa.',
+    'different' => ':attribute debe ser distinto de :other.',
+    'before_or_equal' => ':attribute no puede ser una fecha futura.',
+    'after_or_equal' => ':attribute no puede ser anterior a :date.',
+    'custom' => [
+        'empresa_destino_id' => ['different' => 'La empresa destino no puede ser igual a la empresa origen.'],
+        'modalidad' => ['unique' => 'Ya hay un registro de dotación con esa empresa, periodo, área, marca y modalidad.'],
+        'documento' => ['unique' => 'Ese documento ya está registrado en esa empresa (por cobrar o por pagar).'],
+    ],
+    'password' => [
+        'letters' => ':attribute debe incluir al menos una letra.',
+        'mixed' => ':attribute debe incluir mayúsculas y minúsculas.',
+        'numbers' => ':attribute debe incluir al menos un número.',
+        'symbols' => ':attribute debe incluir al menos un símbolo.',
+        'uncompromised' => ':attribute apareció en una filtración de datos: elija otra.',
+    ],
     'min' => [
         'numeric' => ':attribute no puede ser menor que :min.',
         'string' => ':attribute debe tener al menos :min caracteres.',

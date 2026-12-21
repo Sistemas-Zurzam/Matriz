@@ -25,7 +25,7 @@ class ContabilidadRegistrosTest extends TestCase
 
     private function empresa(): Empresa
     {
-        return Empresa::first() ?? Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        return Empresa::first() ?? Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
     }
 
     public function test_registra_resultados_y_balance_y_pasan_por_el_flujo_de_validacion(): void
@@ -60,14 +60,14 @@ class ContabilidadRegistrosTest extends TestCase
         $this->getJson('/api/bancos')->assertForbidden();
         $this->getJson('/api/cobros-pagos')->assertForbidden();
         $this->getJson('/api/pagos-programados')->assertForbidden();
-        $this->getJson('/api/auth/me')->assertJsonPath('menu', ['empresas', 'plan-cuentas', 'contab-resultados', 'contab-balances']);
+        $this->getJson('/api/auth/me')->assertJsonPath('menu', ['empresas', 'operaciones-vinculadas', 'plan-cuentas', 'contab-resultados', 'contab-balances', 'tributos', 'oportunidades-tributarias', 'reglas-tributarias', 'recomendaciones-tributarias']);
         $this->como('tesoreria')->getJson('/api/contab-resultados')->assertForbidden();
     }
 
     public function test_marca_de_otra_empresa_no_se_acepta(): void
     {
         $a = $this->empresa();
-        $b = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'TEXAJO SAC']);
+        $b = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'TEXAJO SAC']);
         $marca = Marca::forceCreate(['nombre' => 'Overshark', 'empresa_id' => $b->id]);
         $this->como('contabilidad')->postJson('/api/contab-resultados', ['empresa_id' => $a->id, 'periodo' => '2026-11', 'marca_id' => $marca->id, 'cuenta_contable' => '7011', 'concepto_contable' => 'Ventas',
             'clasificacion' => 'Ingreso', 'importe_sin_igv' => 1])->assertUnprocessable();
@@ -98,10 +98,10 @@ class ContabilidadRegistrosTest extends TestCase
         $this->empresa();
         $libro = $this->excel([
             'C_Resultados' => [
-                ['B' => '20100000001', 'D' => '2026-11', 'E' => 'Cierre real', 'F' => 'Overshark', 'G' => '7011', 'H' => 'Ventas de mercaderías', 'I' => 'Ingreso', 'J' => 'No aplica', 'K' => 'No', 'L' => 454670],
-                ['B' => '20100000001', 'D' => '2026-11', 'E' => 'Cierre real', 'F' => 'Overshark', 'G' => '6011', 'H' => 'Compra de producción a TEXAJO', 'I' => 'Costo directo', 'J' => 'Variable', 'K' => 'Sí', 'L' => 209148],
+                ['B' => '20100000017', 'D' => '2026-11', 'E' => 'Cierre real', 'F' => 'Overshark', 'G' => '7011', 'H' => 'Ventas de mercaderías', 'I' => 'Ingreso', 'J' => 'No aplica', 'K' => 'No', 'L' => 454670],
+                ['B' => '20100000017', 'D' => '2026-11', 'E' => 'Cierre real', 'F' => 'Overshark', 'G' => '6011', 'H' => 'Compra de producción a TEXAJO', 'I' => 'Costo directo', 'J' => 'Variable', 'K' => 'Sí', 'L' => 209148],
             ],
-            'C_Balance' => [['B' => '20100000001', 'D' => '30/11/2026', 'E' => '10', 'F' => 'Efectivo y equivalentes', 'G' => 'Activo', 'H' => 533200, 'I' => 'Deudor', 'J' => 'No']],
+            'C_Balance' => [['B' => '20100000017', 'D' => '30/11/2026', 'E' => '10', 'F' => 'Efectivo y equivalentes', 'G' => 'Activo', 'H' => 533200, 'I' => 'Deudor', 'J' => 'No']],
         ]);
         $r = $this->como('gerencia')->post('/api/importaciones', ['archivo' => $libro], ['Accept' => 'application/json']);
         $r->assertOk()->assertJsonPath('ok', true)->assertJsonPath('total_creadas', 3);

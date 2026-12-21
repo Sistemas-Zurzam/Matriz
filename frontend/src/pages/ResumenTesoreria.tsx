@@ -116,7 +116,7 @@ export default function ResumenTesoreria() {
             {d.alertas.length === 0 ? <p className="text-sm text-slate-500">Sin alertas con los datos registrados.</p> : (
               <ul className="space-y-1.5 text-sm">
                 {d.alertas.map((a, i) => (
-                  <li key={i} className="flex gap-2"><span className={cn('mt-0.5 h-fit shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase', a.nivel === 'alta' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800')}>{a.nivel}</span><span><b>{a.tipo}.</b> {a.detalle}</span></li>
+                  <li key={i} className="flex gap-2"><span className={cn('mt-0.5 h-fit shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold uppercase', a.nivel === 'alta' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800')}>{a.nivel}</span><span><b>{a.tipo}.</b> {a.detalle}</span></li>
                 ))}
               </ul>
             )}
@@ -126,7 +126,7 @@ export default function ResumenTesoreria() {
             <section className="rounded-xl border border-slate-100 bg-white p-4">
               <div className="mb-3 flex flex-wrap items-center gap-3">
                 <h2 className="text-sm font-semibold text-slate-700">Flujo proyectado</h2>
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-slate-600 uppercase">Proyección, no es dato real</span>
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-slate-600 uppercase">Proyección, no es dato real</span>
                 <span className="text-xs text-slate-500">Saldo inicial {s(proy.saldo_inicial)}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">

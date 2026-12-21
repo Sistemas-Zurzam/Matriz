@@ -5,22 +5,25 @@ import { Paginador } from '@/components/Paginador'
 import { Modal } from '@/components/Modal'
 import { Aviso, Boton, EncabezadoPagina } from '@/components/ui'
 import { Insignia, TarjetaKpi } from '@/components/rentabilidad'
-import { AlertTriangle, BellRing, CircleCheck, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, BellRing, CircleCheck, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { api, descargar, type Autor } from '@/lib/api'
 import { importe } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 
 interface Alerta {
-  id: number; tipo: string; titulo: string; descripcion: string | null; ntv: string | null; importe: string | null; prioridad: 'Alta' | 'Media' | 'Baja'
+  id: number; tipo: string; titulo: string; descripcion: string | null; ntv: string | null; importe: string | null; prioridad: 'Crítica' | 'Alta' | 'Media' | 'Baja'; avance: number; comentarios: string | null; estado_plan: EstadoPlan
   estado: 'Abierta' | 'Con evidencia' | 'Cerrada'; fecha_limite: string | null; vencida: boolean; responsable_id: number | null; responsable?: Autor
   referencia_evidencia: string | null; motivo_rechazo: string | null; tiene_archivo: boolean; sustento_nombre: string | null
   area?: string | null; origen_recurso: string | null; origen_id: number | null; creador?: Autor; validador?: Autor; empresa_id: number | null
 }
-interface Resumen { abiertas: number; con_evidencia: number; cerradas: number; vencidas: number; mias: number }
+type EstadoPlan = 'Pendiente' | 'En ejecución' | 'En revisión' | 'Observado' | 'Subsanado' | 'Validado' | 'Vencido'
+const ESTADOS_PLAN: EstadoPlan[] = ['Pendiente', 'En ejecución', 'En revisión', 'Observado', 'Subsanado', 'Validado', 'Vencido']
+interface PorResponsable { responsable: string; asignadas: number; validadas: number; vencidas: number; cumplimiento: number }
+interface Resumen { abiertas: number; con_evidencia: number; cerradas: number; vencidas: number; mias: number; plan: Record<EstadoPlan, number>; por_responsable: PorResponsable[] }
 interface Persona { id: number; name: string }
 
 const fecha = (f?: string | null) => (f ? f.slice(0, 10).split('-').reverse().join('/') : 'Sin fecha')
-const PRIO = { Alta: 'error', Media: 'alerta', Baja: 'neutro' } as const
+const PRIO = { Crítica: 'error', Alta: 'error', Media: 'alerta', Baja: 'neutro' } as const
 const campo = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm shadow-sm outline-none focus:border-corp focus:ring-2 focus:ring-corp/20'
 
 function Tarjeta({ titulo, valor, activo, onClick, alerta, icono: Icono }: { titulo: string; valor: number; activo: boolean; onClick: () => void; alerta?: boolean; icono: LucideIcon }) {
@@ -33,37 +36,38 @@ export function Alertas() {
   const [datos, setDatos] = useState<{ data: Alerta[]; resumen: Resumen; current_page: number; last_page: number; total: number; from: number | null; to: number | null } | null>(null)
   const [n, setN] = useState(1)
   const [personas, setPersonas] = useState<Persona[]>([])
-  const [vista, setVista] = useState<'' | 'Abierta' | 'Con evidencia' | 'Cerrada' | 'vencidas' | 'mias'>('')
+  const [plan, setPlan] = useState<'' | EstadoPlan>('')
+  const [mias, setMias] = useState(false)
   const [error, setError] = useState('')
   const [abierta, setAbierta] = useState<Alerta | 'nueva' | null>(null)
 
   const cargar = useCallback(async () => {
-    const f = vista === 'vencidas' ? '&vencidas=1' : vista === 'mias' ? '&mias=1' : vista ? `&estado=${encodeURIComponent(vista)}` : ''
+    const f = (plan ? `&estado_plan=${encodeURIComponent(plan)}` : '') + (mias ? '&mias=1' : '')
     try { setDatos(await api(`/alertas?page=${n}&por_pagina=15${f}`)); setError('') } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cargar') }
-  }, [vista, n])
-  useEffect(() => { setN(1) }, [vista])
+  }, [plan, mias, n])
+  useEffect(() => { setN(1) }, [plan, mias])
   useEffect(() => { void cargar() }, [cargar])
   useEffect(() => { api<Persona[]>('/alertas/responsables').then(setPersonas).catch(() => undefined) }, [])
 
   const r = datos?.resumen
   return (
     <div className="space-y-5">
-      <EncabezadoPagina eyebrow="Dirección · Alertas" titulo="Alertas y planes de acción" subtitulo="Cada alerta tiene responsable, fecha límite y evidencia; la regulariza el responsable y la cierra Gerencia.">
+      <EncabezadoPagina eyebrow="Dirección · Alertas" titulo="Alertas y planes de acción" subtitulo="Cada actividad tiene responsable, fecha límite, avance y evidencia. No queda cumplida cuando el responsable la termina: la valida Gerencia con la evidencia.">
         {p.includes('crear') && <Boton onClick={() => setAbierta('nueva')}>Nueva alerta</Boton>}
       </EncabezadoPagina>
       {error && <Aviso>{error}</Aviso>}
       {r && (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-          <Tarjeta icono={BellRing} titulo="Abiertas" valor={r.abiertas} activo={vista === 'Abierta'} onClick={() => setVista(vista === 'Abierta' ? '' : 'Abierta')} />
-          <Tarjeta icono={ShieldCheck} titulo="Con evidencia" valor={r.con_evidencia} activo={vista === 'Con evidencia'} onClick={() => setVista(vista === 'Con evidencia' ? '' : 'Con evidencia')} />
-          <Tarjeta icono={AlertTriangle} titulo="Vencidas" valor={r.vencidas} alerta activo={vista === 'vencidas'} onClick={() => setVista(vista === 'vencidas' ? '' : 'vencidas')} />
-          <Tarjeta icono={Users} titulo="Asignadas a mí" valor={r.mias} activo={vista === 'mias'} onClick={() => setVista(vista === 'mias' ? '' : 'mias')} />
-          <Tarjeta icono={CircleCheck} titulo="Cerradas" valor={r.cerradas} activo={vista === 'Cerrada'} onClick={() => setVista(vista === 'Cerrada' ? '' : 'Cerrada')} />
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
+          {ESTADOS_PLAN.map((e) => <Tarjeta key={e} icono={e === 'Vencido' ? AlertTriangle : e === 'Validado' ? CircleCheck : e === 'En revisión' ? ShieldCheck : BellRing} titulo={e} valor={r.plan[e]} alerta={e === 'Vencido'} activo={plan === e} onClick={() => setPlan(plan === e ? '' : e)} />)}
         </div>
       )}
+      <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+        <label className="flex min-h-6 items-center gap-2"><input type="checkbox" checked={mias} onChange={(e) => setMias(e.target.checked)} />Solo asignadas a mí{r ? ` (${r.mias})` : ''}</label>
+        <span>{plan ? `Filtro: ${plan}.` : 'Todas las actividades.'} Clic en una actividad para registrar avance, evidencia o validación.</span>
+      </div>
       <div className="overflow-x-auto rounded-[20px] border border-slate-100 bg-white p-2">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs text-slate-500 uppercase"><tr><th className="p-3">Prioridad</th><th className="p-3">Alerta</th><th className="p-3">Responsable</th><th className="p-3">Fecha límite</th><th className="p-3">Estado</th></tr></thead>
+          <thead className="bg-slate-50 text-left text-xs text-slate-500 uppercase"><tr><th className="p-3">Prioridad</th><th className="p-3">Actividad</th><th className="p-3">Responsable</th><th className="p-3">Fecha límite</th><th className="p-3">Avance declarado</th><th className="p-3">Evidencia</th><th className="p-3">Estado</th></tr></thead>
           <tbody>
             {datos?.data.map((a) => (
               <tr key={a.id} className="cursor-pointer border-t border-slate-100 hover:bg-slate-50" onClick={() => setAbierta(a)}>
@@ -71,13 +75,24 @@ export function Alertas() {
                 <td className="p-3"><div className="font-medium text-slate-800">{a.titulo}</div><div className="text-xs text-slate-500">{a.area ? `${a.area} · ` : ''}{a.ntv ? `NTV ${a.ntv} · ` : ''}{a.importe ? `S/ ${importe(a.importe)} · ` : ''}{a.tipo}</div></td>
                 <td className="p-3">{a.responsable?.name ?? <span className="text-amber-700">Sin asignar</span>}</td>
                 <td className={cn('p-3 whitespace-nowrap', a.vencida && 'font-semibold text-red-700')}>{fecha(a.fecha_limite)}{a.vencida && ' · vencida'}</td>
-                <td className="p-3"><Chip valor={a.estado} /></td>
+                <td className="p-3 tabular-nums">{a.avance} %</td>
+                <td className="p-3">{a.referencia_evidencia || a.tiene_archivo ? 'Sí' : 'No'}</td>
+                <td className="p-3"><Chip valor={a.estado_plan} /></td>
               </tr>
             ))}
-            {datos && datos.data.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-slate-500">No hay alertas en esta vista.</td></tr>}
+            {datos && datos.data.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-slate-500">No hay actividades en esta vista.</td></tr>}
           </tbody>
         </table>
       </div>
+      {r && r.por_responsable.length > 1 && (
+        <section className="overflow-x-auto rounded-[20px] border border-slate-100 bg-white p-4">
+          <h2 className="mb-2 font-semibold text-marino-950">Cumplimiento por responsable</h2>
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-slate-500 uppercase"><tr><th className="p-2">Responsable</th><th className="p-2 text-right">Asignadas</th><th className="p-2 text-right">Validadas</th><th className="p-2 text-right">Vencidas</th><th className="p-2 text-right">Cumplimiento verificado</th></tr></thead>
+            <tbody>{r.por_responsable.map((x) => <tr key={x.responsable} className="border-t border-slate-100"><td className="p-2">{x.responsable}</td><td className="p-2 text-right tabular-nums">{x.asignadas}</td><td className="p-2 text-right tabular-nums">{x.validadas}</td><td className={cn('p-2 text-right tabular-nums', x.vencidas > 0 && 'font-semibold text-red-700')}>{x.vencidas}</td><td className="p-2 text-right tabular-nums">{x.cumplimiento.toLocaleString('es-PE')} %</td></tr>)}</tbody>
+          </table>
+        </section>
+      )}
       {datos && <Paginador actual={datos.current_page} ultima={datos.last_page} total={datos.total} desde={datos.from} hasta={datos.to} onCambio={setN} />}
       {abierta && <Detalle inicial={abierta} personas={personas} onClose={() => setAbierta(null)} onCambio={() => void cargar()} />}
     </div>
@@ -93,6 +108,8 @@ function Detalle({ inicial, personas, onClose, onCambio }: { inicial: Alerta | '
   const [descripcion, setDescripcion] = useState('')
   const [responsable, setResponsable] = useState(String(a?.responsable_id ?? ''))
   const [limite, setLimite] = useState(a?.fecha_limite?.slice(0, 10) ?? '')
+  const [avance, setAvance] = useState(a?.avance ?? 0)
+  const [comentarios, setComentarios] = useState(a?.comentarios ?? '')
   const [referencia, setReferencia] = useState('')
   const [sinArchivo, setSinArchivo] = useState(false)
   const [motivo, setMotivo] = useState('')
@@ -112,7 +129,7 @@ function Detalle({ inicial, personas, onClose, onCambio }: { inicial: Alerta | '
           <label className="block text-sm"><span className="mb-1 block font-medium">Qué se debe resolver</span><input className={campo} value={titulo} onChange={(e) => setTitulo(e.target.value)} aria-label="Título de la alerta" /></label>
           <label className="block text-sm"><span className="mb-1 block font-medium">Detalle</span><textarea rows={3} className={campo} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></label>
           <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block text-sm"><span className="mb-1 block font-medium">Prioridad</span><select className={campo} value={prioridad} onChange={(e) => setPrioridad(e.target.value)}><option>Alta</option><option>Media</option><option>Baja</option></select></label>
+            <label className="block text-sm"><span className="mb-1 block font-medium">Prioridad</span><select className={campo} value={prioridad} onChange={(e) => setPrioridad(e.target.value)}><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option></select></label>
             <label className="block text-sm"><span className="mb-1 block font-medium">Responsable</span><select className={campo} value={responsable} onChange={(e) => setResponsable(e.target.value)}><option value="">Sin asignar</option>{personas.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
             <label className="block text-sm"><span className="mb-1 block font-medium">Fecha límite</span><input type="date" className={campo} value={limite} onChange={(e) => setLimite(e.target.value)} /></label>
           </div>
@@ -124,6 +141,7 @@ function Detalle({ inicial, personas, onClose, onCambio }: { inicial: Alerta | '
   const cerrada = a.estado === 'Cerrada'
   const soyResponsable = a.responsable_id === user?.id
   const asignar = () => llamar(async () => setA(await api<Alerta>(`/alertas/${a.id}/asignar`, { method: 'PUT', body: JSON.stringify({ responsable_id: responsable || null, fecha_limite: limite || null }) })))
+  const guardarAvance = () => llamar(async () => setA(await api<Alerta>(`/alertas/${a.id}/avance`, { method: 'PUT', body: JSON.stringify({ avance, comentarios: comentarios.trim() || null }) })))
   const accion = (ruta: string, cuerpo?: object) => llamar(async () => { setA(await api<Alerta>(`/alertas/${a.id}/${ruta}`, { method: 'POST', body: cuerpo ? JSON.stringify(cuerpo) : undefined })); setMotivo('') })
   const subir = (f: File) => llamar(async () => {
     const fd = new FormData(); fd.append('archivo', f)
@@ -132,7 +150,7 @@ function Detalle({ inicial, personas, onClose, onCambio }: { inicial: Alerta | '
   })
 
   return (
-    <Modal eyebrow={`Alerta · ${a.tipo}`} titulo={a.titulo} subtitulo={<span className="flex items-center gap-2"><Chip valor={a.estado} /><Insignia tono={PRIO[a.prioridad]}>{a.prioridad}</Insignia></span>} onClose={onClose} pie={<>
+    <Modal eyebrow={`Alerta · ${a.tipo}`} titulo={a.titulo} subtitulo={<span className="flex items-center gap-2"><Chip valor={a.estado_plan} /><Insignia tono={PRIO[a.prioridad]}>{a.prioridad}</Insignia></span>} onClose={onClose} pie={<>
       <Boton variante="borde" onClick={onClose}>Cerrar</Boton>
       {p.includes('validar') && a.estado === 'Con evidencia' && <Boton variante="borde" disabled={ocupado || motivo.trim().length < 10} title="Escriba el motivo (mín. 10 caracteres)" onClick={() => void accion('rechazar', { motivo: motivo.trim() })}>Rechazar evidencia</Boton>}
       {p.includes('validar') && a.estado === 'Con evidencia' && <Boton disabled={ocupado} onClick={() => void accion('validar')}>Validar y cerrar</Boton>}
@@ -155,6 +173,16 @@ function Detalle({ inicial, personas, onClose, onCambio }: { inicial: Alerta | '
             <input aria-label="Fecha límite" type="date" disabled={cerrada || !p.includes('editar')} className={campo} value={limite} onChange={(e) => setLimite(e.target.value)} />
             {!cerrada && p.includes('editar') && <Boton variante="borde" disabled={ocupado} onClick={() => void asignar()}>Guardar asignación</Boton>}
           </div>
+        </section>
+        <section className="rounded-lg border border-slate-200 p-3">
+          <h3 className="mb-2 font-semibold text-slate-700">Avance declarado: {a.estado === 'Abierta' && p.includes('editar') ? avance : a.avance} %</h3>
+          {a.estado === 'Abierta' && p.includes('editar') ? (
+            <div className="space-y-2">
+              <input type="range" min={0} max={100} step={10} aria-label="Avance declarado" value={avance} onChange={(e) => setAvance(Number(e.target.value))} className="w-full" />
+              <textarea rows={2} aria-label="Comentarios" placeholder="Comentarios" className={campo} value={comentarios} onChange={(e) => setComentarios(e.target.value)} />
+              <Boton variante="borde" disabled={ocupado} onClick={() => void guardarAvance()}>Guardar avance</Boton>
+            </div>
+          ) : a.comentarios && <p className="text-slate-700">{a.comentarios}</p>}
         </section>
         <section className="rounded-lg border border-slate-200 p-3">
           <h3 className="mb-2 font-semibold text-slate-700">Evidencia</h3>

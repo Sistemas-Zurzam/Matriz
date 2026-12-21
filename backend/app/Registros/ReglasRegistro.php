@@ -10,7 +10,7 @@ final class ReglasRegistro
     public function para(array $def, string $recurso, ?int $id = null, bool $parcial = false): array
     {
         $reglas = $def['reglas'];
-        $unico = ['empresas' => 'ruc', 'transferencias-internas' => 'referencia', 'marcas' => 'nombre'][$recurso] ?? null;
+        $unico = ['empresas' => 'ruc', 'transferencias-internas' => 'referencia', 'marcas' => 'nombre', 'legal' => 'codigo_expediente'][$recurso] ?? null;
         if ($recurso === 'catalogos') {
             $reglas['nombre'][] = Rule::unique('catalogos', 'nombre')->where('tipo', request()->input('tipo'))->ignore($id);
         }
@@ -22,6 +22,19 @@ final class ReglasRegistro
         }
         if ($recurso === 'saldos-diarios') {
             $reglas['fecha'][] = Rule::unique('saldos_diarios', 'fecha')->where('cuenta_id', request()->input('cuenta_id'))->ignore($id);
+        }
+        if ($recurso === 'dotacion') {
+            $reglas['modalidad'][] = Rule::unique('dotacion', 'modalidad')->where(fn ($q) => $q->where('empresa_id', request()->input('empresa_id'))->where('periodo', request()->input('periodo'))
+                ->where('area_id', request()->input('area_id'))->where('tipo_corte', request()->input('tipo_corte'))->where('marca_id', request()->input('marca_id')))->ignore($id);
+        }
+        if ($recurso === 'cobros-pagos') {
+            $reglas['documento'][] = Rule::unique('cobros_pagos', 'documento')->where(fn ($q) => $q->where('empresa_id', request()->input('empresa_id'))->where('tipo', request()->input('tipo')))->ignore($id);
+        }
+        if ($recurso === 'procesos') {
+            $reglas['proceso'][] = Rule::unique('procesos', 'proceso')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
+        }
+        if ($recurso === 'presupuestos') {
+            $reglas['periodo'][] = Rule::unique('presupuestos', 'periodo')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
         }
         if ($recurso === 'reglas-categoria') {
             $reglas['texto'][] = Rule::unique('reglas_categoria', 'texto')->ignore($id);

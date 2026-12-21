@@ -22,7 +22,7 @@ class ReportesTesoreriaTest extends TestCase
         return $this->actingAs(User::factory()->create(['role' => $rol]), 'api');
     }
 
-    private function empresa(string $ruc = '20100000001'): Empresa
+    private function empresa(string $ruc = '20100000017'): Empresa
     {
         return Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => "E $ruc"]);
     }
@@ -104,8 +104,8 @@ class ReportesTesoreriaTest extends TestCase
 
     public function test_alcance_de_partidas(): void
     {
-        $e1 = $this->empresa('20100000001');
-        $e2 = $this->empresa('20100000002');
+        $e1 = $this->empresa('20100000017');
+        $e2 = $this->empresa('20100000025');
         $c2 = Cuenta::forceCreate(['empresa_id' => $e2->id, 'nombre' => 'BCP', 'moneda' => 'PEN', 'tipo_saldo' => 'Banco', 'activa' => true]);
         $u = User::factory()->create(['role' => 'tesoreria']);
         $u->empresasAsignadas()->attach($e1->id);

@@ -1,10 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FileSearch, FileText, Paperclip, Plus, Trash2, Users } from 'lucide-react'
 import { agrupar } from '@/components/Ficha'
 import { Etapas } from '@/components/Etapas'
 import { Modal, Seccion } from '@/components/Modal'
 import { Aviso, Boton } from '@/components/ui'
-import { api, type Pagina, type CampoEsquema, type EmpresaMin, type Fila, type RecursoEsquema } from '@/lib/api'
+import { api, ApiError, type Pagina, type CampoEsquema, type EmpresaMin, type Fila, type RecursoEsquema } from '@/lib/api'
 import { opcionesDe, useListas, type Listas } from '@/lib/listas'
 import { cn } from '@/lib/utils'
 
@@ -285,17 +285,30 @@ function SociosEditor({ filas, onChange, cargando, empresas, propiaId }: { filas
   )
 }
 
+function datosIniciales(inicial: Fila | null, recurso: string): Record<string, unknown> {
+  return inicial ? { ...inicial } : (DEFECTOS[recurso]?.() ?? {})
+}
+
 /** Formulario de alta y edición, ordenado por secciones según el esquema del servidor. */
 export function FormularioRegistro({ recurso, def, empresas, inicial, onGuardado, onCancelar }: {
   recurso: string; def: RecursoEsquema; empresas: EmpresaMin[]; inicial: Fila | null
   onGuardado: (editado: boolean) => void; onCancelar: () => void
 }) {
-  const [datos, setDatos] = useState<Record<string, unknown>>(inicial ? { ...inicial } : (DEFECTOS[recurso]?.() ?? {}))
+  const [datos, setDatos] = useState<Record<string, unknown>>(datosIniciales(inicial, recurso))
   const [error, setError] = useState('')
+  const [erroresCampo, setErroresCampo] = useState<Record<string, string>>({})
+  const inicialJson = useRef(JSON.stringify(datosIniciales(inicial, recurso)))
   const [guardando, setGuardando] = useState(false)
   const [archivo, setArchivo] = useState<File | null>(null)
   const [quitarActual, setQuitarActual] = useState(false)
   const [idGuardado, setIdGuardado] = useState<number | null>(null)
+  // Un campo con error se marca (aria-invalid), se enlaza a su mensaje y el foco va al primero.
+  useEffect(() => {
+    document.querySelectorAll('[aria-invalid="true"]').forEach((el) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby') })
+    const claves = Object.keys(erroresCampo)
+    claves.forEach((k) => { const el = document.getElementById(`f-${k}`); el?.setAttribute('aria-invalid', 'true'); el?.setAttribute('aria-describedby', `e-${k}`) })
+    claves.map((k) => document.getElementById(`f-${k}`)).find(Boolean)?.focus()
+  }, [erroresCampo])
   const listas = useListas()
   const conSocios = recurso === 'empresas'
   const contrapartes = useContrapartes(recurso === 'cobros-pagos')
@@ -341,7 +354,7 @@ export function FormularioRegistro({ recurso, def, empresas, inicial, onGuardado
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
-    setError(''); setGuardando(true)
+    setError(''); setErroresCampo({}); setGuardando(true)
     try {
       let id = idGuardado ?? inicial?.id ?? null
       if (id === null || !idGuardado) {
@@ -365,6 +378,9 @@ export function FormularioRegistro({ recurso, def, empresas, inicial, onGuardado
       }
       onGuardado(!!inicial)
     } catch (err) {
+      if (err instanceof ApiError && err.status === 422 && err.body.errors) {
+        setErroresCampo(Object.fromEntries(Object.entries(err.body.errors as Record<string, string[]>).map(([k, v]) => [k, v[0]])))
+      }
       const m = err instanceof Error ? err.message : 'No se pudo guardar'
       setError(idGuardado || (inicial && archivo) ? `El registro se guardó, pero el archivo no se pudo adjuntar: ${m}` : m)
     } finally { setGuardando(false) }
@@ -381,15 +397,15 @@ export function FormularioRegistro({ recurso, def, empresas, inicial, onGuardado
   }
 
   return (
-    <Modal eyebrow={def.titulo} titulo={inicial ? 'Editar registro' : 'Nuevo registro'} cerrarConEsc={false} onClose={onCancelar}
+    <Modal eyebrow={def.titulo} titulo={inicial ? 'Editar registro' : 'Nuevo registro'} cerrarConEsc={!guardando && JSON.stringify(datos) === inicialJson.current && !archivo} onClose={onCancelar}
       subtitulo={inicial ? <Etapas estado={inicial.estado} /> : 'Complete los datos. Los campos con * son obligatorios.'}
       pie={<>
+        {error && <div className="w-full" role="alert"><Aviso>{error}</Aviso></div>}
         <span className="mr-auto text-xs text-slate-500">No se asume cero: si un dato no se conoce, déjelo vacío.</span>
         <Boton type="button" variante="borde" onClick={onCancelar}>Cancelar</Boton>
         <Boton type="submit" form={formId} disabled={guardando}>{guardando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Guardar registro'}</Boton>
       </>}>
       <form id={formId} onSubmit={(e) => void guardar(e)}>
-        {error && <div className="mb-4"><Aviso>{error}</Aviso></div>}
         {conSocios && (
           <div className="mb-5 rounded-lg border border-dashed border-corp/40 bg-corp/5 px-4 py-3">
             <label className="flex cursor-pointer flex-wrap items-center gap-3 text-sm">
@@ -422,6 +438,7 @@ export function FormularioRegistro({ recurso, def, empresas, inicial, onGuardado
                   <label key={c.clave} htmlFor={`f-${c.clave}`} className={cn('block text-sm', c.tipo === 'largo' && 'sm:col-span-2')}>
                     <span className="mb-1 block font-medium text-slate-700">{c.etiqueta}{(c.requerido || dolares) && <span className="text-red-600"> *</span>}</span>
                     <Control c={dolares ? { ...c, requerido: true } : c} valor={datos[c.clave]} empresas={empresas} listas={listas} empresaId={String(datos.empresa_id ?? '')} onChange={(v) => setDatos(contable && c.clave === 'cuenta_contable' ? completarDesdePlan(recurso, { ...datos, cuenta_contable: v }, cuentaDelPlan(plan, v)) : { ...datos, [c.clave]: v, ...(c.tipo === 'empresa' ? { marca_id: '' } : {}), ...(recurso === 'bancos' && c.clave === 'moneda' && v !== 'USD' ? { tipo_cambio: '' } : {}), ...(recurso === 'cobros-pagos' && c.clave === 'contraparte' && !inicial && contrapartes.has(v) && !datos.ruc_contraparte ? { ruc_contraparte: contrapartes.get(v)?.ruc_contraparte ?? '', vinculada: contrapartes.get(v)?.vinculada ? '1' : '0' } : {}) })} />
+                    {erroresCampo[c.clave] && <span id={`e-${c.clave}`} className="mt-1 block text-xs font-medium text-red-700">{erroresCampo[c.clave]}</span>}
                     {ayuda && <span className="mt-1 block text-xs text-slate-400">{ayuda}</span>}
                   </label>
                 )

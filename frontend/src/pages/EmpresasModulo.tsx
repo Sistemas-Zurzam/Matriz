@@ -130,7 +130,7 @@ function Fichas({ empresas, socios, marcas, esquema, recargar }: { empresas: Emp
               </dl>
               <div className="border-t border-slate-100 px-4 py-3"><BarraCompletitud empresa={e} socios={ss} /></div>
               <div className="mt-auto border-t border-slate-100 p-4">
-                <div className="mb-2 text-[11px] font-medium tracking-[0.08em] text-slate-400 uppercase">Costo de mantener la razón social</div>
+                <div className="mb-2 text-xs font-medium tracking-[0.08em] text-slate-400 uppercase">Costo de mantener la razón social</div>
                 {!c.registrados.length ? <p className="text-sm text-slate-400">Sin costos de estructura registrados (no se asume cero).</p> : (
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-lg border border-slate-200 border-l-[3px] border-l-corp p-3">

@@ -15,7 +15,7 @@ class PagosProgramadosTest extends TestCase
 
     private function proponer(User $tes, float $importe): int
     {
-        $e = Empresa::first() ?? Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'Empresa A']);
+        $e = Empresa::first() ?? Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'Empresa A']);
 
         return $this->actingAs($tes, 'api')->postJson('/api/pagos-programados', ['empresa_id' => $e->id, 'beneficiario' => 'Proveedor SAC', 'concepto' => 'Factura F001', 'importe' => $importe, 'fecha_programada' => now()->addDays(2)->toDateString()])
             ->assertCreated()->json('id');

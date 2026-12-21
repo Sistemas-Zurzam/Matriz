@@ -1,4 +1,4 @@
-import { Download, Printer, Search, ShieldCheck } from 'lucide-react'
+import { CalendarClock, Download, FileText, Pencil, Plus, Printer, RotateCcw, Search, SearchX, Send, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'
@@ -7,7 +7,7 @@ import { Chip } from '@/components/chips'
 import { Ficha } from '@/components/Ficha'
 import { FormularioRegistro } from '@/components/FormularioRegistro'
 import { Filtro, Tarjeta } from '@/components/rentabilidad'
-import { Aviso, Boton, EncabezadoPagina } from '@/components/ui'
+import { Aviso, Boton, EncabezadoPagina, EstadoVacio, ItemMenu, MenuAcciones } from '@/components/ui'
 import { api, descargar, type EmpresaMin as Empresa, type Esquema, type Fila, type Pagina } from '@/lib/api'
 import { importe, mostrar } from '@/lib/formato'
 import { esTipoLista, nombreDeLista, useListas } from '@/lib/listas'
@@ -18,6 +18,18 @@ import iconoCalendario from '@/assets/icons/calendario.svg'
 import iconoChevron from '@/assets/icons/chevron-abajo.svg'
 
 export type { Empresa, Fila }
+
+/** Qué le falta a cada registro, dicho en palabras simples. */
+const SIGUIENTE_PASO: Record<string, string> = {
+  Registrado: 'Falta enviar a revisión',
+  Observado: 'Corregir y reenviar',
+  'En revisión': 'Espera aprobación',
+  Aprobado: 'Falta validar',
+  Validado: 'Listo para el cierre',
+  Cerrado: 'Mes cerrado',
+}
+/** Columnas que se ven de entrada; el resto está en «Ver» o en la vista completa. */
+const MAX_COLUMNAS = 5
 
 let esquemaCache: Esquema | null = null
 export const cargarEsquema = async () => (esquemaCache ??= await api<Esquema>('/esquema'))
@@ -43,9 +55,12 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
   const [buscar, setBuscar] = useState('')
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
-  const [form, setForm] = useState<{ fila: Fila | null } | null>(null)
+  // «?nuevo=1» (desde los accesos rápidos de Inicio) abre el formulario vacío al entrar.
+  const [form, setForm] = useState<{ fila: Fila | null } | null>(params.get('nuevo') ? { fila: null } : null)
   const [ver, setVer] = useState<Fila | null>(null)
   const [cargando, setCargando] = useState(true)
+  const [todas, setTodas] = useState(false)
+  const [enviando, setEnviando] = useState(false)
 
   const def = esquema?.[recurso]
   const tieneEmpresa = def?.campos.some((c) => c.clave === 'empresa_id') ?? false
@@ -81,7 +96,17 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
   useEffect(() => { void cargar() }, [cargar])
 
   const nombreEmpresa = useMemo(() => new Map(empresas.map((e) => [e.id, e.razon_social])), [empresas])
-  const columnas = useMemo(() => (def?.campos ?? []).filter((c) => c.tipo !== 'largo' && c.clave !== 'sustento'), [def])
+  const todasLasColumnas = useMemo(() => (def?.campos ?? []).filter((c) => c.tipo !== 'largo' && c.clave !== 'sustento'), [def])
+  // Vista corta: primero los datos obligatorios (y el primer importe), en el orden original, hasta 5.
+  const principales = useMemo(() => {
+    const importe = todasLasColumnas.find((c) => c.tipo === 'numero')
+    const elegidas = new Set(importe ? [importe.clave] : [])
+    for (const c of [...todasLasColumnas.filter((c) => c.requerido), ...todasLasColumnas]) if (elegidas.size < MAX_COLUMNAS) elegidas.add(c.clave)
+    return todasLasColumnas.filter((c) => elegidas.has(c.clave))
+  }, [todasLasColumnas])
+  const columnas = todas ? todasLasColumnas : principales
+  const ocultas = todasLasColumnas.length - principales.length + (def?.calculados.length ?? 0)
+  const columnaTotal = columnas.find((c) => c.tipo === 'numero')
 
   async function accion(fn: () => Promise<unknown>, mensaje: string) {
     setError(''); setOk('')
@@ -92,6 +117,23 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
   if (!def) return <Aviso>Su perfil no tiene acceso a este registro.</Aviso>
   const puede = (a: string) => def.acciones.includes(a as never)
   const puedeValidar = def.valida && puede('validar')
+  const puedeEnviar = def.valida && (puede('crear') || puede('editar'))
+  const enviar = (f: Fila) => accion(() => api(`/${recurso}/${f.id}/enviar`, { method: 'POST' }), `Registro #${f.id} enviado a revisión.`)
+  const misPendientes = puedeEnviar ? (pagina?.data ?? []).filter((f) => f.estado === 'Registrado' && f.creado_por === user?.id) : []
+  async function enviarTodos() {
+    setError(''); setOk(''); setEnviando(true)
+    let enviados = 0
+    try {
+      for (const f of misPendientes) { await api(`/${recurso}/${f.id}/enviar`, { method: 'POST' }); enviados++ }
+      setOk(enviados === 1 ? 'Se envió 1 registro a revisión.' : `Se enviaron ${enviados} registros a revisión.`)
+    } catch (e) {
+      setError(`${enviados ? `Se enviaron ${enviados}, pero uno falló: ` : ''}${e instanceof Error ? e.message : 'No se pudo enviar'}`)
+    } finally {
+      setEnviando(false); await cargar()
+    }
+  }
+  const totalPagina = columnaTotal ? (pagina?.data ?? []).reduce((t, f) => t + (Number(f[columnaTotal.clave]) || 0), 0) : 0
+  const nColumnas = columnas.length + (todas ? def.calculados.length : 0) + (def.valida ? 1 : 0) + 1
   const acciones = (
     <>
       {puede('exportar') && <Boton variante="borde" className="inline-flex items-center gap-2" onClick={() => void descargar(`/${recurso}/exportar?${consulta()}`, `${recurso}.xlsx`).catch((e: Error) => setError(e.message))}><Download size={15} aria-hidden />Descargar Excel</Boton>}
@@ -113,6 +155,16 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
       {aviso}
       {error && !form && <Aviso>{error}</Aviso>}
       {ok && <Aviso tipo="ok">{ok}</Aviso>}
+      {misPendientes.length > 0 && (
+        <div role="status" className="no-print flex flex-wrap items-center gap-3 rounded-[14px] border border-amber-300 bg-amber-50 px-5 py-3.5">
+          <Send size={20} className="shrink-0 text-amber-800" aria-hidden />
+          <p className="mr-auto text-sm leading-6 text-marino-950">
+            <strong>{misPendientes.length === 1 ? 'Tiene 1 registro por enviar a revisión.' : `Tiene ${misPendientes.length} registros por enviar a revisión.`}</strong>{' '}
+            Mientras no los envíe, nadie los revisa.
+          </p>
+          <Boton disabled={enviando} onClick={() => void enviarTodos()}>{enviando ? 'Enviando…' : misPendientes.length === 1 ? 'Enviarlo a revisión' : `Enviar los ${misPendientes.length} a revisión`}</Boton>
+        </div>
+      )}
 
       <div className="no-print filtros-movil flex flex-wrap items-center gap-2.5">
         <label className="relative flex min-w-64 flex-1 items-center max-md:w-64 max-md:flex-none">
@@ -124,7 +176,7 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
           <label className={pastilla}>
             <img src={iconoCalendario} alt="" className="size-[18px] max-md:hidden" />
             <span className="flex flex-col">
-              <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">Periodo</span>
+              <span className="text-xs leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">Periodo</span>
               <span className="text-sm leading-5 font-semibold text-marino-950">{filtros.periodo || 'Todos'}</span>
             </span>
             <img src={iconoChevron} alt="" className="size-4" />
@@ -134,18 +186,19 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
         {def.valida && <Filtro icono={<ShieldCheck size={18} className="text-azul-600" aria-hidden />} etiqueta="Validación" valor={filtros.estado ?? ''} opciones={opcionesEstado} onChange={(v) => { setN(1); setFiltros({ ...filtros, estado: v }) }} />}
       </div>
 
-      <Tarjeta titulo={def.titulo} subtitulo={pagina ? `${pagina.total} registro(s)${cargando ? ' · actualizando…' : ''}` : 'Cargando registros…'}>
+      <Tarjeta titulo={def.titulo} subtitulo={pagina ? `${pagina.total} registro(s)${cargando ? ' · actualizando…' : ''}` : 'Cargando registros…'}
+        derecha={ocultas > 0 ? <Boton variante="borde" className="no-print" aria-pressed={todas} onClick={() => setTodas(!todas)}>{todas ? 'Ver solo las principales' : `Ver todas las columnas (${ocultas} más)`}</Boton> : undefined}>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left">
             <tr>
-              {columnas.map((c) => <th key={c.clave} className={cn('p-3 whitespace-nowrap', c.tipo === 'numero' && 'text-right')}>{c.etiqueta}</th>)}
-              {def.calculados.map((c) => <th key={c.clave} className="p-3 text-right whitespace-nowrap text-blue-800">{c.etiqueta}</th>)}
-              {def.valida && <th className="p-3">Validación</th>}<th className="no-print p-3">Acciones</th>
+              {columnas.map((c) => <th key={c.clave} className={cn('p-3 align-bottom', todas && 'whitespace-nowrap', c.tipo === 'numero' && 'min-w-32 text-right')}>{todas ? c.etiqueta : c.etiqueta.replace(/\s*\(AAAA-MM\)/, '')}</th>)}
+              {todas && def.calculados.map((c) => <th key={c.clave} className="p-3 text-right whitespace-nowrap text-blue-800">{c.etiqueta}</th>)}
+              {def.valida && <th className="p-3 align-bottom">Estado</th>}<th className="no-print p-3 text-right align-bottom">Acciones</th>
             </tr>
           </thead>
           <tbody className={cn(cargando && pagina && 'opacity-50 transition-opacity')}>
-            {!pagina && !error && <tr><td colSpan={columnas.length + def.calculados.length + 2}><Spinner texto="Cargando registros…" /></td></tr>}
+            {!pagina && !error && <tr><td colSpan={nColumnas}><Spinner texto="Cargando registros…" /></td></tr>}
             {pagina?.data.map((f) => {
               const validado = f.estado === 'Validado' || f.estado === 'Cerrado'
               const bloqueado = !['Registrado', 'Observado'].includes(f.estado)
@@ -155,26 +208,69 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
                     const v = f[c.clave]
                     const texto = c.tipo === 'empresa' ? String(nombreEmpresa.get(Number(v)) ?? v ?? '—') : esTipoLista(c.tipo) ? (v ? nombreDeLista(c.tipo, listas, v) ?? String(v) : '—') : mostrar(c, v)
                     return (
-                      <td key={c.clave} className={cn('p-3', c.tipo === 'numero' ? 'text-right tabular-nums' : 'whitespace-nowrap', c.clave === 'razon_social' && 'font-medium')}>
+                      <td key={c.clave} className={cn('p-3', c.tipo === 'numero' ? 'text-right tabular-nums whitespace-nowrap' : (todas || c.tipo !== 'texto') && 'whitespace-nowrap', c.clave === 'razon_social' && 'font-medium')}>
                         {c.tipo === 'select' && v ? <Chip valor={String(v)} /> : texto}
                       </td>
                     )
                   })}
-                  {def.calculados.map((c) => <td key={c.clave} className="p-3 text-right tabular-nums">{c.clave.includes('dias') ? String(f[c.clave] ?? '—') : importe(f[c.clave])}</td>)}
-                  {def.valida && <td className="p-3"><Chip valor={f.estado} /></td>}
-                  <td className="no-print space-x-2 p-3 whitespace-nowrap">
-                    <Boton variante="borde" onClick={() => setVer(f)}>Ver</Boton>
-                    {recurso === 'deudas' && <Link to={`/tesoreria/prestamos/${f.id}`} className="inline-block rounded-lg border border-corp px-3.5 py-2 text-sm font-medium text-corp hover:bg-blue-50">Cronograma</Link>}
-                    {puede('editar') && !bloqueado && <Boton variante="borde" onClick={() => { setError(''); setOk(''); setForm({ fila: f }) }}>Editar</Boton>}
-                    {puede('eliminar') && !bloqueado && <Boton variante="peligro" onClick={() => confirm('¿Eliminar este registro?') && void accion(() => api(`/${recurso}/${f.id}`, { method: 'DELETE' }), 'Registro eliminado.')}>Eliminar</Boton>}
-                    {puedeValidar && !validado && f.estado !== 'Observado' && f.creado_por !== user?.id && <Boton variante="borde" onClick={() => void accion(() => api(`/${recurso}/${f.id}/validar`, { method: 'POST' }), 'Registro validado.')}>Validar</Boton>}
-                    {puedeValidar && validado && <Boton variante="borde" onClick={() => { const m = prompt('Motivo para reabrir (mínimo 10 caracteres):'); if (m) void accion(() => api(`/${recurso}/${f.id}/reabrir`, { method: 'POST', body: JSON.stringify({ motivo: m }) }), 'Registro reabierto.') }}>Reabrir</Boton>}
+                  {todas && def.calculados.map((c) => <td key={c.clave} className="p-3 text-right tabular-nums">{c.clave.includes('dias') ? String(f[c.clave] ?? '—') : importe(f[c.clave])}</td>)}
+                  {def.valida && (
+                    <td className="p-3 whitespace-nowrap">
+                      <span className="inline-flex flex-col items-start gap-1 max-md:items-end">
+                        <Chip valor={f.estado} />
+                        {SIGUIENTE_PASO[f.estado] && <span className="text-xs leading-5 text-slate-600">{SIGUIENTE_PASO[f.estado]}</span>}
+                      </span>
+                    </td>
+                  )}
+                  <td className="no-print p-3 whitespace-nowrap">
+                    <div className="flex items-center justify-end gap-2">
+                      <Boton variante="borde" aria-label={`Ver registro #${f.id}`} onClick={() => setVer(f)}>Ver</Boton>
+                      {(() => {
+                        const opciones = [
+                          puedeEnviar && !bloqueado && <ItemMenu key="enviar" icono={<Send size={18} aria-hidden />} onClick={() => void enviar(f)}>{f.estado === 'Observado' ? 'Reenviar a revisión' : 'Enviar a revisión'}</ItemMenu>,
+                          puede('editar') && !bloqueado && <ItemMenu key="editar" icono={<Pencil size={18} aria-hidden />} onClick={() => { setError(''); setOk(''); setForm({ fila: f }) }}>Editar</ItemMenu>,
+                          recurso === 'deudas' && <Link key="crono" role="menuitem" to={`/tesoreria/prestamos/${f.id}`} className="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-3 text-sm font-medium text-marino-950 hover:bg-slate-50"><CalendarClock size={18} aria-hidden />Cronograma</Link>,
+                          puedeValidar && !validado && f.estado !== 'Observado' && f.creado_por !== user?.id && <ItemMenu key="validar" icono={<ShieldCheck size={18} aria-hidden />} onClick={() => void accion(() => api(`/${recurso}/${f.id}/validar`, { method: 'POST' }), 'Registro validado.')}>Validar</ItemMenu>,
+                          puedeValidar && validado && <ItemMenu key="reabrir" icono={<RotateCcw size={18} aria-hidden />} onClick={() => { const m = prompt('Motivo para reabrir (mínimo 10 caracteres):'); if (m) void accion(() => api(`/${recurso}/${f.id}/reabrir`, { method: 'POST', body: JSON.stringify({ motivo: m }) }), 'Registro reabierto.') }}>Reabrir</ItemMenu>,
+                          puede('eliminar') && !bloqueado && <ItemMenu key="eliminar" peligro icono={<Trash2 size={18} aria-hidden />} onClick={() => confirm(`¿Eliminar el registro #${f.id}? No se puede deshacer.`) && void accion(() => api(`/${recurso}/${f.id}`, { method: 'DELETE' }), 'Registro eliminado.')}>Eliminar</ItemMenu>,
+                        ].filter(Boolean)
+                        return opciones.length > 0
+                          ? <MenuAcciones etiqueta={`Más acciones del registro #${f.id}`}>{opciones}</MenuAcciones>
+                          : <span className="size-11 shrink-0 max-md:hidden" aria-hidden />
+                      })()}
+                    </div>
                   </td>
                 </tr>
               )
             })}
-            {pagina && pagina.data.length === 0 && <tr><td colSpan={columnas.length + def.calculados.length + 2} className="p-8 text-center text-slate-400">{buscar ? 'Ningún registro coincide con la búsqueda.' : `Aún no hay registros${(puede('crear') || puede('editar')) ? '. Use «Nuevo registro» o cargue el Excel.' : '.'}`}</td></tr>}
+            {pagina && pagina.data.length === 0 && (
+              <tr><td colSpan={nColumnas} className="p-0">
+                {buscar || Object.values(filtros).some(Boolean) ? (
+                  <EstadoVacio icono={<SearchX size={28} />} titulo="Ningún registro coincide" texto="Pruebe con otras palabras o quite los filtros para ver todo.">
+                    <Boton variante="borde" onClick={() => { setTexto(''); setBuscar(''); setFiltros({}); setN(1) }}>Quitar filtros</Boton>
+                  </EstadoVacio>
+                ) : (
+                  <EstadoVacio icono={<FileText size={28} />} titulo={`Aún no hay registros en «${def.titulo}»`}
+                    texto={puede('crear') ? 'Regístrelos uno por uno o cargue su Excel de siempre.' : 'Cuando el área responsable los registre, aparecerán aquí.'}>
+                    {puede('crear') && <Link to="/importar" className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-campo bg-white px-5 text-sm font-semibold text-marino-950 transition hover:border-marino-950 hover:bg-slate-50"><Upload size={16} aria-hidden />Cargar Excel</Link>}
+                    {puede('crear') && <Boton onClick={() => { setError(''); setOk(''); setForm({ fila: null }) }}><Plus size={16} aria-hidden />Nuevo registro</Boton>}
+                  </EstadoVacio>
+                )}
+              </td></tr>
+            )}
           </tbody>
+          {columnaTotal && pagina && pagina.data.length > 1 && (
+            <tfoot>
+              <tr className="border-t-2 border-slate-200 font-semibold text-marino-950">
+                {columnas.map((c, i) => (
+                  <td key={c.clave} className={cn('p-3', c === columnaTotal && 'text-right tabular-nums whitespace-nowrap')}>
+                    {c === columnaTotal ? importe(totalPagina) : i === 0 ? `Total (${pagina.data.length} registros)` : ''}
+                  </td>
+                ))}
+                <td colSpan={nColumnas - columnas.length} />
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       </Tarjeta>
@@ -194,7 +290,7 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
       )}
       {form && (
         <FormularioRegistro recurso={recurso} def={def} empresas={empresas} inicial={form.fila} onCancelar={() => setForm(null)}
-          onGuardado={(editado) => { setForm(null); setOk(editado ? 'Registro actualizado.' : 'Registro creado.'); void cargar(); if (recurso === 'empresas') cargarEmpresas() }} />
+          onGuardado={(editado) => { setForm(null); setOk(editado ? 'Cambios guardados.' : 'Registro guardado. Queda como «Registrado» hasta que se envíe a revisión.'); void cargar(); if (recurso === 'empresas') cargarEmpresas() }} />
       )}
     </div>
   )

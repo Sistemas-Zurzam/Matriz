@@ -31,6 +31,6 @@ final class Alertas
     public static function marcarRegularizada(string $tipo, string $clave, string $referencia): int
     {
         return Alerta::where('tipo', $tipo)->where('clave', $clave)->where('estado', 'Abierta')
-            ->update(['estado' => 'Con evidencia', 'referencia_evidencia' => $referencia, 'updated_at' => now()]);
+            ->update(['estado' => 'Con evidencia', 'referencia_evidencia' => $referencia, 'avance' => 100, 'updated_at' => now()]);
     }
 }

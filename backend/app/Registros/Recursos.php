@@ -11,22 +11,32 @@ use App\Models\Cuenta;
 use App\Models\Deuda;
 use App\Models\Dotacion;
 use App\Models\Empresa;
+use App\Models\ExpedienteLegal;
 use App\Models\Flujo;
 use App\Models\ItemCatalogo;
 use App\Models\Marca;
 use App\Models\MovimientoBancario;
 use App\Models\NtvLinea;
+use App\Models\OperacionVinculada;
+use App\Models\OportunidadTributaria;
 use App\Models\PagoProgramado;
 use App\Models\PartidaConciliacion;
 use App\Models\Persona;
 use App\Models\PlanCuenta;
+use App\Models\Presupuesto;
+use App\Models\Proceso;
+use App\Models\RecomendacionTributaria;
 use App\Models\ReglaCategoria;
+use App\Models\ReglaTributaria;
 use App\Models\RhObligacion;
+use App\Models\Riesgo;
 use App\Models\SaldoDiario;
 use App\Models\Socio;
 use App\Models\TransferenciaInterna;
+use App\Models\Tributo;
 use App\Registros\Reglas\CuentaDeLaEmpresa;
 use App\Registros\Reglas\MarcaDeLaEmpresa;
+use App\Registros\Reglas\RucValido;
 use Illuminate\Validation\Rule;
 
 /**
@@ -39,7 +49,7 @@ final class Recursos
     public const TITULOS = [
         'empresas' => 'Empresas', 'bancos' => 'Bancos y caja', 'deudas' => 'Préstamos', 'cobros-pagos' => 'Por cobrar y pagar',
         'flujos' => 'Ingresos y egresos', 'transferencias-internas' => 'Transferencias internas',
-        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales',
+        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'presupuestos' => 'Presupuestos por empresa y periodo', 'riesgos' => 'Matriz de riesgos', 'procesos' => 'Catálogo de procesos', 'operaciones-vinculadas' => 'Operaciones vinculadas', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
         'cuentas' => 'Cuentas', 'contab-resultados' => 'Registro de resultados', 'contab-balances' => 'Registro de balance', 'alertas' => 'Alertas y planes de acción', 'ntv-lineas' => 'Conciliación de ventas (NTV)', 'pagos-programados' => 'Programación de pagos', 'partidas-conciliacion' => 'Conciliación bancaria', 'movimientos-bancarios' => 'Movimientos bancarios', 'reglas-categoria' => 'Reglas de categoría', 'saldos-diarios' => 'Cierre de caja diario', 'socios' => 'Socios', 'personas' => 'Personas', 'marcas' => 'Marcas', 'catalogos' => 'Catálogos', 'plan-cuentas' => 'Plan de cuentas',
     ];
 
@@ -55,13 +65,13 @@ final class Recursos
 
         return [
             'empresas' => ['modelo' => Empresa::class, 'reglas' => [
-                'ruc' => ['required', 'digits:11'],
+                'ruc' => ['required', 'digits:11', new RucValido],
                 'razon_social' => ['required', 'string', 'max:255'],
                 'nombre_comercial' => ['nullable', 'string', 'max:255'], 'marcas' => ['nullable', 'string', 'max:255'],
                 'actividad' => ['nullable', 'string', 'max:255'],
                 'estado_ruc' => ['nullable', Rule::in(['Activo', 'Suspensión temporal', 'Baja', 'Por verificar'])],
                 'condicion_tributaria' => ['nullable', Rule::in(['Habido', 'No habido', 'No hallado', 'Por verificar'])],
-                'fecha_constitucion' => ['nullable', 'date'], 'capital_social' => $imp,
+                'fecha_constitucion' => ['nullable', 'date', 'before_or_equal:today'], 'capital_social' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
                 'regimen_tributario' => ['nullable', 'string', 'max:40'], 'regimen_laboral' => ['nullable', 'string', 'max:40'],
                 'representante_legal' => ['nullable', 'string', 'max:255'], 'gerente' => ['nullable', 'string', 'max:255'],
                 'domicilio_fiscal' => ['nullable', 'string', 'max:255'], 'sedes' => ['nullable', 'string', 'max:255'],
@@ -98,14 +108,14 @@ final class Recursos
 
             'bancos' => ['modelo' => Banco::class, 'reglas' => [
                 'empresa_id' => $emp, 'fecha_corte' => ['required', 'date'], 'banco' => ['required', 'string', 'max:100'],
-                'ultimos4' => ['nullable', 'string', 'max:4'], 'moneda' => ['nullable', Rule::in(['PEN', 'USD'])],
-                'tipo_cambio' => ['nullable', 'numeric', 'min:0'],
-                'saldo_extracto' => $imp, 'saldo_libros' => $imp, 'fondos_restringidos' => $imp,
+                'ultimos4' => ['nullable', 'digits:4'], 'moneda' => ['nullable', Rule::in(['PEN', 'USD'])],
+                'tipo_cambio' => ['nullable', 'numeric', 'min:0', 'required_if:moneda,USD'],
+                'saldo_extracto' => $imp, 'saldo_libros' => $imp, 'fondos_restringidos' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             ] + $comunes],
 
             'cuentas' => ['modelo' => Cuenta::class, 'sin_validacion' => true, 'reglas' => [
                 'empresa_id' => $emp, 'nombre' => ['required', 'string', 'max:100'], 'entidad' => ['nullable', 'string', 'max:100'],
-                'ultimos4' => ['nullable', 'string', 'max:4'], 'moneda' => ['required', Rule::in(['PEN', 'USD'])],
+                'ultimos4' => ['nullable', 'digits:4'], 'moneda' => ['required', Rule::in(['PEN', 'USD'])],
                 'tipo_saldo' => ['required', Rule::in(Cuenta::TIPOS)], 'activa' => ['nullable', 'boolean'],
             ] + $comunes],
 
@@ -129,12 +139,12 @@ final class Recursos
 
             'saldos-diarios' => ['modelo' => SaldoDiario::class, 'oculto' => true, 'reglas' => [
                 'empresa_id' => $emp, 'cuenta_id' => ['required', 'integer', 'exists:cuentas,id', new CuentaDeLaEmpresa],
-                'fecha' => ['required', 'date'], 'saldo_cierre' => ['required', 'numeric', 'between:-999999999999,999999999999'],
+                'fecha' => ['required', 'date', 'before_or_equal:today'], 'saldo_cierre' => ['required', 'numeric', 'between:-999999999999,999999999999'],
             ] + $comunes],
 
             'movimientos-bancarios' => ['modelo' => MovimientoBancario::class, 'oculto' => true, 'reglas' => [
                 'empresa_id' => $emp, 'cuenta_id' => ['required', 'integer', 'exists:cuentas,id', new CuentaDeLaEmpresa],
-                'fecha' => ['required', 'date'], 'nro_documento' => ['nullable', 'string', 'max:60'], 'codigo' => ['nullable', 'string', 'max:30'],
+                'fecha' => ['required', 'date', 'before_or_equal:today'], 'nro_documento' => ['nullable', 'string', 'max:60'], 'codigo' => ['nullable', 'string', 'max:30'],
                 'concepto' => ['required', 'string', 'max:255'], 'importe' => ['required', 'numeric', 'not_in:0', 'between:-999999999999,999999999999'],
                 'categoria' => ['nullable', 'string', 'max:80'], 'beneficiario' => ['nullable', 'string', 'max:255'],
             ] + $comunes],
@@ -155,16 +165,16 @@ final class Recursos
                 'empresa_id' => $emp, 'acreedor' => ['required', 'string', 'max:255'], 'tipo' => ['nullable', 'string', 'max:40'],
                 'moneda' => ['nullable', Rule::in(['PEN', 'USD'])], 'fecha_corte' => ['nullable', 'date'],
                 'monto_original' => $imp, 'capital_pendiente' => ['required', 'numeric', 'min:0'], 'cuota' => $imp,
-                'tasa' => ['nullable', 'numeric', 'min:0'], 'proximo_vencimiento' => ['nullable', 'date'],
+                'tasa' => ['nullable', 'numeric', 'min:0', 'max:100'], 'proximo_vencimiento' => ['nullable', 'date'],
                 'cuotas_pendientes' => ['nullable', 'integer', 'min:0'], 'garantia' => ['nullable', 'string', 'max:255'],
                 'estado_deuda' => ['nullable', Rule::in(['Al día', 'Atrasado', 'Refinanciado', 'Cancelado'])],
             ] + $comunes],
 
             'cobros-pagos' => ['modelo' => CobroPago::class, 'reglas' => [
                 'empresa_id' => $emp, 'tipo' => ['required', Rule::in(['Cobrar', 'Pagar'])],
-                'contraparte' => ['required', 'string', 'max:255'], 'ruc_contraparte' => ['nullable', 'digits:11'],
+                'contraparte' => ['required', 'string', 'max:255'], 'ruc_contraparte' => ['nullable', 'digits:11', new RucValido],
                 'vinculada' => $si, 'documento' => ['required', 'string', 'max:255'],
-                'fecha_emision' => ['nullable', 'date'], 'fecha_vencimiento' => ['nullable', 'date'], 'fecha_corte' => ['nullable', 'date'],
+                'fecha_emision' => ['nullable', 'date'], 'fecha_vencimiento' => ['nullable', 'date', 'after_or_equal:fecha_emision'], 'fecha_corte' => ['nullable', 'date'],
                 'saldo' => ['required', 'numeric'], 'estado_pago' => ['nullable', Rule::in(['Pendiente', 'Parcial', 'En disputa'])],
             ] + $comunes],
 
@@ -186,11 +196,48 @@ final class Recursos
                 'documento' => ['nullable', 'string', 'max:255'], 'saldo_pendiente' => $imp,
             ] + $comunes],
 
+            'operaciones-vinculadas' => ['modelo' => OperacionVinculada::class, 'reglas' => [
+                'periodo' => $per, 'fecha_documento' => ['nullable', 'date'],
+                'empresa_origen_id' => ['required', 'integer', 'exists:empresas,id'],
+                'empresa_destino_id' => ['required', 'integer', 'exists:empresas,id', 'different:empresa_origen_id'],
+                'tipo' => ['required', Rule::in(OperacionVinculada::TIPOS)], 'servicio' => ['required', 'string', 'max:255'],
+                'comprobante' => ['nullable', 'string', 'max:60'], 'contrato' => ['nullable', 'string', 'max:255'],
+                'costo_real' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'base_imponible' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+                'igv' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+                'sustento_servicio' => ['nullable', 'string', 'max:255'], 'criterio_precio' => ['nullable', 'string', 'max:255'], 'referencia' => ['nullable', 'string', 'max:255'],
+                'estado_pago' => ['required', Rule::in(OperacionVinculada::ESTADOS_PAGO)],
+                'importe_registrado_receptora' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+            ] + $comunes],
+
+            'presupuestos' => ['modelo' => Presupuesto::class, 'reglas' => [
+                'empresa_id' => $emp, 'periodo' => $per,
+                'ingresos_presupuestados' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+                'costos_presupuestados' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'gastos_presupuestados' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+            ] + $comunes],
+
+            'riesgos' => ['modelo' => Riesgo::class, 'reglas' => [
+                'empresa_id' => $emp, 'riesgo_identificado' => ['required', 'string', 'max:255'], 'departamento' => ['nullable', 'string', 'max:120'],
+                'categoria' => ['required', Rule::in(Riesgo::CATEGORIAS)], 'causa' => ['nullable', 'string', 'max:255'],
+                'probabilidad_riesgo' => ['required', 'integer', 'between:1,5'], 'impacto_riesgo' => ['required', 'integer', 'between:1,5'],
+                'evidencia' => ['nullable', 'string', 'max:255'], 'control_existente' => ['nullable', 'string', 'max:255'], 'accion_correctiva' => ['nullable', 'string', 'max:255'],
+                'responsable' => ['nullable', 'string', 'max:120'], 'fecha_limite' => ['nullable', 'date'],
+                'estado_riesgo' => ['required', Rule::in(Riesgo::ESTADOS_RIESGO)], 'validacion_cumplimiento' => ['required', Rule::in(['Pendiente', 'Verificado'])],
+            ] + $comunes],
+
+            'procesos' => ['modelo' => Proceso::class, 'reglas' => [
+                'empresa_id' => $emp, 'departamento' => ['required', 'string', 'max:120'], 'proceso' => ['required', 'string', 'max:255'],
+                'objetivo' => ['nullable', 'string', 'max:255'], 'responsable' => ['nullable', 'string', 'max:120'], 'participantes' => ['nullable', 'string', 'max:255'],
+                'entradas' => ['nullable', 'string', 'max:255'], 'actividades' => ['nullable', 'string', 'max:2000'], 'resultados' => ['nullable', 'string', 'max:255'],
+                'documentacion' => ['nullable', 'string', 'max:255'], 'controles' => ['nullable', 'string', 'max:255'], 'indicadores' => ['nullable', 'string', 'max:255'],
+                'frecuencia' => ['nullable', Rule::in(Proceso::FRECUENCIAS)], 'riesgos_asociados' => ['nullable', 'string', 'max:255'],
+                'tiempo_esperado' => ['nullable', 'string', 'max:60'], 'version' => ['nullable', 'string', 'max:20'], 'deficiencias' => ['nullable', 'string', 'max:2000'],
+            ] + $comunes],
+
             'dotacion' => ['modelo' => Dotacion::class, 'reglas' => [
                 'empresa_id' => $emp, 'periodo' => $per, 'tipo_corte' => $corte, 'area_id' => ['required', 'integer', 'exists:catalogos,id,tipo,departamento'],
                 'marca_id' => ['nullable', 'integer', 'exists:marcas,id', new MarcaDeLaEmpresa],
                 'modalidad' => ['required', Rule::in(['Planilla', 'Honorarios', 'Practicante', 'Tercero', 'Otra', 'Por verificar'])],
-                'personas' => ['required', 'integer', 'min:0'],
+                'personas' => ['required', 'integer', 'min:1'],
                 'remuneracion' => $imp, 'aportes' => $imp, 'provision' => $imp, 'otros' => $imp,
                 'jornada' => ['nullable', 'string', 'max:255'],
             ] + $comunes],
@@ -218,11 +265,56 @@ final class Recursos
                 'vinculada' => $si, 'contraparte' => ['nullable', 'string', 'max:255'], 'importe_saldo' => ['required', 'numeric', 'between:-999999999999,999999999999'],
             ] + $comunes],
 
+            'tributos' => ['modelo' => Tributo::class, 'reglas' => [
+                'empresa_id' => $emp, 'periodo' => $per, 'tipo_corte' => $corte,
+                'tributo' => ['required', Rule::in(Tributo::TRIBUTOS)],
+                'estado_declaracion' => ['required', Rule::in(Tributo::ESTADOS_DECLARACION)],
+                'base_imponible' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'determinado' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+                'credito_fiscal' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'pagado' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+                'multas_intereses' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'fraccionamiento' => $si,
+                'fecha_vencimiento' => ['nullable', 'date'], 'fecha_presentacion' => ['nullable', 'date'],
+            ] + $comunes],
+
+            'oportunidades-tributarias' => ['modelo' => OportunidadTributaria::class, 'reglas' => [
+                'empresa_id' => $emp, 'situacion' => ['required', 'string', 'max:255'], 'alternativa' => ['nullable', 'string', 'max:2000'],
+                'sustento_normativo' => ['nullable', 'string', 'max:255'], 'requisitos' => ['nullable', 'string', 'max:255'],
+                'ahorro_estimado' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+                'riesgo' => ['required', Rule::in(['Bajo', 'Medio', 'Alto', 'Por evaluar'])],
+                'responsable' => ['nullable', 'string', 'max:120'], 'fecha_implementacion' => ['nullable', 'date'],
+                'validacion_contador' => ['required', Rule::in(['Pendiente', 'Validado', 'Rechazado'])],
+                'aprobacion_gerencial' => ['required', Rule::in(['Pendiente', 'Aprobado', 'Rechazado'])],
+            ] + $comunes],
+
+            'reglas-tributarias' => ['modelo' => ReglaTributaria::class, 'reglas' => [
+                'nombre' => ['required', 'string', 'max:120'], 'aplica_a' => ['required', Rule::in(ReglaTributaria::APLICA_A)],
+                'tasa' => ['nullable', 'numeric', 'min:0', 'max:100'], 'base' => ['nullable', 'string', 'max:255'],
+                'sustento_normativo' => ['nullable', 'string', 'max:255'],
+                'vigente_desde' => ['nullable', 'date'], 'vigente_hasta' => ['nullable', 'date', 'after_or_equal:vigente_desde'],
+                'validacion_contador' => ['required', Rule::in(['Pendiente', 'Validado', 'Rechazado'])],
+            ] + $comunes],
+
+            'recomendaciones-tributarias' => ['modelo' => RecomendacionTributaria::class, 'reglas' => [
+                'empresa_id' => ['nullable', 'integer', 'exists:empresas,id'], 'titulo' => ['required', 'string', 'max:255'],
+                'detalle' => ['nullable', 'string', 'max:2000'], 'prioridad' => ['required', Rule::in(['Alta', 'Media', 'Baja'])],
+                'estado_recomendacion' => ['required', Rule::in(['Pendiente', 'En curso', 'Atendida'])], 'fecha_limite' => ['nullable', 'date'],
+            ] + $comunes],
+
+            'legal' => ['modelo' => ExpedienteLegal::class, 'reglas' => [
+                'codigo_expediente' => ['required', 'string', 'max:40'], 'empresa_id' => $emp,
+                'tipo_caso' => ['required', Rule::in(ExpedienteLegal::TIPOS)], 'fecha' => ['nullable', 'date'],
+                'estado_expediente' => ['required', Rule::in(ExpedienteLegal::ESTADOS_EXPEDIENTE)],
+                'responsable' => ['nullable', 'string', 'max:120'], 'abogado' => ['nullable', 'string', 'max:120'],
+                'plazo' => ['nullable', 'date'], 'actuacion' => ['nullable', 'string', 'max:255'], 'estrategia' => ['nullable', 'string', 'max:255'],
+                'probabilidad' => ['required', Rule::in(ExpedienteLegal::PROBABILIDADES)],
+                'impacto' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'provision_contable' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+                'medidas' => ['nullable', 'string', 'max:255'], 'resultado' => ['nullable', 'string', 'max:255'],
+            ] + $comunes],
+
             'rh-obligaciones' => ['modelo' => RhObligacion::class, 'reglas' => [
                 'empresa_id' => $emp, 'fecha_corte' => ['nullable', 'date'],
                 'categoria' => ['required', Rule::in(['CTS', 'Gratificación', 'Vacaciones', 'Planilla', 'Aportes', 'Contratos', 'Honorarios', 'Liquidaciones', 'Reclamo / inspección', 'Terceros', 'Otro'])],
                 'caso' => ['required', 'string', 'max:255'], 'descripcion' => ['nullable', 'string', 'max:2000'],
-                'personas' => ['nullable', 'integer', 'min:0'], 'monto' => $imp,
+                'personas' => ['nullable', 'integer', 'min:0'], 'monto' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
                 'base_importe' => ['nullable', Rule::in(['Confirmado', 'Estimado', 'Por determinar'])],
                 'vencimiento' => ['nullable', 'date'], 'prioridad' => ['nullable', Rule::in(['Crítica', 'Alta', 'Media', 'Baja'])],
                 'estado_caso' => ['nullable', Rule::in(['Pendiente', 'En revisión', 'En proceso', 'Atendido'])],

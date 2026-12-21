@@ -28,7 +28,7 @@ class ExportarContabilidadTest extends TestCase
 
     public function test_exporta_el_estado_de_resultados_con_sus_importes_y_lo_registra(): void
     {
-        $e = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        $e = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
         (new ContabResultado)->forceFill(['empresa_id' => $e->id, 'periodo' => '2026-11', 'tipo_corte' => 'Cierre real', 'cuenta_contable' => '70', 'concepto_contable' => 'Ventas', 'clasificacion' => 'Ingreso', 'importe_sin_igv' => 1000, 'estado' => 'Validado'])->save();
         $this->actingAs(User::factory()->create(['role' => 'gerencia']), 'api');
 

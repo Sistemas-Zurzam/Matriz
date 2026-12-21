@@ -54,7 +54,7 @@ export default function SituacionFinanciera() {
       <EncabezadoImpresion titulo="Situación financiera" detalle={`${d?.fecha ? `Al ${fecha(d.fecha)}` : ''}${empresa ? ` · ${empresas.find((e) => String(e.id) === empresa)?.razon_social ?? ''}` : ' · Todo el grupo'}`} />
       <header className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="mr-auto">
-          <div className="text-[11px] font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
+          <div className="text-xs font-semibold tracking-widest text-corp uppercase">Contabilidad</div>
           <h1 className="text-2xl font-semibold">Situación financiera</h1>
           <p className="text-sm text-slate-500">Activo, pasivo y patrimonio por empresa. El cuadre (activo − pasivo − patrimonio) debe ser cero. En el grupo se quitan las cuentas por cobrar y por pagar entre vinculadas.</p>
         </div>

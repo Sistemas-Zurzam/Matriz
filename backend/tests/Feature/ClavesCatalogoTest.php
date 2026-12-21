@@ -24,7 +24,7 @@ class ClavesCatalogoTest extends TestCase
         return $this->actingAs(User::factory()->create(['role' => $rol]), 'api');
     }
 
-    private function empresa(string $ruc = '20100000001'): Empresa
+    private function empresa(string $ruc = '20100000017'): Empresa
     {
         return Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => 'LIVEX '.$ruc]);
     }
@@ -137,12 +137,12 @@ class ClavesCatalogoTest extends TestCase
 
         $libro = fn (string $marca) => $this->excel([
             'T_Flujo' => ['RUC empresa', [
-                ['B' => '20100000001', 'D' => '2026-11', 'G' => 'Entrada', 'H' => 'Ventas', 'K' => 500, 'F' => 'overshark'],   // marca existente
-                ['B' => '20100000001', 'D' => '2026-11', 'G' => 'Salida', 'H' => 'Gastos fijos', 'K' => 80, 'F' => 'Administración'], // centro de costo nuevo
+                ['B' => '20100000017', 'D' => '2026-11', 'G' => 'Entrada', 'H' => 'Ventas', 'K' => 500, 'F' => 'overshark'],   // marca existente
+                ['B' => '20100000017', 'D' => '2026-11', 'G' => 'Salida', 'H' => 'Gastos fijos', 'K' => 80, 'F' => 'Administración'], // centro de costo nuevo
             ]],
             'RH_Dotacion' => ['RUC empresa', [
-                ['B' => '20100000001', 'D' => '2026-11', 'F' => 'operaciones', 'G' => $marca, 'H' => 'Planilla', 'I' => 4],
-                ['B' => '20100000001', 'D' => '2026-11', 'F' => 'Legal', 'H' => 'Honorarios', 'I' => 1],                                // área nueva
+                ['B' => '20100000017', 'D' => '2026-11', 'F' => 'operaciones', 'G' => $marca, 'H' => 'Planilla', 'I' => 4],
+                ['B' => '20100000017', 'D' => '2026-11', 'F' => 'Legal', 'H' => 'Honorarios', 'I' => 1],                                // área nueva
             ]],
         ]);
 

@@ -13,12 +13,23 @@ export function Modal({ eyebrow, titulo, subtitulo, onClose, cerrarConEsc = true
   const id = useId()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const previo = document.activeElement as HTMLElement | null
     ref.current?.focus()
     const alto = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape' && cerrarConEsc) onClose() }
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && cerrarConEsc) { onClose(); return }
+      // El foco no sale de la ventana: Tab y Mayús+Tab dan la vuelta entre sus controles.
+      if (e.key !== 'Tab' || !ref.current) return
+      const f = [...ref.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null || x === document.activeElement)
+      if (!f.length) { e.preventDefault(); return }
+      const primero = f[0], ultimo = f[f.length - 1]
+      if (e.shiftKey && (document.activeElement === primero || document.activeElement === ref.current)) { e.preventDefault(); ultimo.focus() }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus() }
+      else if (!ref.current.contains(document.activeElement)) { e.preventDefault(); primero.focus() }
+    }
     window.addEventListener('keydown', tecla)
-    return () => { window.removeEventListener('keydown', tecla); document.body.style.overflow = alto }
+    return () => { window.removeEventListener('keydown', tecla); document.body.style.overflow = alto; previo?.focus?.() }
   }, [cerrarConEsc, onClose])
 
   return createPortal(

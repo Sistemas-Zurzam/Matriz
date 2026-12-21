@@ -10,5 +10,5 @@ export const soles = (v: number) => `${v < 0 ? '–' : ''}S/ ${num.format(Math.a
 
 /** Qué tan firme es la información de una columna: sin datos, preliminar (hay registros sin validar), revisado o cerrado. */
 export function EtiquetaEstado({ e }: { e: EstadoContable }) {
-  return <span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium normal-case', COLOR[e])}>{e}</span>
+  return <span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium normal-case', COLOR[e])}>{e}</span>
 }

@@ -21,7 +21,7 @@ class CronogramaDeudaTest extends TestCase
 
     private function deuda(): Deuda
     {
-        $e = Empresa::first() ?? Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'Empresa A']);
+        $e = Empresa::first() ?? Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'Empresa A']);
 
         return Deuda::create(['empresa_id' => $e->id, 'acreedor' => 'BBVA', 'moneda' => 'PEN', 'capital_pendiente' => 10000, 'monto_original' => 10000]);
     }
