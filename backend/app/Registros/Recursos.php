@@ -25,6 +25,7 @@ use App\Models\RhObligacion;
 use App\Models\SaldoDiario;
 use App\Models\Socio;
 use App\Models\TransferenciaInterna;
+use App\Models\ExpedienteLegal;
 use App\Models\OportunidadTributaria;
 use App\Models\RecomendacionTributaria;
 use App\Models\ReglaTributaria;
@@ -43,7 +44,7 @@ final class Recursos
     public const TITULOS = [
         'empresas' => 'Empresas', 'bancos' => 'Bancos y caja', 'deudas' => 'Préstamos', 'cobros-pagos' => 'Por cobrar y pagar',
         'flujos' => 'Ingresos y egresos', 'transferencias-internas' => 'Transferencias internas',
-        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
+        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
         'cuentas' => 'Cuentas', 'contab-resultados' => 'Registro de resultados', 'contab-balances' => 'Registro de balance', 'alertas' => 'Alertas y planes de acción', 'ntv-lineas' => 'Conciliación de ventas (NTV)', 'pagos-programados' => 'Programación de pagos', 'partidas-conciliacion' => 'Conciliación bancaria', 'movimientos-bancarios' => 'Movimientos bancarios', 'reglas-categoria' => 'Reglas de categoría', 'saldos-diarios' => 'Cierre de caja diario', 'socios' => 'Socios', 'personas' => 'Personas', 'marcas' => 'Marcas', 'catalogos' => 'Catálogos', 'plan-cuentas' => 'Plan de cuentas',
     ];
 
@@ -254,6 +255,17 @@ final class Recursos
                 'empresa_id' => ['nullable', 'integer', 'exists:empresas,id'], 'titulo' => ['required', 'string', 'max:255'],
                 'detalle' => ['nullable', 'string', 'max:2000'], 'prioridad' => ['required', Rule::in(['Alta', 'Media', 'Baja'])],
                 'estado_recomendacion' => ['required', Rule::in(['Pendiente', 'En curso', 'Atendida'])], 'fecha_limite' => ['nullable', 'date'],
+            ] + $comunes],
+
+            'legal' => ['modelo' => ExpedienteLegal::class, 'reglas' => [
+                'codigo_expediente' => ['required', 'string', 'max:40'], 'empresa_id' => $emp,
+                'tipo_caso' => ['required', Rule::in(ExpedienteLegal::TIPOS)], 'fecha' => ['nullable', 'date'],
+                'estado_expediente' => ['required', Rule::in(ExpedienteLegal::ESTADOS_EXPEDIENTE)],
+                'responsable' => ['nullable', 'string', 'max:120'], 'abogado' => ['nullable', 'string', 'max:120'],
+                'plazo' => ['nullable', 'date'], 'actuacion' => ['nullable', 'string', 'max:255'], 'estrategia' => ['nullable', 'string', 'max:255'],
+                'probabilidad' => ['required', Rule::in(ExpedienteLegal::PROBABILIDADES)],
+                'impacto' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'provision_contable' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+                'medidas' => ['nullable', 'string', 'max:255'], 'resultado' => ['nullable', 'string', 'max:255'],
             ] + $comunes],
 
             'rh-obligaciones' => ['modelo' => RhObligacion::class, 'reglas' => [

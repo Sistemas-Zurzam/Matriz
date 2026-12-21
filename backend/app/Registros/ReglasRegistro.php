@@ -10,7 +10,7 @@ final class ReglasRegistro
     public function para(array $def, string $recurso, ?int $id = null, bool $parcial = false): array
     {
         $reglas = $def['reglas'];
-        $unico = ['empresas' => 'ruc', 'transferencias-internas' => 'referencia', 'marcas' => 'nombre'][$recurso] ?? null;
+        $unico = ['empresas' => 'ruc', 'transferencias-internas' => 'referencia', 'marcas' => 'nombre', 'legal' => 'codigo_expediente'][$recurso] ?? null;
         if ($recurso === 'catalogos') {
             $reglas['nombre'][] = Rule::unique('catalogos', 'nombre')->where('tipo', request()->input('tipo'))->ignore($id);
         }

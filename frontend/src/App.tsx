@@ -24,6 +24,7 @@ import FlujoEfectivo from '@/pages/FlujoEfectivo'
 import SituacionFinanciera from '@/pages/SituacionFinanciera'
 import ProgramacionPagos from '@/pages/ProgramacionPagos'
 import Antiguedad from '@/pages/Antiguedad'
+import Legal from '@/pages/Legal'
 import RecursosHumanos from '@/pages/RecursosHumanos'
 import Tributario from '@/pages/Tributario'
 import Conciliacion from '@/pages/Conciliacion'
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="contabilidad/cierre" element={<CierreContable />} />
             <Route path="tributario" element={<Tributario />} />
         <Route path="recursos-humanos" element={<RecursosHumanos />} />
+        <Route path="legal" element={<Legal />} />
             <Route path="contabilidad/flujo" element={<FlujoEfectivo />} />
             <Route path="contabilidad/situacion" element={<SituacionFinanciera />} />
             <Route path="contabilidad/resultados" element={<EstadoResultados />} />

@@ -39,6 +39,9 @@ final class Presentacion
         'ahorro_estimado' => 'Ahorro estimado (S/)', 'riesgo' => 'Riesgo', 'responsable' => 'Responsable', 'fecha_implementacion' => 'Fecha de implementación',
         'validacion_contador' => 'Validación del contador', 'aprobacion_gerencial' => 'Aprobación gerencial', 'aplica_a' => 'Aplica a', 'base' => 'Base de cálculo',
         'vigente_desde' => 'Vigente desde', 'vigente_hasta' => 'Vigente hasta', 'titulo' => 'Recomendación', 'estado_recomendacion' => 'Estado de la recomendación', 'fecha_limite' => 'Fecha límite',
+        'codigo_expediente' => 'Código de expediente', 'tipo_caso' => 'Tipo de caso', 'estado_expediente' => 'Estado del expediente', 'abogado' => 'Abogado asignado',
+        'plazo' => 'Próximo plazo legal', 'actuacion' => 'Próxima actuación', 'estrategia' => 'Estrategia autorizada', 'probabilidad' => 'Probabilidad (evaluada por el profesional)',
+        'impacto' => 'Impacto económico estimado (S/)', 'provision_contable' => 'Provisión contable (S/)', 'medidas' => 'Medidas correctivas', 'resultado' => 'Resultado final',
         'tributo' => 'Tributo', 'estado_declaracion' => 'Estado de la declaración', 'base_imponible' => 'Base imponible (S/)', 'determinado' => 'Determinado (S/)', 'credito_fiscal' => 'Crédito fiscal (S/)', 'pagado' => 'Pagado (S/)', 'multas_intereses' => 'Multas e intereses (S/)', 'fraccionamiento' => 'Con fraccionamiento', 'fecha_presentacion' => 'Fecha de presentación',
         'importe_sin_igv' => 'Importe sin IGV recuperable (S/)', 'grupo_contable' => 'Grupo contable', 'naturaleza' => 'Naturaleza (deudor / acreedor)', 'importe_saldo' => 'Importe saldo (S/)',
     ];
@@ -78,6 +81,7 @@ final class Presentacion
         'oportunidades-tributarias' => ['Oportunidad' => ['empresa_id', 'situacion', 'alternativa', 'sustento_normativo', 'requisitos'], 'Evaluación' => ['ahorro_estimado', 'riesgo', 'responsable', 'fecha_implementacion'], 'Aprobaciones' => ['validacion_contador', 'aprobacion_gerencial']],
         'reglas-tributarias' => ['Regla' => ['nombre', 'aplica_a', 'tasa', 'base', 'sustento_normativo'], 'Vigencia' => ['vigente_desde', 'vigente_hasta', 'validacion_contador']],
         'recomendaciones-tributarias' => ['Recomendación' => ['empresa_id', 'titulo', 'detalle', 'prioridad', 'estado_recomendacion', 'fecha_limite']],
+        'legal' => ['Expediente' => ['codigo_expediente', 'empresa_id', 'tipo_caso', 'fecha', 'estado_expediente', 'responsable', 'abogado'], 'Seguimiento' => ['plazo', 'actuacion', 'estrategia'], 'Evaluación (profesional)' => ['probabilidad', 'impacto', 'provision_contable'], 'Cierre' => ['medidas', 'resultado']],
         'rh-obligaciones' => ['Caso' => ['empresa_id', 'fecha_corte', 'categoria', 'caso', 'descripcion', 'personas'], 'Importe y seguimiento' => ['monto', 'base_importe', 'vencimiento', 'prioridad', 'estado_caso', 'accion']],
     ];
 

@@ -23,6 +23,7 @@ use App\Http\Controllers\ResumenTesoreriaController;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\RucPdfController;
 use App\Http\Controllers\SustentoController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\RecursosHumanosController;
 use App\Http\Controllers\TributarioController;
 use App\Http\Controllers\UsuarioController;
@@ -89,6 +90,8 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::get('tributario/resumen', [TributarioController::class, 'resumen']);
     Route::get('tributario/simular', [TributarioController::class, 'simular']);
     Route::get('recursos-humanos/resumen', [RecursosHumanosController::class, 'resumen']);
+    Route::get('legal/resumen', [LegalController::class, 'resumen']);
+    Route::put('legal/checklist', [LegalController::class, 'responder']);
     Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
     Route::get('ntv/conciliacion', [NtvController::class, 'index']);
     Route::get('ntv/conciliacion/{ntv}', [NtvController::class, 'detalle'])->where('ntv', '.+');

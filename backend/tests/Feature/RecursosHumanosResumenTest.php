@@ -16,6 +16,12 @@ class RecursosHumanosResumenTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     private function dotacion(Empresa $e, string $periodo, string $modalidad, int $personas, array $importes = []): void
     {
         $dep = ItemCatalogo::firstOrCreate(['tipo' => 'departamento', 'nombre' => 'Operaciones']);

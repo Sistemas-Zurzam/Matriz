@@ -15,6 +15,12 @@ class TributarioTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     private function empresa(string $ruc = '20100000001', string $nombre = 'LIVEX SAC'): Empresa
     {
         return Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => $nombre, 'regimen_tributario' => 'Régimen General']);
