@@ -7,6 +7,7 @@ use App\Models\Empresa;
 use App\Registros\Alcance;
 use App\Reportes\CatalogoReportes;
 use App\Reportes\ExcelReporte;
+use App\Reportes\InformeEjecutivo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -25,6 +26,18 @@ class ReportesController extends Controller
         abort_if(! $d, 403, 'Su perfil no tiene reportes disponibles');
 
         return response()->json(['reportes' => $d]);
+    }
+
+    /** Informe ejecutivo corporativo: resumen de lo que el perfil puede ver, con la misma bitácora que los reportes. */
+    public function ejecutivo(Request $r, InformeEjecutivo $informe): JsonResponse
+    {
+        $f = $r->validate(['periodo' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'], 'empresa_id' => ['nullable', 'integer']]);
+        abort_unless($informe->permitido($r->user()), 403, 'Su perfil no tiene reportes disponibles');
+        $empresa = isset($f['empresa_id']) ? (int) $f['empresa_id'] : null;
+        abort_unless(! $empresa || Alcance::permiteEmpresas($r->user(), [$empresa]), 403, 'No tiene asignada esa empresa');
+        Auditoria::registrar('ver', 'reportes', null, ['reporte' => 'ejecutivo']);
+
+        return response()->json($informe->generar($r->user(), $f['periodo'] ?? null, $empresa));
     }
 
     public function ver(Request $r, string $clave): JsonResponse

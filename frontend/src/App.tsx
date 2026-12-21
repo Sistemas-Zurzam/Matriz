@@ -27,6 +27,7 @@ import Antiguedad from '@/pages/Antiguedad'
 import CalendarioObligaciones from '@/pages/CalendarioObligaciones'
 import Inteligencia from '@/pages/Inteligencia'
 import Reportes from '@/pages/Reportes'
+import InformeEjecutivo from '@/pages/InformeEjecutivo'
 import Procesos from '@/pages/Procesos'
 import Presupuestos from '@/pages/Presupuestos'
 import Vinculadas from '@/pages/Vinculadas'
@@ -79,6 +80,7 @@ export default function App() {
         <Route path="procesos" element={<Procesos />} />
         <Route path="calendario" element={<CalendarioObligaciones />} />
         <Route path="reportes" element={<Reportes />} />
+        <Route path="informe-ejecutivo" element={<InformeEjecutivo />} />
         <Route path="inteligencia" element={<Inteligencia />} />
             <Route path="contabilidad/flujo" element={<FlujoEfectivo />} />
             <Route path="contabilidad/situacion" element={<SituacionFinanciera />} />

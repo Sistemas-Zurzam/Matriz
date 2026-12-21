@@ -108,6 +108,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::get('inteligencia', [InteligenciaController::class, 'index']);
     Route::post('inteligencia/plan', [InteligenciaController::class, 'plan']);
     Route::get('reportes', [ReportesController::class, 'indice']);
+    Route::get('reportes/ejecutivo', [ReportesController::class, 'ejecutivo']);
     Route::get('reportes/{clave}', [ReportesController::class, 'ver']);
     Route::get('reportes/{clave}/excel', [ReportesController::class, 'excel']);
     Route::get('ntv/conciliacion', [NtvController::class, 'index']);
