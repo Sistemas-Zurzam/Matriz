@@ -25,6 +25,9 @@ use App\Models\RhObligacion;
 use App\Models\SaldoDiario;
 use App\Models\Socio;
 use App\Models\TransferenciaInterna;
+use App\Models\OportunidadTributaria;
+use App\Models\RecomendacionTributaria;
+use App\Models\ReglaTributaria;
 use App\Models\Tributo;
 use App\Registros\Reglas\CuentaDeLaEmpresa;
 use App\Registros\Reglas\MarcaDeLaEmpresa;
@@ -40,7 +43,7 @@ final class Recursos
     public const TITULOS = [
         'empresas' => 'Empresas', 'bancos' => 'Bancos y caja', 'deudas' => 'Préstamos', 'cobros-pagos' => 'Por cobrar y pagar',
         'flujos' => 'Ingresos y egresos', 'transferencias-internas' => 'Transferencias internas',
-        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias',
+        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
         'cuentas' => 'Cuentas', 'contab-resultados' => 'Registro de resultados', 'contab-balances' => 'Registro de balance', 'alertas' => 'Alertas y planes de acción', 'ntv-lineas' => 'Conciliación de ventas (NTV)', 'pagos-programados' => 'Programación de pagos', 'partidas-conciliacion' => 'Conciliación bancaria', 'movimientos-bancarios' => 'Movimientos bancarios', 'reglas-categoria' => 'Reglas de categoría', 'saldos-diarios' => 'Cierre de caja diario', 'socios' => 'Socios', 'personas' => 'Personas', 'marcas' => 'Marcas', 'catalogos' => 'Catálogos', 'plan-cuentas' => 'Plan de cuentas',
     ];
 
@@ -227,6 +230,30 @@ final class Recursos
                 'credito_fiscal' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'pagado' => ['required', 'numeric', 'min:0', 'max:999999999999'],
                 'multas_intereses' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'fraccionamiento' => $si,
                 'fecha_vencimiento' => ['nullable', 'date'], 'fecha_presentacion' => ['nullable', 'date'],
+            ] + $comunes],
+
+            'oportunidades-tributarias' => ['modelo' => OportunidadTributaria::class, 'reglas' => [
+                'empresa_id' => $emp, 'situacion' => ['required', 'string', 'max:255'], 'alternativa' => ['nullable', 'string', 'max:2000'],
+                'sustento_normativo' => ['nullable', 'string', 'max:255'], 'requisitos' => ['nullable', 'string', 'max:255'],
+                'ahorro_estimado' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+                'riesgo' => ['required', Rule::in(['Bajo', 'Medio', 'Alto', 'Por evaluar'])],
+                'responsable' => ['nullable', 'string', 'max:120'], 'fecha_implementacion' => ['nullable', 'date'],
+                'validacion_contador' => ['required', Rule::in(['Pendiente', 'Validado', 'Rechazado'])],
+                'aprobacion_gerencial' => ['required', Rule::in(['Pendiente', 'Aprobado', 'Rechazado'])],
+            ] + $comunes],
+
+            'reglas-tributarias' => ['modelo' => ReglaTributaria::class, 'reglas' => [
+                'nombre' => ['required', 'string', 'max:120'], 'aplica_a' => ['required', Rule::in(ReglaTributaria::APLICA_A)],
+                'tasa' => ['nullable', 'numeric', 'min:0', 'max:100'], 'base' => ['nullable', 'string', 'max:255'],
+                'sustento_normativo' => ['nullable', 'string', 'max:255'],
+                'vigente_desde' => ['nullable', 'date'], 'vigente_hasta' => ['nullable', 'date', 'after_or_equal:vigente_desde'],
+                'validacion_contador' => ['required', Rule::in(['Pendiente', 'Validado', 'Rechazado'])],
+            ] + $comunes],
+
+            'recomendaciones-tributarias' => ['modelo' => RecomendacionTributaria::class, 'reglas' => [
+                'empresa_id' => ['nullable', 'integer', 'exists:empresas,id'], 'titulo' => ['required', 'string', 'max:255'],
+                'detalle' => ['nullable', 'string', 'max:2000'], 'prioridad' => ['required', Rule::in(['Alta', 'Media', 'Baja'])],
+                'estado_recomendacion' => ['required', Rule::in(['Pendiente', 'En curso', 'Atendida'])], 'fecha_limite' => ['nullable', 'date'],
             ] + $comunes],
 
             'rh-obligaciones' => ['modelo' => RhObligacion::class, 'reglas' => [

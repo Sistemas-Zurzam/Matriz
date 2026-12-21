@@ -35,6 +35,10 @@ final class Presentacion
         'participacion_directa' => 'Participación directa (%)', 'participacion_indirecta' => 'Participación indirecta (%)',
         'grupo' => 'Empresa vinculada / grupo', 'fecha_vigencia' => 'Fecha de vigencia', 'aportes' => 'Aportes / capital (S/)', 'nombre' => 'Nombre', 'documento_identidad' => 'Documento de identidad (DNI, CE o RUC)', 'cuenta_id' => 'Cuenta', 'tipo_saldo' => 'Tipo de saldo', 'entidad' => 'Entidad', 'activa' => 'Activa', 'saldo_cierre' => 'Saldo al cierre', 'nro_documento' => 'N.º de documento / operación', 'estado_partida' => 'Estado de la partida', 'fecha_conciliada' => 'Fecha en que se conciliró', 'codigo' => 'Código', 'ambito' => 'Se usa en', 'beneficiario' => 'Beneficiario', 'texto' => 'Si el concepto contiene', 'prioridad' => 'Prioridad', 'estado_caso' => 'Estado', 'accion' => 'Acción / responsable',
         'cuenta_contable' => 'Cuenta / código', 'concepto_contable' => 'Concepto / descripción', 'clasificacion' => 'Clasificación', 'fijo_variable' => 'Fijo / variable',
+        'situacion' => 'Situación identificada', 'alternativa' => 'Alternativa propuesta', 'sustento_normativo' => 'Sustento normativo', 'requisitos' => 'Requisitos',
+        'ahorro_estimado' => 'Ahorro estimado (S/)', 'riesgo' => 'Riesgo', 'responsable' => 'Responsable', 'fecha_implementacion' => 'Fecha de implementación',
+        'validacion_contador' => 'Validación del contador', 'aprobacion_gerencial' => 'Aprobación gerencial', 'aplica_a' => 'Aplica a', 'base' => 'Base de cálculo',
+        'vigente_desde' => 'Vigente desde', 'vigente_hasta' => 'Vigente hasta', 'titulo' => 'Recomendación', 'estado_recomendacion' => 'Estado de la recomendación', 'fecha_limite' => 'Fecha límite',
         'tributo' => 'Tributo', 'estado_declaracion' => 'Estado de la declaración', 'base_imponible' => 'Base imponible (S/)', 'determinado' => 'Determinado (S/)', 'credito_fiscal' => 'Crédito fiscal (S/)', 'pagado' => 'Pagado (S/)', 'multas_intereses' => 'Multas e intereses (S/)', 'fraccionamiento' => 'Con fraccionamiento', 'fecha_presentacion' => 'Fecha de presentación',
         'importe_sin_igv' => 'Importe sin IGV recuperable (S/)', 'grupo_contable' => 'Grupo contable', 'naturaleza' => 'Naturaleza (deudor / acreedor)', 'importe_saldo' => 'Importe saldo (S/)',
     ];
@@ -71,6 +75,9 @@ final class Presentacion
         'contab-resultados' => ['Registro' => ['empresa_id', 'periodo', 'tipo_corte', 'marca_id', 'centro_costo_id'], 'Cuenta' => ['cuenta_contable', 'concepto_contable', 'clasificacion', 'fijo_variable', 'vinculada'], 'Importe' => ['importe_sin_igv']],
         'contab-balances' => ['Cuenta' => ['empresa_id', 'fecha_corte', 'cuenta_contable', 'concepto_contable', 'grupo_contable', 'naturaleza', 'vinculada', 'contraparte'], 'Saldo' => ['importe_saldo']],
         'tributos' => ['Obligación' => ['empresa_id', 'periodo', 'tipo_corte', 'tributo', 'estado_declaracion'], 'Importes (S/)' => ['base_imponible', 'determinado', 'credito_fiscal', 'pagado', 'multas_intereses', 'fraccionamiento'], 'Fechas' => ['fecha_vencimiento', 'fecha_presentacion']],
+        'oportunidades-tributarias' => ['Oportunidad' => ['empresa_id', 'situacion', 'alternativa', 'sustento_normativo', 'requisitos'], 'Evaluación' => ['ahorro_estimado', 'riesgo', 'responsable', 'fecha_implementacion'], 'Aprobaciones' => ['validacion_contador', 'aprobacion_gerencial']],
+        'reglas-tributarias' => ['Regla' => ['nombre', 'aplica_a', 'tasa', 'base', 'sustento_normativo'], 'Vigencia' => ['vigente_desde', 'vigente_hasta', 'validacion_contador']],
+        'recomendaciones-tributarias' => ['Recomendación' => ['empresa_id', 'titulo', 'detalle', 'prioridad', 'estado_recomendacion', 'fecha_limite']],
         'rh-obligaciones' => ['Caso' => ['empresa_id', 'fecha_corte', 'categoria', 'caso', 'descripcion', 'personas'], 'Importe y seguimiento' => ['monto', 'base_importe', 'vencimiento', 'prioridad', 'estado_caso', 'accion']],
     ];
 

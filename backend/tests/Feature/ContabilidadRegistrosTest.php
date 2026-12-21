@@ -60,7 +60,7 @@ class ContabilidadRegistrosTest extends TestCase
         $this->getJson('/api/bancos')->assertForbidden();
         $this->getJson('/api/cobros-pagos')->assertForbidden();
         $this->getJson('/api/pagos-programados')->assertForbidden();
-        $this->getJson('/api/auth/me')->assertJsonPath('menu', ['empresas', 'plan-cuentas', 'contab-resultados', 'contab-balances', 'tributos']);
+        $this->getJson('/api/auth/me')->assertJsonPath('menu', ['empresas', 'plan-cuentas', 'contab-resultados', 'contab-balances', 'tributos', 'oportunidades-tributarias', 'reglas-tributarias', 'recomendaciones-tributarias']);
         $this->como('tesoreria')->getJson('/api/contab-resultados')->assertForbidden();
     }
 

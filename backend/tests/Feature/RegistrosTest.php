@@ -31,7 +31,7 @@ class RegistrosTest extends TestCase
     public function test_menu_depende_del_rol(): void
     {
         $this->como('rrhh')->getJson('/api/auth/me')->assertJsonPath('menu', ['empresas', 'dotacion', 'rh-obligaciones']);
-        $this->como('gerencia')->getJson('/api/auth/me')->assertJsonCount(13, 'menu');
+        $this->como('gerencia')->getJson('/api/auth/me')->assertJsonCount(16, 'menu');
     }
 
     public function test_tesoreria_registra_banco_con_calculos(): void

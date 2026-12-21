@@ -36,7 +36,7 @@ const SECCIONES = [
   { titulo: 'Grupo', recursos: ['empresas'] },
   { titulo: 'Tesorería', recursos: ['cuentas', 'bancos', 'deudas', 'cobros-pagos', 'flujos', 'transferencias-internas'] },
   { titulo: 'Contabilidad', recursos: ['contab-resultados', 'contab-balances', 'plan-cuentas'] },
-  { titulo: 'Planeamiento tributario', recursos: ['tributos'] },
+  { titulo: 'Planeamiento tributario', recursos: ['tributos', 'oportunidades-tributarias', 'reglas-tributarias', 'recomendaciones-tributarias'] },
   { titulo: 'Recursos humanos', recursos: ['dotacion', 'rh-obligaciones'] },
 ]
 

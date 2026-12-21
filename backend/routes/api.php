@@ -86,6 +86,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::get('contabilidad/flujo-efectivo', [ContabilidadController::class, 'flujoEfectivo']);
     Route::get('contabilidad/situacion-financiera', [ContabilidadController::class, 'situacionFinanciera']);
     Route::get('tributario/resumen', [TributarioController::class, 'resumen']);
+    Route::get('tributario/simular', [TributarioController::class, 'simular']);
     Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
     Route::get('ntv/conciliacion', [NtvController::class, 'index']);
     Route::get('ntv/conciliacion/{ntv}', [NtvController::class, 'detalle'])->where('ntv', '.+');
