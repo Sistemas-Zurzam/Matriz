@@ -155,10 +155,12 @@ export default function Usuarios() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
+        <div className="filtros-movil flex flex-wrap items-center gap-3 max-md:w-full">
         <Filtro icono={<ShieldCheck className={icono} aria-hidden />} etiqueta="Perfil" valor={rol} onChange={(v) => filtrar(() => setRol(v))} opciones={[{ valor: '', texto: 'Todos' }, ...perfiles.map((p) => ({ valor: p.clave, texto: p.nombre }))]} />
         <Filtro icono={<Building2 className={icono} aria-hidden />} etiqueta="Empresa" valor={empresa} onChange={(v) => filtrar(() => setEmpresa(v))} opciones={[{ valor: '', texto: 'Todas' }, ...empresas.map((e) => ({ valor: String(e.id), texto: e.razon_social }))]} />
         <Filtro icono={<Check className={icono} aria-hidden />} etiqueta="Estado" valor={estado} onChange={(v) => filtrar(() => setEstado(v))} opciones={[{ valor: '', texto: 'Todos' }, { valor: 'activos', texto: 'Activos' }, { valor: 'inactivos', texto: 'Inactivos' }]} />
-        <label className="relative ml-auto w-full sm:w-72">
+        </div>
+        <label className="relative w-full md:ml-auto md:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
           <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar usuario o correo" aria-label="Buscar usuario o correo"
             className="w-full rounded-full border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm outline-none focus:border-azul-600" />

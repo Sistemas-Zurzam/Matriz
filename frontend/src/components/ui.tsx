@@ -25,7 +25,7 @@ export function EncabezadoPagina({ eyebrow, titulo, subtitulo, children }: { eye
         <h1>{titulo}</h1>
         {subtitulo && <p className="text-sm leading-5 text-slate-600">{subtitulo}</p>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
+      {children && <div className="acciones-pagina flex w-full flex-wrap items-center gap-2.5 md:w-auto">{children}</div>}
     </header>
   )
 }
@@ -33,10 +33,10 @@ export function EncabezadoPagina({ eyebrow, titulo, subtitulo, children }: { eye
 /** Pestañas en píldora (control segmentado). */
 export function Pestanas<T extends string>({ valor, opciones, onChange, etiqueta }: { valor: T; opciones: [T, string][]; onChange: (v: T) => void; etiqueta: string }) {
   return (
-    <div role="tablist" aria-label={etiqueta} className="no-print inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-slate-100 p-1">
+    <div role="tablist" aria-label={etiqueta} className="no-print flex w-full max-w-full gap-1 overflow-x-auto rounded-full bg-slate-100 p-1 md:inline-flex md:w-auto">
       {opciones.map(([k, t]) => (
         <button key={k} type="button" role="tab" aria-selected={valor === k} onClick={() => onChange(k)}
-          className={cn('shrink-0 rounded-full px-3.5 py-1.5 text-[13px] leading-5 whitespace-nowrap transition', valor === k ? 'bg-white font-semibold text-marino-950' : 'font-medium text-slate-600 hover:text-marino-950')}>{t}</button>
+          className={cn('max-md:flex-1 shrink-0 rounded-full px-3.5 py-1.5 text-[13px] leading-5 whitespace-nowrap transition', valor === k ? 'bg-white font-semibold text-marino-950' : 'font-medium text-slate-600 hover:text-marino-950')}>{t}</button>
       ))}
     </div>
   )

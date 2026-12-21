@@ -29,10 +29,10 @@ export function Insignia({ tono = 'exito', punto = false, children, className }:
 export function Filtro({ icono, etiqueta, valor, opciones, onChange }: { icono: string | ReactNode; etiqueta: string; valor: string; opciones: { valor: string; texto: string }[]; onChange: (v: string) => void }) {
   const actual = opciones.find((o) => o.valor === valor)?.texto ?? valor
   return (
-    <label className="relative flex cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left transition focus-within:border-azul-600 hover:border-slate-400">
-      {typeof icono === 'string' ? <img src={icono} alt="" className="size-[18px]" /> : icono}
+    <label className="relative flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left max-md:px-3 max-md:py-2.5 transition focus-within:border-azul-600 hover:border-slate-400">
+      <span className="max-md:hidden">{typeof icono === 'string' ? <img src={icono} alt="" className="size-[18px]" /> : icono}</span>
       <span className="flex flex-col">
-        <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase">{etiqueta}</span>
+        <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">{etiqueta}</span>
         <span className="max-w-48 truncate text-sm leading-5 font-semibold text-marino-950">{actual}</span>
       </span>
       <img src={iconoChevronAbajo} alt="" className="size-4" />
@@ -116,7 +116,7 @@ export function TarjetaKpi({ icono, titulo, valor, pie, nota, aviso, onClick, ac
         <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-azul-50">{icono}</span>
         <span className="text-sm leading-5 font-medium text-slate-600">{titulo}</span>
       </div>
-      <div className={cn('text-[28px] leading-10 font-semibold tracking-[-0.01em] whitespace-nowrap tabular-nums', tonoValor === 'error' ? 'text-error' : 'text-marino-950')}>{valor}</div>
+      <div className={cn('text-[22px] leading-8 font-semibold tracking-[-0.01em] whitespace-nowrap tabular-nums md:text-[28px] md:leading-10', tonoValor === 'error' ? 'text-error' : 'text-marino-950')}>{valor}</div>
       {(pie || nota || aviso) && (
         <div className="flex flex-col gap-1">
           {pie}

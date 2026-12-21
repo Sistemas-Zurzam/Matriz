@@ -130,9 +130,9 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen bg-slate-50">
       {menuAbierto && <div className="no-print fixed inset-0 z-40 bg-marino-950/60 md:hidden" onClick={() => setMenuAbierto(false)} aria-hidden />}
-      <aside className={cn('print:hidden fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marino-950 px-4 pt-7 pb-5 transition-transform md:sticky md:top-0 md:z-auto md:translate-x-0 md:visible', menuAbierto ? 'translate-x-0' : 'invisible -translate-x-full')}>
+      <aside className={cn('print:hidden fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-hidden bg-marino-950 px-4 pt-7 pb-5 transition-transform md:sticky md:top-0 md:z-auto md:translate-x-0 md:visible', menuAbierto ? 'translate-x-0' : 'invisible -translate-x-full')}>
         <Marca />
-        <nav className="flex-1" aria-label="Menú principal">
+        <nav className="sin-barra min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-label="Menú principal">
           <Seccion titulo="Dirección"><Item to="/" end icono={LayoutDashboard}>Inicio</Item>{user.role === 'gerencia' && <Item to="/rentabilidad" icono={ChartPie}>Rentabilidad</Item>}{(user.permisos?.alertas ?? []).includes('ver') && <Item to="/alertas" icono={BellRing}>Alertas y planes de acción</Item>}</Seccion>
           {SECCIONES.map((sec) => {
             if (sec.titulo === 'Tesorería') return <MenuTesoreria key={sec.titulo} user={user} />

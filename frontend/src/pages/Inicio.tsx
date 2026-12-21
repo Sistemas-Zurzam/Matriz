@@ -35,7 +35,7 @@ function Resumen({ titulo, valor, nota, icono: Icono, abierta, onClick }: { titu
   return (
     <button type="button" onClick={onClick} aria-expanded={abierta} className={cn('flex w-[210px] shrink-0 flex-col gap-1.5 rounded-2xl border bg-white/[0.07] p-[18px] text-left transition hover:bg-white/[0.12]', abierta ? 'border-azul-300' : 'border-white/[0.14]')}>
       <span className="flex items-center gap-2 text-xs leading-4 font-medium text-azul-200"><Icono size={14} aria-hidden />{titulo}</span>
-      <span className="text-[22px] leading-10 font-semibold tracking-[-0.01em] text-white tabular-nums">{valor}</span>
+      <span className="text-[18px] leading-8 font-semibold tracking-[-0.01em] text-white tabular-nums md:text-[22px] md:leading-10">{valor}</span>
       <span className="flex items-center gap-1 text-[11px] leading-4 font-medium text-azul-300">{abierta ? <ChevronDown size={12} /> : <ChevronRight size={12} />}{nota}</span>
     </button>
   )
@@ -114,20 +114,20 @@ export default function Inicio() {
       {p && (
         <>
           {hayCifras ? (
-            <section aria-label="Resumen del grupo" className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-[24px] bg-marino-950 p-7">
+            <section aria-label="Resumen del grupo" className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-[24px] bg-marino-950 p-5 md:p-7">
               <img src={anillo1} alt="" aria-hidden className="pointer-events-none absolute -top-[150px] -right-5 size-[280px] max-w-none" />
               <img src={anillo2} alt="" aria-hidden className="pointer-events-none absolute top-[60px] -right-[100px] size-[220px] max-w-none" />
-              <div className="relative flex min-w-[260px] flex-1 flex-col gap-2.5">
+              <div className="relative flex min-w-0 flex-1 flex-col gap-2.5 md:min-w-[260px]">
                 {principal ? (
                   <>
                     <p className="text-sm leading-5 font-medium text-azul-200">{principal.titulo} · corte {principal.corte}</p>
-                    <button type="button" onClick={alt('liq')} aria-expanded={det === 'liq'} className="w-fit text-left font-titulo text-[46px] leading-[72px] font-extrabold tracking-[-0.02em] whitespace-nowrap text-white">{principal.valor}</button>
+                    <button type="button" onClick={alt('liq')} aria-expanded={det === 'liq'} className="w-fit text-left font-titulo text-[34px] leading-[48px] font-extrabold md:text-[46px] md:leading-[72px] tracking-[-0.02em] whitespace-nowrap text-white">{principal.valor}</button>
                     <p className="text-xs leading-4 text-azul-200">{principal.sub}</p>
                     <button type="button" onClick={alt('liq')} className="flex w-fit items-center gap-1 text-xs font-medium text-azul-300 hover:text-white">{det === 'liq' ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{det === 'liq' ? 'Ocultar desglose' : 'Ver desglose por empresa'}</button>
                   </>
                 ) : <p className="text-lg font-medium text-azul-200">Situación financiera del grupo</p>}
               </div>
-              <div className="relative flex flex-wrap gap-4">
+              <div className="relative grid w-full grid-cols-2 gap-3 md:flex md:w-auto md:flex-wrap md:gap-4">
                 {p.deuda && <Resumen titulo="Deuda financiera" icono={Landmark} valor={s(p.deuda.monto)} nota={`${p.deuda.cantidad} préstamo(s) · ver desglose`} abierta={det === 'deu'} onClick={alt('deu')} />}
                 {p.por_cobrar_vencido && <Resumen titulo="Por cobrar vencido" icono={ReceiptText} valor={s(p.por_cobrar_vencido.monto)} nota={`${p.por_cobrar_vencido.cantidad} documento(s) · ver desglose`} abierta={det === 'cob'} onClick={alt('cob')} />}
                 {p.costo_laboral && <Resumen titulo={`Costo laboral ${p.costo_laboral.periodo}`} icono={Users} valor={s(p.costo_laboral.monto)} nota={`${p.costo_laboral.personas} persona(s) · ver desglose`} abierta={det === 'cl'} onClick={alt('cl')} />}

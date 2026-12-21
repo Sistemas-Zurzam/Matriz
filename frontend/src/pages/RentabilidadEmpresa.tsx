@@ -24,7 +24,7 @@ function Kpi({ icono, titulo, valor, vs, comparar, invertido }: { icono: string;
   // En costos, que suban no es una buena noticia: el color se invierte.
   const tono = vs === null ? 'neutro' : invertido ? (vs > 0 ? 'alerta' : 'exito') : tonoVariacion(vs)
   return (
-    <TarjetaKpi className="min-w-[200px] flex-1" icono={<img src={icono} alt="" className="size-[18px]" />} titulo={titulo} valor={soles(valor)}
+    <TarjetaKpi className="min-w-[calc(50%-0.5rem)] flex-1 md:min-w-[200px]" icono={<img src={icono} alt="" className="size-[18px]" />} titulo={titulo} valor={soles(valor)}
       pie={<div className="flex items-center gap-2">{vs === null ? <Insignia tono="neutro">Sin comparación</Insignia> : <Insignia tono={tono}>{variacion(vs)}</Insignia>}<small className="text-xs leading-4 text-slate-400">vs. {etiquetaPeriodo(comparar, true)}</small></div>} />
   )
 }
@@ -85,7 +85,7 @@ function Detalle({ id }: { id: string }) {
       </EncabezadoPagina>
 
       {error && <Aviso>{error}</Aviso>}
-      <div className="no-print flex flex-wrap items-center gap-2.5">
+      <div className="no-print filtros-movil flex flex-wrap items-center gap-2.5">
         <Filtro icono={iconoEmpresa} etiqueta="Empresa" valor={id} onChange={(v) => navegar(`/rentabilidad/${v}`)} opciones={o.empresas.map((e) => ({ valor: String(e.id), texto: e.nombre }))} />
         <Filtro icono={iconoCalendario} etiqueta="Periodo" valor={d.periodo} onChange={(v) => { setPeriodo(v); setComparar('') }} opciones={periodos.map((p) => ({ valor: p, texto: etiquetaPeriodo(p) }))} />
         <Filtro icono={iconoComparar} etiqueta="Comparar con" valor={d.comparar} onChange={setComparar} opciones={periodos.filter((p) => p !== d.periodo).map((p) => ({ valor: p, texto: etiquetaPeriodo(p) }))} />
