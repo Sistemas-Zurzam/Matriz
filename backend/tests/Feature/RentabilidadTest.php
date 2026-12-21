@@ -195,4 +195,28 @@ class RentabilidadTest extends TestCase
         $this->getJson('/api/rentabilidad/grupo?periodo=2026-11')->assertForbidden();
 
     }
+
+    public function test_sin_costo_de_personal_la_utilidad_no_se_muestra_como_cero(): void
+    {
+        $livex = $this->empresa('20100000001', 'LIVEX SAC');
+        $this->linea($livex, '2026-11', '7011', 'Ingreso', 1000);
+        $this->linea($livex, '2026-11', '6011', 'Costo directo', 400);
+        $this->gerencia();
+
+        $g = $this->getJson('/api/rentabilidad/grupo?periodo=2026-11')->assertOk();
+        $this->assertNull($g->json('utilidad.valor'));
+        $this->assertNull($g->json('margen'));
+        $this->assertNull($g->json('total.utilidad'));
+        $this->assertNull($g->json('total.personal'));
+        $this->assertTrue($g->json('empresas.0.incompleto'));
+
+        $e = $this->getJson("/api/rentabilidad/empresa/{$livex->id}?periodo=2026-11")->assertOk();
+        $this->assertTrue($e->json('incompleto'));
+        $this->assertNull($e->json('kpis.utilidad.valor'));
+        $this->assertNull($e->json('kpis.utilidad.margen'));
+        $this->assertNull($e->json('kpis.personal.valor'));
+        $this->assertNull($e->json('total.utilidad'));
+        $this->assertNull($e->json('total.margen'));
+        $this->assertNull(collect($e->json('serie'))->firstWhere('periodo', '2026-10')['utilidad']);   // mes sin datos: vacío, no cero
+    }
 }

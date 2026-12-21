@@ -7,9 +7,10 @@ const decimal = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 1, maxim
 export type Tono = 'exito' | 'alerta' | 'error' | 'neutro'
 
 /** Importe entero con "−" tipográfico para negativos, como el diseño. */
-export const monto = (v: number) => (v < 0 ? '−' : '') + entero.format(Math.abs(v))
-export const soles = (v: number) => `S/ ${monto(v)}`
-export const miles = (v: number) => `${v < 0 ? '−' : ''}S/ ${Math.abs(Math.round(v / 1000))}k`
+/** Un valor que no se puede calcular (null) se muestra como «—», nunca como cero. */
+export const monto = (v: number | null) => (v === null ? '—' : (v < 0 ? '−' : '') + entero.format(Math.abs(v)))
+export const soles = (v: number | null) => (v === null ? '—' : `S/ ${monto(v)}`)
+export const miles = (v: number | null) => v === null ? '' : `${v < 0 ? '−' : ''}S/ ${Math.abs(Math.round(v / 1000))}k`
 export const porcentaje = (v: number) => (v < 0 ? '−' : '') + decimal.format(Math.abs(v)) + '%'
 export const variacion = (v: number) => (v < 0 ? '−' : '+') + decimal.format(Math.abs(v)) + '%'
 export const tonoVariacion = (v: number): Tono => (v < 0 ? 'error' : 'exito')
@@ -35,12 +36,12 @@ export interface FilaEmpresa {
 }
 export interface RentabilidadGrupoDatos {
   periodo: string; periodo_mes: string; periodo_anio: string; hay_datos: boolean; estado: EstadoDatos
-  utilidad: { valor: number; vs_mes: number | null; vs_anio: number | null }; margen: number | null; incompletas: string[]
+  utilidad: { valor: number | null; vs_mes: number | null; vs_anio: number | null }; margen: number | null; incompletas: string[]
   ingresos: { valor: number; vs_mes: number | null }; costos: { valor: number; vs_mes: number | null }; personal: { valor: number; vs_mes: number | null }
   eliminaciones: { ingresos: number; costos: number }
   empresas: FilaEmpresa[]
   sin_datos: string[]
-  total: { ingresos: number; costos: number; personal: number; utilidad: number; margen: number | null; vs_mes: number | null; vs_anio: number | null }
+  total: { ingresos: number; costos: number; personal: number | null; utilidad: number | null; margen: number | null; vs_mes: number | null; vs_anio: number | null }
   opciones: Opciones
 }
 
@@ -49,15 +50,15 @@ export interface FilaArea {
   ingresos: number; costos_directos: number; personal: number; gastos: number; costos: number; utilidad: number; margen: number | null; vs: number | null
 }
 export interface RentabilidadEmpresaDatos {
-  empresa: { id: number; nombre: string; detalle: string | null }; periodo: string; comparar: string; estado: EstadoDatos; hay_datos: boolean
+  empresa: { id: number; nombre: string; detalle: string | null }; periodo: string; comparar: string; estado: EstadoDatos; hay_datos: boolean; incompleto: boolean
   kpis: { ingresos: Kpi; costos_directos: Kpi; personal: Kpi; utilidad: Kpi & { margen: number | null } }
   areas: FilaArea[]
-  total: { ingresos: number; costos_directos: number; personal: number; gastos: number; utilidad: number; margen: number | null; vs: number | null }
-  serie: { periodo: string; utilidad: number; rol: 'elegido' | 'comparacion' | 'otro' }[]
+  total: { ingresos: number; costos_directos: number; personal: number; gastos: number; utilidad: number | null; margen: number | null; vs: number | null }
+  serie: { periodo: string; utilidad: number | null; rol: 'elegido' | 'comparacion' | 'otro' }[]
   composicion: { total: number; costos_directos: Parte; personal: Parte; gastos: Parte }
   opciones: Opciones
 }
-interface Kpi { valor: number; vs: number | null }
+interface Kpi { valor: number | null; vs: number | null }
 interface Parte { monto: number; porcentaje: number | null }
 
 /** Descarga una tabla como CSV (con BOM para que Excel respete los acentos). */

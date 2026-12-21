@@ -70,7 +70,7 @@ final class Recursos
                 'actividad' => ['nullable', 'string', 'max:255'],
                 'estado_ruc' => ['nullable', Rule::in(['Activo', 'Suspensión temporal', 'Baja', 'Por verificar'])],
                 'condicion_tributaria' => ['nullable', Rule::in(['Habido', 'No habido', 'No hallado', 'Por verificar'])],
-                'fecha_constitucion' => ['nullable', 'date'], 'capital_social' => $imp,
+                'fecha_constitucion' => ['nullable', 'date', 'before_or_equal:today'], 'capital_social' => $imp,
                 'regimen_tributario' => ['nullable', 'string', 'max:40'], 'regimen_laboral' => ['nullable', 'string', 'max:40'],
                 'representante_legal' => ['nullable', 'string', 'max:255'], 'gerente' => ['nullable', 'string', 'max:255'],
                 'domicilio_fiscal' => ['nullable', 'string', 'max:255'], 'sedes' => ['nullable', 'string', 'max:255'],
@@ -138,12 +138,12 @@ final class Recursos
 
             'saldos-diarios' => ['modelo' => SaldoDiario::class, 'oculto' => true, 'reglas' => [
                 'empresa_id' => $emp, 'cuenta_id' => ['required', 'integer', 'exists:cuentas,id', new CuentaDeLaEmpresa],
-                'fecha' => ['required', 'date'], 'saldo_cierre' => ['required', 'numeric', 'between:-999999999999,999999999999'],
+                'fecha' => ['required', 'date', 'before_or_equal:today'], 'saldo_cierre' => ['required', 'numeric', 'between:-999999999999,999999999999'],
             ] + $comunes],
 
             'movimientos-bancarios' => ['modelo' => MovimientoBancario::class, 'oculto' => true, 'reglas' => [
                 'empresa_id' => $emp, 'cuenta_id' => ['required', 'integer', 'exists:cuentas,id', new CuentaDeLaEmpresa],
-                'fecha' => ['required', 'date'], 'nro_documento' => ['nullable', 'string', 'max:60'], 'codigo' => ['nullable', 'string', 'max:30'],
+                'fecha' => ['required', 'date', 'before_or_equal:today'], 'nro_documento' => ['nullable', 'string', 'max:60'], 'codigo' => ['nullable', 'string', 'max:30'],
                 'concepto' => ['required', 'string', 'max:255'], 'importe' => ['required', 'numeric', 'not_in:0', 'between:-999999999999,999999999999'],
                 'categoria' => ['nullable', 'string', 'max:80'], 'beneficiario' => ['nullable', 'string', 'max:255'],
             ] + $comunes],
@@ -173,7 +173,7 @@ final class Recursos
                 'empresa_id' => $emp, 'tipo' => ['required', Rule::in(['Cobrar', 'Pagar'])],
                 'contraparte' => ['required', 'string', 'max:255'], 'ruc_contraparte' => ['nullable', 'digits:11'],
                 'vinculada' => $si, 'documento' => ['required', 'string', 'max:255'],
-                'fecha_emision' => ['nullable', 'date'], 'fecha_vencimiento' => ['nullable', 'date'], 'fecha_corte' => ['nullable', 'date'],
+                'fecha_emision' => ['nullable', 'date'], 'fecha_vencimiento' => ['nullable', 'date', 'after_or_equal:fecha_emision'], 'fecha_corte' => ['nullable', 'date'],
                 'saldo' => ['required', 'numeric'], 'estado_pago' => ['nullable', Rule::in(['Pendiente', 'Parcial', 'En disputa'])],
             ] + $comunes],
 

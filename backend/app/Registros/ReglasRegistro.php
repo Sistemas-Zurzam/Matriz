@@ -23,6 +23,13 @@ final class ReglasRegistro
         if ($recurso === 'saldos-diarios') {
             $reglas['fecha'][] = Rule::unique('saldos_diarios', 'fecha')->where('cuenta_id', request()->input('cuenta_id'))->ignore($id);
         }
+        if ($recurso === 'dotacion') {
+            $reglas['modalidad'][] = Rule::unique('dotacion', 'modalidad')->where(fn ($q) => $q->where('empresa_id', request()->input('empresa_id'))->where('periodo', request()->input('periodo'))
+                ->where('area_id', request()->input('area_id'))->where('tipo_corte', request()->input('tipo_corte'))->where('marca_id', request()->input('marca_id')))->ignore($id);
+        }
+        if ($recurso === 'cobros-pagos') {
+            $reglas['documento'][] = Rule::unique('cobros_pagos', 'documento')->where(fn ($q) => $q->where('empresa_id', request()->input('empresa_id'))->where('tipo', request()->input('tipo')))->ignore($id);
+        }
         if ($recurso === 'procesos') {
             $reglas['proceso'][] = Rule::unique('procesos', 'proceso')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
         }

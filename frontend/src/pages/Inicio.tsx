@@ -114,15 +114,15 @@ export default function Inicio() {
       {p && (
         <>
           {hayCifras ? (
-            <section aria-label="Resumen del grupo" className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-[24px] bg-marino-950 p-5 md:p-7">
+            <section aria-label="Resumen del grupo" className="relative flex flex-wrap items-center gap-4 overflow-clip rounded-[24px] bg-marino-950 p-5 md:p-7">
               <img src={anillo1} alt="" aria-hidden className="pointer-events-none absolute -top-[150px] -right-5 size-[280px] max-w-none" />
               <img src={anillo2} alt="" aria-hidden className="pointer-events-none absolute top-[60px] -right-[100px] size-[220px] max-w-none" />
               <div className="relative flex min-w-0 flex-1 flex-col gap-2.5 md:min-w-[260px]">
                 {principal ? (
                   <>
-                    <p className="text-sm leading-5 font-medium text-azul-200">{principal.titulo} · corte {principal.corte}</p>
-                    <button type="button" onClick={alt('liq')} aria-expanded={det === 'liq'} className="w-fit text-left font-titulo text-[34px] leading-[48px] font-extrabold md:text-[46px] md:leading-[72px] tracking-[-0.02em] whitespace-nowrap text-white">{principal.valor}</button>
-                    <p className="text-xs leading-4 text-azul-200">{principal.sub}</p>
+                    <p className="text-sm leading-5 font-medium text-azul-200 break-words">{principal.titulo} · corte {principal.corte}</p>
+                    <button type="button" onClick={alt('liq')} aria-expanded={det === 'liq'} className="max-w-full text-left font-titulo text-[34px] leading-[48px] font-extrabold md:text-[46px] md:leading-[72px] tracking-[-0.02em] break-words text-white">{principal.valor}</button>
+                    <p className="text-xs leading-4 text-azul-200 break-words">{principal.sub}</p>
                     <button type="button" onClick={alt('liq')} className="flex w-fit items-center gap-1 text-xs font-medium text-azul-300 hover:text-white">{det === 'liq' ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{det === 'liq' ? 'Ocultar desglose' : 'Ver desglose por empresa'}</button>
                   </>
                 ) : <p className="text-lg font-medium text-azul-200">Situación financiera del grupo</p>}

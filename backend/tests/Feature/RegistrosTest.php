@@ -52,7 +52,7 @@ class RegistrosTest extends TestCase
         $this->como('rrhh')->postJson('/api/dotacion', $base + ['remuneracion' => 8000, 'aportes' => 720])
             ->assertCreated()->assertJsonPath('costo_total', null);
 
-        $this->como('rrhh')->postJson('/api/dotacion', $base + ['remuneracion' => 8000, 'aportes' => 720, 'provision' => 1300, 'otros' => 0])
+        $this->como('rrhh')->postJson('/api/dotacion', ['modalidad' => 'Honorarios'] + $base + ['remuneracion' => 8000, 'aportes' => 720, 'provision' => 1300, 'otros' => 0])
             ->assertCreated()->assertJsonPath('costo_total', '10020.00')->assertJsonPath('costo_por_persona', '2505.00');
     }
 

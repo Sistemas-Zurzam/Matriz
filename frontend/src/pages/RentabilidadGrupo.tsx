@@ -21,7 +21,7 @@ const ALTO_GRAFICO = 201
 /** Un margen de 30 % llena la pista de la barra. */
 const TOPE_MARGEN = 30
 
-function Resumen({ titulo, valor, vs }: { titulo: string; valor: number; vs: number | null }) {
+function Resumen({ titulo, valor, vs }: { titulo: string; valor: number | null; vs: number | null }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-white/[0.14] md:w-[200px] md:shrink-0 bg-white/[0.07] p-3.5 md:p-[18px]">
       <div className="text-xs leading-4 font-medium text-azul-200">{titulo}</div>
@@ -90,26 +90,26 @@ export default function RentabilidadGrupo() {
         <>
           {d.sin_datos.length > 0 && <Aviso tipo="info">Sin resultados registrados en {nombreMes}: {d.sin_datos.join(', ')}.</Aviso>}
           {d.estado === 'Preliminar' && <Aviso tipo="info">Hay registros sin validar: las cifras del grupo son preliminares.</Aviso>}
-          <section aria-label="Resumen del grupo" className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-[24px] bg-marino-950 p-5 md:p-7">
+          <section aria-label="Resumen del grupo" className="relative flex flex-wrap items-center gap-4 overflow-clip rounded-[24px] bg-marino-950 p-5 md:p-7">
             <img src={anillo1} alt="" aria-hidden className="pointer-events-none absolute -top-[150px] -right-5 size-[280px] max-w-none" />
             <img src={anillo2} alt="" aria-hidden className="pointer-events-none absolute top-[60px] -right-[100px] size-[220px] max-w-none" />
             <div className="relative flex min-w-0 flex-1 flex-col gap-2.5 md:min-w-[280px]">
               <p className="text-sm leading-5 font-medium text-azul-200">Utilidad del grupo · {nombreMes}</p>
-              <p className="font-titulo text-[34px] leading-[48px] font-extrabold md:text-[46px] md:leading-[72px] tracking-[-0.02em] whitespace-nowrap text-white">{soles(d.utilidad.valor)}</p>
+              <p className="font-titulo text-[34px] leading-[48px] font-extrabold md:text-[46px] md:leading-[72px] tracking-[-0.02em] whitespace-nowrap text-white">{d.utilidad.valor === null ? 'Incompleto' : soles(d.utilidad.valor)}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {d.utilidad.vs_mes !== null && <Insignia className="bg-exito/[0.22] text-white">{variacion(d.utilidad.vs_mes)} vs. {etiquetaPeriodo(d.periodo_mes, true)}</Insignia>}
                 {d.utilidad.vs_anio !== null && <Insignia className="bg-exito/[0.22] text-white">{variacion(d.utilidad.vs_anio)} vs. {etiquetaPeriodo(d.periodo_anio, true)}</Insignia>}
               </div>
               <p className="text-xs leading-4 text-azul-200">
                 {d.margen !== null ? `Margen ${porcentaje(d.margen)}. ` : ''}
-                {d.incompletas.length > 0 && `No incluye ${d.incompletas.join(', ')} porque le falta el costo de personal. `}
+                {d.incompletas.length > 0 && `No incluye ${d.incompletas.join(', ')} porque ${d.incompletas.length > 1 ? 'les falta' : 'le falta'} el costo de personal (cuentas 62 del registro de resultados; la dotación de RR. HH. no se suma para no contarla dos veces). `}
                 {d.eliminaciones.ingresos > 0 && `Se eliminaron ${soles(d.eliminaciones.ingresos)} de ventas entre empresas del grupo.`}
               </p>
             </div>
             <div className="relative grid w-full grid-cols-2 gap-3 md:flex md:w-auto md:flex-wrap md:gap-4">
               <Resumen titulo="Ingresos" valor={d.ingresos.valor} vs={d.ingresos.vs_mes} />
               <Resumen titulo="Costos y gastos" valor={d.costos.valor} vs={d.costos.vs_mes} />
-              <Resumen titulo="Costo de personal" valor={d.personal.valor} vs={d.personal.vs_mes} />
+              <Resumen titulo="Costo de personal" valor={d.total.personal === null ? null : d.personal.valor} vs={d.total.personal === null ? null : d.personal.vs_mes} />
             </div>
           </section>
 
@@ -186,8 +186,8 @@ export default function RentabilidadGrupo() {
                   <div role="cell" className="min-w-0"><Nombre titulo="Total grupo" detalle={`${d.empresas.length} empresa${d.empresas.length === 1 ? '' : 's'}`} /></div>
                   <Celda fuerte>{monto(d.total.ingresos)}</Celda>
                   <Celda fuerte>{monto(d.total.costos)}</Celda>
-                  <Celda fuerte>{monto(d.total.personal)}</Celda>
-                  <Celda fuerte>{monto(d.total.utilidad)}</Celda>
+                  <Celda fuerte>{d.total.personal === null ? <Insignia tono="alerta" punto>Falta</Insignia> : monto(d.total.personal)}</Celda>
+                  <Celda fuerte>{d.total.utilidad === null ? <Insignia tono="alerta" punto>Incompleto</Insignia> : monto(d.total.utilidad)}</Celda>
                   <Celda fuerte>{d.total.margen === null ? '—' : porcentaje(d.total.margen)}</Celda>
                   <Celda><Variacion v={d.total.vs_mes} /></Celda>
                   <Celda><Variacion v={d.total.vs_anio} /></Celda>
