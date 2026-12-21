@@ -19,6 +19,7 @@ use App\Http\Controllers\PagosProgramadosController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RegistroController;
 use App\Http\Controllers\RelacionesController;
+use App\Http\Controllers\InteligenciaController;
 use App\Http\Controllers\ReportesController;
 use App\Http\Controllers\ReportesTesoreriaController;
 use App\Http\Controllers\ResumenTesoreriaController;
@@ -104,6 +105,8 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::put('legal/checklist', [LegalController::class, 'responder']);
     Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
     Route::get('calendario/obligaciones', CalendarioObligacionesController::class);
+    Route::get('inteligencia', [InteligenciaController::class, 'index']);
+    Route::post('inteligencia/plan', [InteligenciaController::class, 'plan']);
     Route::get('reportes', [ReportesController::class, 'indice']);
     Route::get('reportes/{clave}', [ReportesController::class, 'ver']);
     Route::get('reportes/{clave}/excel', [ReportesController::class, 'excel']);
