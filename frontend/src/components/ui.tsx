@@ -136,6 +136,7 @@ export const RECURSOS: Record<string, string> = {
   'transferencias-internas': 'Transferencias internas',
   dotacion: 'Dotación y costo de personal',
   'rh-obligaciones': 'Obligaciones laborales',
+  'rh-indicadores': 'Ausentismo y rotación',
   'contab-resultados': 'Registro de resultados',
   'contab-balances': 'Registro de balance',
   'plan-cuentas': 'Plan de cuentas',

@@ -1,4 +1,4 @@
-import { Clock, MapPinOff, ShieldCheck, TriangleAlert, UserRound, Users, Wallet } from 'lucide-react'
+import { Clock, FileClock, MapPinOff, Percent, ShieldCheck, TrendingUp, TriangleAlert, UserMinus, UserRound, Users, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'
@@ -18,18 +18,25 @@ interface Datos {
   por_empresa: Grupo[]; por_departamento: Grupo[]; por_modalidad: Grupo[]
   mensual: { periodo: string; costo: number; incompletas: number }[]
   obligaciones: { pendientes: number; criticas: number; lista: Obligacion[] } | null
+  contratos: Record<'vencidos' | 'hasta_30' | 'hasta_60' | 'hasta_90', { casos: number; personas: number }> & { sin_fecha: number } | null
+  cumplimiento: { vencidas: number; atendidas: number; porcentaje: number | null; por_categoria: { categoria: string; vencidas: number; atendidas: number; porcentaje: number | null }[] } | null
+  beneficios: { pendientes: { categoria: string; casos: number; confirmado: number; estimado: number; por_determinar: number }[]; provision_registrada: number | null; filas_sin_provision: number } | null
+  indicadores: { ultimo_periodo: string | null; ausentismo: number | null; rotacion: number | null; por_empresa: { empresa: string; ausentismo: number | null; rotacion: number | null }[]; mensual: { periodo: string; ausentismo: number | null; rotacion: number | null; empresas: number }[] } | null
+  productividad: { periodo: string | null; ingresos_por_trabajador: number | null; empresas_con_dato?: number; por_empresa: { empresa: string; personas: number; ingresos: number | null; ingresos_por_trabajador: number | null }[] } | null
 }
 
-type Pestana = 'resumen' | 'dotacion' | 'obligaciones' | 'alertas' | 'expedientes'
+type Pestana = 'resumen' | 'dotacion' | 'obligaciones' | 'alertas' | 'indicadores' | 'expedientes'
 const PESTANAS: { clave: Pestana; texto: string; recurso: string }[] = [
   { clave: 'resumen', texto: 'Resumen de costos', recurso: 'dotacion' },
   { clave: 'dotacion', texto: 'Dotación y costo mensual', recurso: 'dotacion' },
   { clave: 'obligaciones', texto: 'Obligaciones y contingencias', recurso: 'rh-obligaciones' },
-  { clave: 'alertas', texto: 'Alertas', recurso: 'rh-obligaciones' },
+  { clave: 'alertas', texto: 'Alertas y cumplimiento', recurso: 'rh-obligaciones' },
+  { clave: 'indicadores', texto: 'Ausentismo y rotación', recurso: 'rh-indicadores' },
   { clave: 'expedientes', texto: 'Expedientes y asistencia', recurso: 'dotacion' },
 ]
 const MESES = ['Todo el año', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 const soles = (n: number) => `S/ ${importe(n)}`
+const pct = (n: number | null) => (n === null ? 'Sin datos' : `${n.toFixed(1)}%`)
 const fecha = (f: string) => f.split('-').reverse().join('/')
 const mesCorto = (p: string) => MESES[Number(p.slice(5))].slice(0, 3)
 
@@ -78,7 +85,7 @@ export default function RecursosHumanos() {
   const [d, setD] = useState<Datos | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  const usaResumen = pestana === 'resumen' || pestana === 'alertas'
+  const usaResumen = pestana === 'resumen' || pestana === 'alertas' || pestana === 'indicadores'
 
   useEffect(() => {
     if (!usaResumen && d) return
@@ -98,6 +105,16 @@ export default function RecursosHumanos() {
 
       {pestana === 'dotacion' && <RegistrosTabla recurso="dotacion" incrustada />}
       {pestana === 'obligaciones' && <RegistrosTabla recurso="rh-obligaciones" incrustada />}
+      {pestana === 'indicadores' && d?.indicadores && (
+        <>
+          <Aviso tipo="info">Ausentismo y rotación los registra RR. HH. por empresa y mes, como porcentaje. No se guardan datos por persona ni de salud. El promedio es simple, solo de las empresas que informaron.</Aviso>
+          <div className="grid grid-cols-2 gap-4 md:max-w-xl">
+            <TarjetaKpi icono={icono(UserMinus)} titulo="Ausentismo" valor={pct(d.indicadores.ausentismo)} nota={d.indicadores.ultimo_periodo ? `Último mes: ${d.indicadores.ultimo_periodo}` : 'Sin registros'} />
+            <TarjetaKpi icono={icono(TrendingUp)} titulo="Rotación" valor={pct(d.indicadores.rotacion)} nota={d.indicadores.ultimo_periodo ? `Último mes: ${d.indicadores.ultimo_periodo}` : 'Sin registros'} />
+          </div>
+        </>
+      )}
+      {pestana === 'indicadores' && <RegistrosTabla recurso="rh-indicadores" incrustada />}
 
       {pestana === 'expedientes' && (
         <Tarjeta titulo="Expediente digital por persona">
@@ -134,6 +151,24 @@ export default function RecursosHumanos() {
             <TarjetaKpi icono={icono(Clock)} titulo="Honorarios y terceros" valor={String(d.totales.terceros)} />
             <TarjetaKpi icono={icono(TriangleAlert)} titulo="Modalidad por verificar" valor={String(d.totales.por_verificar)} nota="Revisar con el abogado laboral" tonoValor={d.totales.por_verificar > 0 ? 'error' : undefined} />
           </section>
+          {d.productividad && (
+            <Tarjeta titulo="Productividad: ingresos por trabajador" subtitulo={d.productividad.periodo ? `Ingresos propios de ${d.productividad.periodo} (sin ventas entre empresas del grupo) ÷ personas del mes. Una empresa sin ingresos o sin personas queda sin dato.` : 'Sin dotación registrada en el periodo.'}>
+              <div className="flex flex-col gap-4">
+                <TarjetaKpi icono={icono(TrendingUp)} titulo="Grupo" valor={d.productividad.ingresos_por_trabajador === null ? 'Sin datos' : soles(d.productividad.ingresos_por_trabajador)} nota={d.productividad.empresas_con_dato ? `${d.productividad.empresas_con_dato} empresa(s) con dato` : undefined} className="md:max-w-sm" />
+                <div className="overflow-x-auto">
+                  <table className="w-full text-[13px]">
+                    <thead className="text-left uppercase"><tr><th className="px-4 py-2.5">Empresa</th><th className="px-3 py-2.5 text-right">Personas</th><th className="px-3 py-2.5 text-right">Ingresos propios</th><th className="px-4 py-2.5 text-right">Por trabajador</th></tr></thead>
+                    <tbody>
+                      {d.productividad.por_empresa.map((f) => (
+                        <tr key={f.empresa} className="border-b border-slate-100"><td className="px-4 py-2.5 font-semibold text-marino-950">{f.empresa}</td><td className="px-3 py-2.5 text-right tabular-nums">{f.personas}</td><td className="px-3 py-2.5 text-right tabular-nums">{f.ingresos === null ? 'Sin datos' : importe(f.ingresos)}</td><td className="px-4 py-2.5 text-right font-semibold tabular-nums text-marino-950">{f.ingresos_por_trabajador === null ? 'Sin datos' : importe(f.ingresos_por_trabajador)}</td></tr>
+                      ))}
+                      {d.productividad.por_empresa.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-400">Sin datos.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </Tarjeta>
+          )}
           <div className="grid gap-4 xl:grid-cols-2">
             <TablaGrupo titulo="Por empresa" filas={d.por_empresa} />
             <TablaGrupo titulo="Por departamento" filas={d.por_departamento} />
@@ -159,6 +194,30 @@ export default function RecursosHumanos() {
               <TarjetaKpi icono={icono(ShieldCheck)} titulo="Obligaciones pendientes" valor={String(d.obligaciones.pendientes)} />
               <TarjetaKpi icono={icono(TriangleAlert)} titulo="Críticas" valor={String(d.obligaciones.criticas)} tonoValor={d.obligaciones.criticas > 0 ? 'error' : undefined} />
             </div>
+          )}
+          {d.cumplimiento && (
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-5">
+              <TarjetaKpi icono={icono(Percent)} titulo="Cumplimiento" valor={pct(d.cumplimiento.porcentaje)} nota={d.cumplimiento.vencidas ? `${d.cumplimiento.atendidas} de ${d.cumplimiento.vencidas} vencidas, atendidas` : 'Aún no hay obligaciones vencidas'} />
+              {d.contratos && ([['vencidos', 'Contratos vencidos'], ['hasta_30', 'Vencen en 30 días'], ['hasta_60', 'Vencen en 31-60 días'], ['hasta_90', 'Vencen en 61-90 días']] as const).map(([k, t]) => (
+                <TarjetaKpi key={k} icono={icono(FileClock)} titulo={t} valor={String(d.contratos![k].casos)} nota={`${d.contratos![k].personas} persona(s)`} tonoValor={k === 'vencidos' && d.contratos![k].casos > 0 ? 'error' : undefined} />
+              ))}
+            </div>
+          )}
+          {d.contratos && d.contratos.sin_fecha > 0 && <Aviso tipo="info">{d.contratos.sin_fecha} contrato(s) sin fecha de vencimiento: no entran en estos tramos.</Aviso>}
+          {d.beneficios && (
+            <Tarjeta titulo="Liquidaciones y provisiones" subtitulo="Beneficios pendientes de atender. Lo confirmado y lo estimado van separados; lo que no tiene importe queda «por determinar», no en cero.">
+              <div className="overflow-x-auto">
+                <table className="w-full text-[13px]">
+                  <thead className="text-left uppercase"><tr><th className="px-4 py-2.5">Beneficio</th><th className="px-3 py-2.5 text-right">Casos</th><th className="px-3 py-2.5 text-right">Confirmado</th><th className="px-3 py-2.5 text-right">Estimado</th><th className="px-4 py-2.5 text-right">Por determinar</th></tr></thead>
+                  <tbody>
+                    {d.beneficios.pendientes.map((b) => (
+                      <tr key={b.categoria} className="border-b border-slate-100"><td className="px-4 py-2.5 font-semibold text-marino-950">{b.categoria}</td><td className="px-3 py-2.5 text-right tabular-nums">{b.casos}</td><td className="px-3 py-2.5 text-right tabular-nums">{importe(b.confirmado)}</td><td className="px-3 py-2.5 text-right tabular-nums">{importe(b.estimado)}</td><td className="px-4 py-2.5 text-right tabular-nums">{b.por_determinar || '—'}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="px-1 text-sm text-slate-600">Provisión registrada en dotación ({d.anio}{d.mes ? `-${d.mes}` : ''}): <b className="text-marino-950">{d.beneficios.provision_registrada === null ? 'Sin datos' : soles(d.beneficios.provision_registrada)}</b>{d.beneficios.filas_sin_provision > 0 && ` · ${d.beneficios.filas_sin_provision} fila(s) sin provisión informada`}</p>
+            </Tarjeta>
           )}
           <Tarjeta titulo="Obligaciones laborales próximas y vencidas" subtitulo="Sin atender: las críticas y las que vencen en los próximos 60 días o ya vencieron.">
             <div className="overflow-x-auto">

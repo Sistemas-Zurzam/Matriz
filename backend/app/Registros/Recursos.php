@@ -28,6 +28,7 @@ use App\Models\Proceso;
 use App\Models\RecomendacionTributaria;
 use App\Models\ReglaCategoria;
 use App\Models\ReglaTributaria;
+use App\Models\RhIndicador;
 use App\Models\RhObligacion;
 use App\Models\Riesgo;
 use App\Models\SaldoDiario;
@@ -49,7 +50,7 @@ final class Recursos
     public const TITULOS = [
         'empresas' => 'Empresas', 'bancos' => 'Bancos y caja', 'deudas' => 'Préstamos', 'cobros-pagos' => 'Por cobrar y pagar',
         'flujos' => 'Ingresos y egresos', 'transferencias-internas' => 'Transferencias internas',
-        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'presupuestos' => 'Presupuestos por empresa y periodo', 'riesgos' => 'Matriz de riesgos', 'procesos' => 'Catálogo de procesos', 'operaciones-vinculadas' => 'Operaciones vinculadas', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
+        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'rh-indicadores' => 'Ausentismo y rotación', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'presupuestos' => 'Presupuestos por empresa y periodo', 'riesgos' => 'Matriz de riesgos', 'procesos' => 'Catálogo de procesos', 'operaciones-vinculadas' => 'Operaciones vinculadas', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
         'cuentas' => 'Cuentas', 'contab-resultados' => 'Registro de resultados', 'contab-balances' => 'Registro de balance', 'alertas' => 'Alertas y planes de acción', 'ntv-lineas' => 'Conciliación de ventas (NTV)', 'pagos-programados' => 'Programación de pagos', 'partidas-conciliacion' => 'Conciliación bancaria', 'movimientos-bancarios' => 'Movimientos bancarios', 'reglas-categoria' => 'Reglas de categoría', 'saldos-diarios' => 'Cierre de caja diario', 'socios' => 'Socios', 'personas' => 'Personas', 'marcas' => 'Marcas', 'catalogos' => 'Catálogos', 'plan-cuentas' => 'Plan de cuentas',
     ];
 
@@ -308,6 +309,11 @@ final class Recursos
                 'probabilidad' => ['required', Rule::in(ExpedienteLegal::PROBABILIDADES)],
                 'impacto' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'provision_contable' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
                 'medidas' => ['nullable', 'string', 'max:255'], 'resultado' => ['nullable', 'string', 'max:255'],
+            ] + $comunes],
+
+            'rh-indicadores' => ['modelo' => RhIndicador::class, 'reglas' => [
+                'empresa_id' => $emp, 'periodo' => $per,
+                'ausentismo' => ['nullable', 'required_without:rotacion', 'numeric', 'between:0,100'], 'rotacion' => ['nullable', 'required_without:ausentismo', 'numeric', 'between:0,100'],
             ] + $comunes],
 
             'rh-obligaciones' => ['modelo' => RhObligacion::class, 'reglas' => [

@@ -33,6 +33,9 @@ final class ReglasRegistro
         if ($recurso === 'procesos') {
             $reglas['proceso'][] = Rule::unique('procesos', 'proceso')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
         }
+        if ($recurso === 'rh-indicadores') {
+            $reglas['periodo'][] = Rule::unique('rh_indicadores', 'periodo')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
+        }
         if ($recurso === 'presupuestos') {
             $reglas['periodo'][] = Rule::unique('presupuestos', 'periodo')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
         }
