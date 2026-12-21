@@ -24,6 +24,7 @@ import FlujoEfectivo from '@/pages/FlujoEfectivo'
 import SituacionFinanciera from '@/pages/SituacionFinanciera'
 import ProgramacionPagos from '@/pages/ProgramacionPagos'
 import Antiguedad from '@/pages/Antiguedad'
+import Procesos from '@/pages/Procesos'
 import Presupuestos from '@/pages/Presupuestos'
 import Vinculadas from '@/pages/Vinculadas'
 import Legal from '@/pages/Legal'
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="legal" element={<Legal />} />
         <Route path="vinculadas" element={<Vinculadas />} />
         <Route path="presupuestos" element={<Presupuestos />} />
+        <Route path="procesos" element={<Procesos />} />
             <Route path="contabilidad/flujo" element={<FlujoEfectivo />} />
             <Route path="contabilidad/situacion" element={<SituacionFinanciera />} />
             <Route path="contabilidad/resultados" element={<EstadoResultados />} />

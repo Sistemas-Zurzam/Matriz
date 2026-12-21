@@ -28,6 +28,8 @@ use App\Models\TransferenciaInterna;
 use App\Models\ExpedienteLegal;
 use App\Models\OperacionVinculada;
 use App\Models\Presupuesto;
+use App\Models\Proceso;
+use App\Models\Riesgo;
 use App\Models\OportunidadTributaria;
 use App\Models\RecomendacionTributaria;
 use App\Models\ReglaTributaria;
@@ -46,7 +48,7 @@ final class Recursos
     public const TITULOS = [
         'empresas' => 'Empresas', 'bancos' => 'Bancos y caja', 'deudas' => 'Préstamos', 'cobros-pagos' => 'Por cobrar y pagar',
         'flujos' => 'Ingresos y egresos', 'transferencias-internas' => 'Transferencias internas',
-        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'presupuestos' => 'Presupuestos por empresa y periodo', 'operaciones-vinculadas' => 'Operaciones vinculadas', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
+        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'presupuestos' => 'Presupuestos por empresa y periodo', 'riesgos' => 'Matriz de riesgos', 'procesos' => 'Catálogo de procesos', 'operaciones-vinculadas' => 'Operaciones vinculadas', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
         'cuentas' => 'Cuentas', 'contab-resultados' => 'Registro de resultados', 'contab-balances' => 'Registro de balance', 'alertas' => 'Alertas y planes de acción', 'ntv-lineas' => 'Conciliación de ventas (NTV)', 'pagos-programados' => 'Programación de pagos', 'partidas-conciliacion' => 'Conciliación bancaria', 'movimientos-bancarios' => 'Movimientos bancarios', 'reglas-categoria' => 'Reglas de categoría', 'saldos-diarios' => 'Cierre de caja diario', 'socios' => 'Socios', 'personas' => 'Personas', 'marcas' => 'Marcas', 'catalogos' => 'Catálogos', 'plan-cuentas' => 'Plan de cuentas',
     ];
 
@@ -210,6 +212,24 @@ final class Recursos
                 'empresa_id' => $emp, 'periodo' => $per,
                 'ingresos_presupuestados' => ['required', 'numeric', 'min:0', 'max:999999999999'],
                 'costos_presupuestados' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'gastos_presupuestados' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+            ] + $comunes],
+
+            'riesgos' => ['modelo' => Riesgo::class, 'reglas' => [
+                'empresa_id' => $emp, 'riesgo_identificado' => ['required', 'string', 'max:255'], 'departamento' => ['nullable', 'string', 'max:120'],
+                'categoria' => ['required', Rule::in(Riesgo::CATEGORIAS)], 'causa' => ['nullable', 'string', 'max:255'],
+                'probabilidad_riesgo' => ['required', 'integer', 'between:1,5'], 'impacto_riesgo' => ['required', 'integer', 'between:1,5'],
+                'evidencia' => ['nullable', 'string', 'max:255'], 'control_existente' => ['nullable', 'string', 'max:255'], 'accion_correctiva' => ['nullable', 'string', 'max:255'],
+                'responsable' => ['nullable', 'string', 'max:120'], 'fecha_limite' => ['nullable', 'date'],
+                'estado_riesgo' => ['required', Rule::in(Riesgo::ESTADOS_RIESGO)], 'validacion_cumplimiento' => ['required', Rule::in(['Pendiente', 'Verificado'])],
+            ] + $comunes],
+
+            'procesos' => ['modelo' => Proceso::class, 'reglas' => [
+                'empresa_id' => $emp, 'departamento' => ['required', 'string', 'max:120'], 'proceso' => ['required', 'string', 'max:255'],
+                'objetivo' => ['nullable', 'string', 'max:255'], 'responsable' => ['nullable', 'string', 'max:120'], 'participantes' => ['nullable', 'string', 'max:255'],
+                'entradas' => ['nullable', 'string', 'max:255'], 'actividades' => ['nullable', 'string', 'max:2000'], 'resultados' => ['nullable', 'string', 'max:255'],
+                'documentacion' => ['nullable', 'string', 'max:255'], 'controles' => ['nullable', 'string', 'max:255'], 'indicadores' => ['nullable', 'string', 'max:255'],
+                'frecuencia' => ['nullable', Rule::in(Proceso::FRECUENCIAS)], 'riesgos_asociados' => ['nullable', 'string', 'max:255'],
+                'tiempo_esperado' => ['nullable', 'string', 'max:60'], 'version' => ['nullable', 'string', 'max:20'], 'deficiencias' => ['nullable', 'string', 'max:2000'],
             ] + $comunes],
 
             'dotacion' => ['modelo' => Dotacion::class, 'reglas' => [

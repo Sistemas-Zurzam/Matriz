@@ -45,6 +45,11 @@ final class Presentacion
         'fecha_documento' => 'Fecha del documento', 'comprobante' => 'Comprobante', 'contrato' => 'Documento / contrato', 'costo_real' => 'Costo real del servicio (S/)', 'igv' => 'IGV (S/)',
         'sustento_servicio' => 'Sustento del servicio', 'criterio_precio' => 'Criterio de precio / beneficio', 'importe_registrado_receptora' => 'Importe registrado por la receptora (S/)', 'servicio' => 'Servicio / concepto',
         'ingresos_presupuestados' => 'Ingresos presupuestados (S/)', 'costos_presupuestados' => 'Costos directos presupuestados (S/)', 'gastos_presupuestados' => 'Gastos operativos presupuestados (S/)',
+        'riesgo_identificado' => 'Riesgo identificado', 'departamento' => 'Departamento', 'causa' => 'Causa', 'probabilidad_riesgo' => 'Probabilidad (1-5)', 'impacto_riesgo' => 'Impacto (1-5)',
+        'evidencia' => 'Evidencia', 'control_existente' => 'Control existente', 'accion_correctiva' => 'Acción correctiva', 'estado_riesgo' => 'Estado del riesgo', 'validacion_cumplimiento' => 'Validación de cumplimiento',
+        'proceso' => 'Proceso', 'objetivo' => 'Objetivo', 'participantes' => 'Participantes', 'entradas' => 'Entradas', 'actividades' => 'Flujo y actividades', 'resultados' => 'Resultados',
+        'documentacion' => 'Documentación', 'controles' => 'Controles', 'indicadores' => 'Indicadores', 'frecuencia' => 'Frecuencia', 'riesgos_asociados' => 'Riesgos asociados',
+        'tiempo_esperado' => 'Tiempo esperado', 'version' => 'Versión', 'deficiencias' => 'Deficiencias detectadas',
         'tributo' => 'Tributo', 'estado_declaracion' => 'Estado de la declaración', 'base_imponible' => 'Base imponible (S/)', 'determinado' => 'Determinado (S/)', 'credito_fiscal' => 'Crédito fiscal (S/)', 'pagado' => 'Pagado (S/)', 'multas_intereses' => 'Multas e intereses (S/)', 'fraccionamiento' => 'Con fraccionamiento', 'fecha_presentacion' => 'Fecha de presentación',
         'importe_sin_igv' => 'Importe sin IGV recuperable (S/)', 'grupo_contable' => 'Grupo contable', 'naturaleza' => 'Naturaleza (deudor / acreedor)', 'importe_saldo' => 'Importe saldo (S/)',
     ];
@@ -55,6 +60,7 @@ final class Presentacion
         'deudas' => ['interes_mensual' => 'Interés mensual (S/)'],
         'cobros-pagos' => ['dias_atraso' => 'Días de atraso'],
         'tributos' => ['saldo_por_pagar' => 'Saldo por pagar (S/)'],
+        'riesgos' => ['nivel_riesgo' => 'Nivel de riesgo'],
         'operaciones-vinculadas' => ['total' => 'Total (S/)', 'margen' => 'Margen (S/)'],
         'dotacion' => ['costo_total' => 'Costo total (S/)', 'costo_por_persona' => 'Costo por persona (S/)'],
     ];
@@ -88,6 +94,8 @@ final class Presentacion
         'legal' => ['Expediente' => ['codigo_expediente', 'empresa_id', 'tipo_caso', 'fecha', 'estado_expediente', 'responsable', 'abogado'], 'Seguimiento' => ['plazo', 'actuacion', 'estrategia'], 'Evaluación (profesional)' => ['probabilidad', 'impacto', 'provision_contable'], 'Cierre' => ['medidas', 'resultado']],
         'operaciones-vinculadas' => ['Operación' => ['periodo', 'fecha_documento', 'tipo', 'servicio', 'comprobante', 'contrato'], 'Empresas' => ['empresa_origen_id', 'empresa_destino_id'], 'Importes (S/)' => ['costo_real', 'base_imponible', 'igv', 'importe_registrado_receptora'], 'Control' => ['sustento_servicio', 'criterio_precio', 'referencia', 'estado_pago']],
         'presupuestos' => ['Presupuesto' => ['empresa_id', 'periodo', 'ingresos_presupuestados', 'costos_presupuestados', 'gastos_presupuestados']],
+        'riesgos' => ['Riesgo' => ['empresa_id', 'riesgo_identificado', 'departamento', 'categoria', 'causa'], 'Evaluación' => ['probabilidad_riesgo', 'impacto_riesgo', 'evidencia'], 'Tratamiento' => ['control_existente', 'accion_correctiva', 'responsable', 'fecha_limite', 'estado_riesgo', 'validacion_cumplimiento']],
+        'procesos' => ['Proceso' => ['empresa_id', 'departamento', 'proceso', 'objetivo', 'responsable', 'participantes'], 'Flujo' => ['entradas', 'actividades', 'resultados', 'documentacion'], 'Control y mejora' => ['controles', 'indicadores', 'frecuencia', 'riesgos_asociados', 'tiempo_esperado', 'version', 'deficiencias']],
         'rh-obligaciones' => ['Caso' => ['empresa_id', 'fecha_corte', 'categoria', 'caso', 'descripcion', 'personas'], 'Importe y seguimiento' => ['monto', 'base_importe', 'vencimiento', 'prioridad', 'estado_caso', 'accion']],
     ];
 
