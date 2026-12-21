@@ -42,6 +42,8 @@ final class Presentacion
         'codigo_expediente' => 'Código de expediente', 'tipo_caso' => 'Tipo de caso', 'estado_expediente' => 'Estado del expediente', 'abogado' => 'Abogado asignado',
         'plazo' => 'Próximo plazo legal', 'actuacion' => 'Próxima actuación', 'estrategia' => 'Estrategia autorizada', 'probabilidad' => 'Probabilidad (evaluada por el profesional)',
         'impacto' => 'Impacto económico estimado (S/)', 'provision_contable' => 'Provisión contable (S/)', 'medidas' => 'Medidas correctivas', 'resultado' => 'Resultado final',
+        'fecha_documento' => 'Fecha del documento', 'comprobante' => 'Comprobante', 'contrato' => 'Documento / contrato', 'costo_real' => 'Costo real del servicio (S/)', 'igv' => 'IGV (S/)',
+        'sustento_servicio' => 'Sustento del servicio', 'criterio_precio' => 'Criterio de precio / beneficio', 'importe_registrado_receptora' => 'Importe registrado por la receptora (S/)', 'servicio' => 'Servicio / concepto',
         'tributo' => 'Tributo', 'estado_declaracion' => 'Estado de la declaración', 'base_imponible' => 'Base imponible (S/)', 'determinado' => 'Determinado (S/)', 'credito_fiscal' => 'Crédito fiscal (S/)', 'pagado' => 'Pagado (S/)', 'multas_intereses' => 'Multas e intereses (S/)', 'fraccionamiento' => 'Con fraccionamiento', 'fecha_presentacion' => 'Fecha de presentación',
         'importe_sin_igv' => 'Importe sin IGV recuperable (S/)', 'grupo_contable' => 'Grupo contable', 'naturaleza' => 'Naturaleza (deudor / acreedor)', 'importe_saldo' => 'Importe saldo (S/)',
     ];
@@ -52,6 +54,7 @@ final class Presentacion
         'deudas' => ['interes_mensual' => 'Interés mensual (S/)'],
         'cobros-pagos' => ['dias_atraso' => 'Días de atraso'],
         'tributos' => ['saldo_por_pagar' => 'Saldo por pagar (S/)'],
+        'operaciones-vinculadas' => ['total' => 'Total (S/)', 'margen' => 'Margen (S/)'],
         'dotacion' => ['costo_total' => 'Costo total (S/)', 'costo_por_persona' => 'Costo por persona (S/)'],
     ];
 
@@ -82,6 +85,7 @@ final class Presentacion
         'reglas-tributarias' => ['Regla' => ['nombre', 'aplica_a', 'tasa', 'base', 'sustento_normativo'], 'Vigencia' => ['vigente_desde', 'vigente_hasta', 'validacion_contador']],
         'recomendaciones-tributarias' => ['Recomendación' => ['empresa_id', 'titulo', 'detalle', 'prioridad', 'estado_recomendacion', 'fecha_limite']],
         'legal' => ['Expediente' => ['codigo_expediente', 'empresa_id', 'tipo_caso', 'fecha', 'estado_expediente', 'responsable', 'abogado'], 'Seguimiento' => ['plazo', 'actuacion', 'estrategia'], 'Evaluación (profesional)' => ['probabilidad', 'impacto', 'provision_contable'], 'Cierre' => ['medidas', 'resultado']],
+        'operaciones-vinculadas' => ['Operación' => ['periodo', 'fecha_documento', 'tipo', 'servicio', 'comprobante', 'contrato'], 'Empresas' => ['empresa_origen_id', 'empresa_destino_id'], 'Importes (S/)' => ['costo_real', 'base_imponible', 'igv', 'importe_registrado_receptora'], 'Control' => ['sustento_servicio', 'criterio_precio', 'referencia', 'estado_pago']],
         'rh-obligaciones' => ['Caso' => ['empresa_id', 'fecha_corte', 'categoria', 'caso', 'descripcion', 'personas'], 'Importe y seguimiento' => ['monto', 'base_importe', 'vencimiento', 'prioridad', 'estado_caso', 'accion']],
     ];
 

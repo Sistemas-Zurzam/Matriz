@@ -26,6 +26,7 @@ use App\Models\SaldoDiario;
 use App\Models\Socio;
 use App\Models\TransferenciaInterna;
 use App\Models\ExpedienteLegal;
+use App\Models\OperacionVinculada;
 use App\Models\OportunidadTributaria;
 use App\Models\RecomendacionTributaria;
 use App\Models\ReglaTributaria;
@@ -44,7 +45,7 @@ final class Recursos
     public const TITULOS = [
         'empresas' => 'Empresas', 'bancos' => 'Bancos y caja', 'deudas' => 'Préstamos', 'cobros-pagos' => 'Por cobrar y pagar',
         'flujos' => 'Ingresos y egresos', 'transferencias-internas' => 'Transferencias internas',
-        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
+        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias', 'legal' => 'Expedientes y contingencias', 'operaciones-vinculadas' => 'Operaciones vinculadas', 'oportunidades-tributarias' => 'Oportunidades de ahorro legal', 'reglas-tributarias' => 'Reglas tributarias', 'recomendaciones-tributarias' => 'Recomendaciones del contador',
         'cuentas' => 'Cuentas', 'contab-resultados' => 'Registro de resultados', 'contab-balances' => 'Registro de balance', 'alertas' => 'Alertas y planes de acción', 'ntv-lineas' => 'Conciliación de ventas (NTV)', 'pagos-programados' => 'Programación de pagos', 'partidas-conciliacion' => 'Conciliación bancaria', 'movimientos-bancarios' => 'Movimientos bancarios', 'reglas-categoria' => 'Reglas de categoría', 'saldos-diarios' => 'Cierre de caja diario', 'socios' => 'Socios', 'personas' => 'Personas', 'marcas' => 'Marcas', 'catalogos' => 'Catálogos', 'plan-cuentas' => 'Plan de cuentas',
     ];
 
@@ -189,6 +190,19 @@ final class Recursos
                 'tipo' => ['required', Rule::in(['Pago de servicio', 'Préstamo', 'Devolución préstamo', 'Aporte', 'Distribución', 'Transferencia por aclarar', 'Otro'])],
                 'concepto' => ['nullable', 'string', 'max:255'], 'importe' => ['required', 'numeric', 'min:0'],
                 'documento' => ['nullable', 'string', 'max:255'], 'saldo_pendiente' => $imp,
+            ] + $comunes],
+
+            'operaciones-vinculadas' => ['modelo' => OperacionVinculada::class, 'reglas' => [
+                'periodo' => $per, 'fecha_documento' => ['nullable', 'date'],
+                'empresa_origen_id' => ['required', 'integer', 'exists:empresas,id'],
+                'empresa_destino_id' => ['required', 'integer', 'exists:empresas,id', 'different:empresa_origen_id'],
+                'tipo' => ['required', Rule::in(OperacionVinculada::TIPOS)], 'servicio' => ['required', 'string', 'max:255'],
+                'comprobante' => ['nullable', 'string', 'max:60'], 'contrato' => ['nullable', 'string', 'max:255'],
+                'costo_real' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'base_imponible' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+                'igv' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+                'sustento_servicio' => ['nullable', 'string', 'max:255'], 'criterio_precio' => ['nullable', 'string', 'max:255'], 'referencia' => ['nullable', 'string', 'max:255'],
+                'estado_pago' => ['required', Rule::in(OperacionVinculada::ESTADOS_PAGO)],
+                'importe_registrado_receptora' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             ] + $comunes],
 
             'dotacion' => ['modelo' => Dotacion::class, 'reglas' => [

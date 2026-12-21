@@ -26,6 +26,7 @@ use App\Http\Controllers\SustentoController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\RecursosHumanosController;
 use App\Http\Controllers\TributarioController;
+use App\Http\Controllers\VinculadasController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ValidacionController;
 use Illuminate\Support\Facades\Route;
@@ -91,6 +92,8 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::get('tributario/simular', [TributarioController::class, 'simular']);
     Route::get('recursos-humanos/resumen', [RecursosHumanosController::class, 'resumen']);
     Route::get('legal/resumen', [LegalController::class, 'resumen']);
+    Route::get('vinculadas/resumen', [VinculadasController::class, 'resumen']);
+    Route::put('vinculadas/cotizacion', [VinculadasController::class, 'cotizar']);
     Route::put('legal/checklist', [LegalController::class, 'responder']);
     Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
     Route::get('ntv/conciliacion', [NtvController::class, 'index']);
