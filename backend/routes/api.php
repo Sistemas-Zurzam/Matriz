@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlertaController;
 use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarioObligacionesController;
 use App\Http\Controllers\CalendarioTesoreriaController;
 use App\Http\Controllers\CierreCajaController;
 use App\Http\Controllers\ContabilidadController;
@@ -101,6 +102,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::put('vinculadas/cotizacion', [VinculadasController::class, 'cotizar']);
     Route::put('legal/checklist', [LegalController::class, 'responder']);
     Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
+    Route::get('calendario/obligaciones', CalendarioObligacionesController::class);
     Route::get('ntv/conciliacion', [NtvController::class, 'index']);
     Route::get('ntv/conciliacion/{ntv}', [NtvController::class, 'detalle'])->where('ntv', '.+');
     Route::post('ntv/importar', [NtvController::class, 'importar'])->middleware('throttle:20,1');
