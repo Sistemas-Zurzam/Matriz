@@ -22,6 +22,7 @@ interface Datos {
   cumplimiento: { vencidas: number; atendidas: number; porcentaje: number | null; por_categoria: { categoria: string; vencidas: number; atendidas: number; porcentaje: number | null }[] } | null
   beneficios: { pendientes: { categoria: string; casos: number; confirmado: number; estimado: number; por_determinar: number }[]; provision_registrada: number | null; filas_sin_provision: number } | null
   indicadores: { ultimo_periodo: string | null; ausentismo: number | null; rotacion: number | null; por_empresa: { empresa: string; ausentismo: number | null; rotacion: number | null }[]; mensual: { periodo: string; ausentismo: number | null; rotacion: number | null; empresas: number }[] } | null
+  cuadre: { periodo: string | null; con_diferencia: number; por_empresa: { empresa: string; rrhh: number | null; contabilidad: number | null; diferencia: number | null; estado: string }[] }
   productividad: { periodo: string | null; ingresos_por_trabajador: number | null; empresas_con_dato?: number; por_empresa: { empresa: string; personas: number; ingresos: number | null; ingresos_por_trabajador: number | null }[] } | null
 }
 
@@ -151,6 +152,27 @@ export default function RecursosHumanos() {
             <TarjetaKpi icono={icono(Clock)} titulo="Honorarios y terceros" valor={String(d.totales.terceros)} />
             <TarjetaKpi icono={icono(TriangleAlert)} titulo="Modalidad por verificar" valor={String(d.totales.por_verificar)} nota="Revisar con el abogado laboral" tonoValor={d.totales.por_verificar > 0 ? 'error' : undefined} />
           </section>
+          {d.cuadre && d.cuadre.por_empresa.length > 0 && (
+            <Tarjeta titulo="Cuadre con contabilidad" subtitulo={`Costo laboral de RR. HH. frente al gasto de personal contable (cuentas 62) de ${d.cuadre.periodo}. Es una comparación: la rentabilidad toma el personal de la contabilidad. Una diferencia puede ser de fechas o de criterio; revísela con el Contador.`}>
+              {d.cuadre.con_diferencia > 0 && <Aviso tipo="info">{d.cuadre.con_diferencia} empresa(s) con diferencia mayor a S/ 1.</Aviso>}
+              <div className="overflow-x-auto">
+                <table className="w-full text-[13px]">
+                  <thead className="text-left uppercase"><tr><th className="px-4 py-2.5">Empresa</th><th className="px-3 py-2.5 text-right">RR. HH.</th><th className="px-3 py-2.5 text-right">Contabilidad</th><th className="px-3 py-2.5 text-right">Diferencia</th><th className="px-4 py-2.5">Estado</th></tr></thead>
+                  <tbody>
+                    {d.cuadre.por_empresa.map((f) => (
+                      <tr key={f.empresa} className="border-b border-slate-100">
+                        <td className="px-4 py-2.5 font-semibold text-marino-950">{f.empresa}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{f.rrhh === null ? 'Sin datos' : importe(f.rrhh)}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{f.contabilidad === null ? 'Sin datos' : importe(f.contabilidad)}</td>
+                        <td className={cn('px-3 py-2.5 text-right tabular-nums', f.estado === 'Diferencia' && 'font-semibold text-error')}>{f.diferencia === null ? '—' : importe(f.diferencia)}</td>
+                        <td className="px-4 py-2.5"><Insignia tono={f.estado === 'Cuadra' ? 'exito' : f.estado === 'Diferencia' ? 'error' : 'neutro'} punto>{f.estado}</Insignia></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Tarjeta>
+          )}
           {d.productividad && (
             <Tarjeta titulo="Productividad: ingresos por trabajador" subtitulo={d.productividad.periodo ? `Ingresos propios de ${d.productividad.periodo} (sin ventas entre empresas del grupo) ÷ personas del mes. Una empresa sin ingresos o sin personas queda sin dato.` : 'Sin dotación registrada en el periodo.'}>
               <div className="flex flex-col gap-4">

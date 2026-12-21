@@ -20,6 +20,9 @@ final class ResumenRecursosHumanos
 {
     public const DIAS_PROXIMOS = 60;
 
+    /** Diferencia (en soles) que se tolera entre RR. HH. y contabilidad por redondeos. */
+    public const TOLERANCIA_CUADRE = 1.0;
+
     /** @return array<string, mixed> */
     public function generar(User $u, int $anio, ?string $mes = null): array
     {
@@ -54,6 +57,7 @@ final class ResumenRecursosHumanos
             'cumplimiento' => $obligaciones ? $this->cumplimiento($u) : null,
             'beneficios' => $obligaciones ? $this->beneficios($u, $filas) : null,
             'indicadores' => Permisos::puede($u, 'rh-indicadores', 'ver') ? $this->indicadores($u, $anio, $mes) : null,
+            'cuadre' => $this->cuadre($filas),
             'productividad' => Permisos::puede($u, 'contab-resultados', 'ver') ? $this->productividad($u, $filas) : null,
         ];
     }
@@ -219,5 +223,41 @@ final class ResumenRecursosHumanos
         usort($filas, fn ($a, $b) => strcmp($a['empresa'], $b['empresa']));
 
         return ['periodo' => $periodo, 'ingresos_por_trabajador' => $sumaPer > 0 ? round($sumaIng / $sumaPer, 2) : null, 'empresas_con_dato' => count(array_filter($filas, fn ($f) => $f['ingresos_por_trabajador'] !== null)), 'por_empresa' => $filas];
+    }
+
+    /**
+     * Cuadre del costo laboral de RR. HH. con el gasto de personal de la contabilidad (cuentas 62), por empresa, en el último mes que tiene ambos.
+     * Es solo una comparación: la rentabilidad sigue tomando el personal de la contabilidad. Lo que falta no se asume cero.
+     * Del lado contable solo se muestra el total de personal, no el resto de los resultados.
+     *
+     * @return array<string, mixed>
+     */
+    private function cuadre(Collection $dotacion): array
+    {
+        $empresas = $dotacion->pluck('empresa_id')->unique()->all();
+        $periodos = $dotacion->pluck('periodo')->unique()->sortDesc()->values();
+        $contable = collect();
+        $periodo = $periodos->first();
+        foreach ($periodos as $p) {
+            $c = ContabResultado::query()->whereIn('empresa_id', $empresas)->where('periodo', $p)->where('cuenta_contable', 'like', '62%')->where('clasificacion', '!=', 'Ingreso')
+                ->selectRaw('empresa_id, SUM(importe_sin_igv) as total')->groupBy('empresa_id')->pluck('total', 'empresa_id');
+            if ($c->isNotEmpty()) {
+                $periodo = $p;
+                $contable = $c;
+                break;
+            }
+        }
+        $filas = [];
+        foreach ($dotacion->where('periodo', $periodo)->groupBy('empresa_id') as $id => $g) {
+            $incompleto = $g->contains(fn ($r) => $r->costo_total === null);
+            $rrhh = $incompleto ? null : round($g->sum(fn ($r) => (float) $r->costo_total), 2);
+            $cont = $contable->has($id) ? round((float) $contable[$id], 2) : null;
+            $dif = ($rrhh !== null && $cont !== null) ? round($rrhh - $cont, 2) : null;
+            $estado = $rrhh === null ? 'Dotación incompleta' : ($cont === null ? 'Sin gasto de personal en contabilidad' : (abs($dif) <= self::TOLERANCIA_CUADRE ? 'Cuadra' : 'Diferencia'));
+            $filas[] = ['empresa' => $g->first()->empresa?->razon_social ?? '—', 'rrhh' => $rrhh, 'contabilidad' => $cont, 'diferencia' => $dif, 'estado' => $estado];
+        }
+        usort($filas, fn ($a, $b) => strcmp($a['empresa'], $b['empresa']));
+
+        return ['periodo' => $periodo, 'con_diferencia' => count(array_filter($filas, fn ($f) => $f['estado'] === 'Diferencia')), 'por_empresa' => $filas];
     }
 }

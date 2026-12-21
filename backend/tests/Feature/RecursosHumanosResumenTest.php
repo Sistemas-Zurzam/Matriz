@@ -151,6 +151,32 @@ class RecursosHumanosResumenTest extends TestCase
         $this->assertEquals(2000, collect($r->json('productividad.por_empresa'))->firstWhere('empresa', 'A SAC')['ingresos_por_trabajador']);
     }
 
+    public function test_cuadre_compara_el_costo_laboral_con_las_cuentas_62_sin_asumir_cero(): void
+    {
+        $a = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'A SAC']);
+        $b = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'B SAC']);
+        $c = Empresa::forceCreate(['ruc' => '20100000033', 'razon_social' => 'C SAC']);
+        foreach ([$a, $b, $c] as $e) {
+            $this->dotacion($e, '2026-11', 'Planilla', 4);              // costo total 1300 cada una
+        }
+        $this->dotacion($c, '2026-12', 'Planilla', 4);                  // diciembre aún sin contabilidad
+        $res = ['periodo' => '2026-11', 'concepto_contable' => 'Sueldos', 'clasificacion' => 'Gasto operativo', 'estado' => 'Registrado'];
+        ContabResultado::forceCreate($res + ['empresa_id' => $a->id, 'cuenta_contable' => '621', 'importe_sin_igv' => 1000]);
+        ContabResultado::forceCreate($res + ['empresa_id' => $a->id, 'cuenta_contable' => '627', 'importe_sin_igv' => 300]);
+        ContabResultado::forceCreate($res + ['empresa_id' => $b->id, 'cuenta_contable' => '621', 'importe_sin_igv' => 900]);
+        ContabResultado::forceCreate($res + ['empresa_id' => $b->id, 'cuenta_contable' => '63', 'importe_sin_igv' => 5000]);
+
+        $this->actingAs(User::factory()->create(['role' => 'rrhh']), 'api');
+        $r = $this->getJson('/api/recursos-humanos/resumen?anio=2026')->assertOk();
+        $f = collect($r->json('cuadre.por_empresa'))->keyBy('empresa');
+        $r->assertJsonPath('cuadre.periodo', '2026-11')->assertJsonPath('cuadre.con_diferencia', 1);
+        $this->assertSame('Cuadra', $f['A SAC']['estado']);
+        $this->assertSame('Diferencia', $f['B SAC']['estado']);
+        $this->assertEquals(400, $f['B SAC']['diferencia']);
+        $this->assertSame('Sin gasto de personal en contabilidad', $f['C SAC']['estado']);
+        $this->assertNull($f['C SAC']['contabilidad']);
+    }
+
     public function test_tesoreria_no_accede_al_resumen(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'tesoreria']), 'api');
