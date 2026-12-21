@@ -19,6 +19,7 @@ use App\Http\Controllers\PagosProgramadosController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RegistroController;
 use App\Http\Controllers\RelacionesController;
+use App\Http\Controllers\ReportesController;
 use App\Http\Controllers\ReportesTesoreriaController;
 use App\Http\Controllers\ResumenTesoreriaController;
 use App\Http\Controllers\RolController;
@@ -103,6 +104,9 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::put('legal/checklist', [LegalController::class, 'responder']);
     Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
     Route::get('calendario/obligaciones', CalendarioObligacionesController::class);
+    Route::get('reportes', [ReportesController::class, 'indice']);
+    Route::get('reportes/{clave}', [ReportesController::class, 'ver']);
+    Route::get('reportes/{clave}/excel', [ReportesController::class, 'excel']);
     Route::get('ntv/conciliacion', [NtvController::class, 'index']);
     Route::get('ntv/conciliacion/{ntv}', [NtvController::class, 'detalle'])->where('ntv', '.+');
     Route::post('ntv/importar', [NtvController::class, 'importar'])->middleware('throttle:20,1');
