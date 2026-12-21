@@ -11,7 +11,7 @@ export default function Login() {
 
   return (
     <PantallaAcceso>
-      <h1 className="whitespace-nowrap">Ingresa a Zurzam</h1>
+      <h1>Ingresa a Gestión Zurzam</h1>
       <p className="text-sm leading-5 text-slate-600">Usa el correo que te dio el administrador.</p>
       <FormularioLogin />
       <div className="flex items-center gap-2.5 rounded-xl bg-azul-600/10 px-3.5 py-2.5">

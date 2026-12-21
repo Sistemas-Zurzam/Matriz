@@ -51,6 +51,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
         Route::get('roles', [RolController::class, 'index']);
         Route::post('roles', [RolController::class, 'store']);
         Route::put('roles/{rol}', [RolController::class, 'update'])->whereNumber('rol');
+        Route::put('roles/{rol}/consulta-tesoreria', [RolController::class, 'consultaTesoreria'])->whereNumber('rol');
         Route::delete('roles/{rol}', [RolController::class, 'destroy'])->whereNumber('rol');
         Route::get('auditoria', [AuditoriaController::class, 'index']);
         Route::get('auditoria/verificar', [AuditoriaController::class, 'verificar']);
@@ -123,6 +124,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::post('cierre-caja/reabrir', [CierreCajaController::class, 'reabrir']);
     Route::get('relaciones', RelacionesController::class);
     Route::get('importaciones', [ImportacionController::class, 'index']);
+    Route::get('importaciones/plantilla-empresas', [ImportacionController::class, 'plantillaEmpresas']);
     Route::post('importaciones', [ImportacionController::class, 'store'])->middleware('throttle:20,1');
     Route::post('importaciones/{id}/revertir', [ImportacionController::class, 'revertir'])->whereNumber('id');
 

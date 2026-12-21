@@ -1,4 +1,4 @@
-import { Download, Printer, Search } from 'lucide-react'
+import { Download, Printer, Search, ShieldCheck } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'
@@ -6,20 +6,22 @@ import { Spinner } from '@/components/Cargando'
 import { Chip } from '@/components/chips'
 import { Ficha } from '@/components/Ficha'
 import { FormularioRegistro } from '@/components/FormularioRegistro'
+import { Filtro, Tarjeta } from '@/components/rentabilidad'
 import { Aviso, Boton, EncabezadoPagina } from '@/components/ui'
 import { api, descargar, type EmpresaMin as Empresa, type Esquema, type Fila, type Pagina } from '@/lib/api'
 import { importe, mostrar } from '@/lib/formato'
 import { esTipoLista, nombreDeLista, useListas } from '@/lib/listas'
 import EmpresasModulo from '@/pages/EmpresasModulo'
 import { cn } from '@/lib/utils'
+import iconoEmpresa from '@/assets/icons/empresa.svg'
+import iconoCalendario from '@/assets/icons/calendario.svg'
+import iconoChevron from '@/assets/icons/chevron-abajo.svg'
 
 export type { Empresa, Fila }
 
 let esquemaCache: Esquema | null = null
 export const cargarEsquema = async () => (esquemaCache ??= await api<Esquema>('/esquema'))
 export const olvidarEsquema = () => { esquemaCache = null }
-
-const entrada = 'w-full rounded-[20px] border border-slate-100 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-corp focus:ring-2 focus:ring-corp/20'
 
 /** Página de un recurso: Empresas tiene su propio módulo con pestañas; el resto es la tabla genérica. */
 export default function Registros() {
@@ -90,47 +92,52 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
   if (!def) return <Aviso>Su perfil no tiene acceso a este registro.</Aviso>
   const puede = (a: string) => def.acciones.includes(a as never)
   const puedeValidar = def.valida && puede('validar')
-  const filtro = 'mt-1 block rounded-[20px] border border-slate-100 bg-white px-2.5 py-2 shadow-sm'
+  const acciones = (
+    <>
+      {puede('exportar') && <Boton variante="borde" className="inline-flex items-center gap-2" onClick={() => void descargar(`/${recurso}/exportar?${consulta()}`, `${recurso}.xlsx`).catch((e: Error) => setError(e.message))}><Download size={15} aria-hidden />Descargar Excel</Boton>}
+      <Boton variante="borde" className="inline-flex items-center gap-2" onClick={() => window.print()}><Printer size={15} aria-hidden />PDF</Boton>
+      {puede('crear') && <Link to="/importar" className="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-center text-sm leading-5 font-semibold text-marino-950 transition hover:bg-slate-50">Cargar desde Excel</Link>}
+      {puede('crear') && <Boton onClick={() => { setError(''); setOk(''); setForm({ fila: null }) }}>Nuevo registro</Boton>}
+    </>
+  )
+  const opcionesEmpresa = [{ valor: '', texto: 'Todas' }, ...empresas.map((e) => ({ valor: String(e.id), texto: e.razon_social }))]
+  const opcionesEstado = [{ valor: '', texto: 'Todos' }, ...['Registrado', 'En revisión', 'Observado', 'Aprobado', 'Validado', 'Cerrado'].map((e) => ({ valor: e, texto: e }))]
+  const pastilla = 'relative flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 transition focus-within:border-azul-600 hover:border-slate-400 max-md:px-3 max-md:py-2.5'
 
   return (
-    <div className="space-y-4">
-      {!incrustada && <EncabezadoPagina eyebrow={`Registro · ${def.titulo}`} titulo={def.titulo} subtitulo="Cada registro guarda quién lo hizo y cuándo." />}
+    <div className="flex flex-col gap-6">
+      {!incrustada
+        ? <EncabezadoPagina eyebrow={`Registro · ${def.titulo}`} titulo={def.titulo} subtitulo="Cada registro guarda quién lo hizo y cuándo.">{acciones}</EncabezadoPagina>
+        : <div className="no-print acciones-pagina flex flex-wrap items-center justify-end gap-2.5">{acciones}</div>}
       {!puede('crear') && !puede('editar') && !puede('eliminar') && <Aviso tipo="info">Su perfil puede consultar este registro, no modificarlo.</Aviso>}
       {aviso}
       {error && !form && <Aviso>{error}</Aviso>}
       {ok && <Aviso tipo="ok">{ok}</Aviso>}
 
-      <div className="flex flex-wrap items-end gap-3 text-sm">
-        <label className="min-w-64 flex-1">Buscar en {def.titulo.toLowerCase()}
-          <span className="relative mt-1 block">
-            <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" aria-hidden />
-            <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Texto, empresa, documento…" className={cn(entrada, 'pl-9')} />
-          </span>
+      <div className="no-print filtros-movil flex flex-wrap items-center gap-2.5">
+        <label className="relative flex min-w-64 flex-1 items-center max-md:w-64 max-md:flex-none">
+          <Search size={16} className="pointer-events-none absolute left-3.5 text-slate-400" aria-hidden />
+          <input type="search" aria-label={`Buscar en ${def.titulo.toLowerCase()}`} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Texto, empresa, documento…" className="w-full rounded-full border border-slate-200 bg-white py-2.5 pr-3.5 pl-9 text-sm outline-none transition focus:border-azul-600 hover:border-slate-400" />
         </label>
-        {tieneEmpresa && (
-          <label>Empresa<select className={filtro} value={filtros.empresa_id ?? ''} onChange={(e) => { setN(1); setFiltros({ ...filtros, empresa_id: e.target.value }) }}>
-            <option value="">Todas</option>{empresas.map((e) => <option key={e.id} value={e.id}>{e.razon_social}</option>)}
-          </select></label>
+        {tieneEmpresa && <Filtro icono={iconoEmpresa} etiqueta="Empresa" valor={filtros.empresa_id ?? ''} opciones={opcionesEmpresa} onChange={(v) => { setN(1); setFiltros({ ...filtros, empresa_id: v }) }} />}
+        {tienePeriodo && (
+          <label className={pastilla}>
+            <img src={iconoCalendario} alt="" className="size-[18px] max-md:hidden" />
+            <span className="flex flex-col">
+              <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">Periodo</span>
+              <span className="text-sm leading-5 font-semibold text-marino-950">{filtros.periodo || 'Todos'}</span>
+            </span>
+            <img src={iconoChevron} alt="" className="size-4" />
+            <input type="month" aria-label="Periodo (AAAA-MM)" value={filtros.periodo ?? ''} onClick={(e) => e.currentTarget.showPicker?.()} onChange={(e) => { setN(1); setFiltros({ ...filtros, periodo: e.target.value }) }} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+          </label>
         )}
-        {tienePeriodo && <label>Periodo<input type="month" className={filtro} value={filtros.periodo ?? ''} onChange={(e) => { setN(1); setFiltros({ ...filtros, periodo: e.target.value }) }} /></label>}
-        {def.valida && (
-          <label>Validación<select className={filtro} value={filtros.estado ?? ''} onChange={(e) => { setN(1); setFiltros({ ...filtros, estado: e.target.value }) }}>
-            <option value="">Todos</option>{['Registrado', 'En revisión', 'Observado', 'Aprobado', 'Validado', 'Cerrado'].map((e) => <option key={e}>{e}</option>)}
-          </select></label>
-        )}
+        {def.valida && <Filtro icono={<ShieldCheck size={18} className="text-azul-600" aria-hidden />} etiqueta="Validación" valor={filtros.estado ?? ''} opciones={opcionesEstado} onChange={(v) => { setN(1); setFiltros({ ...filtros, estado: v }) }} />}
       </div>
 
-      <div className="no-print flex flex-wrap items-center justify-end gap-2">
-        <span className="mr-auto text-sm text-slate-500">{pagina ? `${pagina.total} registro(s)${cargando ? ' · actualizando…' : ''}` : 'Cargando registros…'}</span>
-        {puede('exportar') && <Boton variante="borde" onClick={() => void descargar(`/${recurso}/exportar?${consulta()}`, `${recurso}.xlsx`).catch((e: Error) => setError(e.message))}><Download size={15} className="mr-1.5 inline" aria-hidden />Descargar Excel</Boton>}
-        <Boton variante="borde" onClick={() => window.print()}><Printer size={15} className="mr-1.5 inline" aria-hidden />PDF</Boton>
-        {puede('crear') && <Link to="/importar" className="rounded-[20px] border border-slate-100 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cargar desde Excel</Link>}
-        {puede('crear') && <Boton onClick={() => { setError(''); setOk(''); setForm({ fila: null }) }}>Nuevo registro</Boton>}
-      </div>
-
-      <div className="overflow-x-auto rounded-[20px] border border-slate-100 bg-white">
+      <Tarjeta titulo={def.titulo} subtitulo={pagina ? `${pagina.total} registro(s)${cargando ? ' · actualizando…' : ''}` : 'Cargando registros…'}>
+      <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-600">
+          <thead className="text-left">
             <tr>
               {columnas.map((c) => <th key={c.clave} className={cn('p-3 whitespace-nowrap', c.tipo === 'numero' && 'text-right')}>{c.etiqueta}</th>)}
               {def.calculados.map((c) => <th key={c.clave} className="p-3 text-right whitespace-nowrap text-blue-800">{c.etiqueta}</th>)}
@@ -143,7 +150,7 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
               const validado = f.estado === 'Validado' || f.estado === 'Cerrado'
               const bloqueado = !['Registrado', 'Observado'].includes(f.estado)
               return (
-                <tr key={f.id} className="border-t border-slate-100">
+                <tr key={f.id} className="border-b border-slate-100">
                   {columnas.map((c) => {
                     const v = f[c.clave]
                     const texto = c.tipo === 'empresa' ? String(nombreEmpresa.get(Number(v)) ?? v ?? '—') : esTipoLista(c.tipo) ? (v ? nombreDeLista(c.tipo, listas, v) ?? String(v) : '—') : mostrar(c, v)
@@ -170,6 +177,7 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
           </tbody>
         </table>
       </div>
+      </Tarjeta>
 
       {pagina && pagina.last_page > 1 && (
         <div className="no-print flex items-center justify-end gap-3 text-sm">

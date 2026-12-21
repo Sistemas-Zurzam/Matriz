@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Importacion\Importador;
+use App\Importacion\PlantillaEmpresas;
 use App\Models\Auditoria;
 use App\Models\Importacion;
 use App\Registros\Permisos;
@@ -11,6 +12,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\Exception;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ImportacionController extends Controller
 {
@@ -24,6 +27,16 @@ class ImportacionController extends Controller
         return response()->json($q->get(['id', 'user_id', 'archivo', 'resumen', 'revertida_at', 'created_at']));
     }
 
+    /** Plantilla vacía para dar de alta empresas; solo quien puede crearlas la descarga. */
+    public function plantillaEmpresas(Request $r, PlantillaEmpresas $plantilla): StreamedResponse
+    {
+        abort_unless(Permisos::puede($r->user(), 'empresas', 'crear'), 403, 'Su perfil no puede cargar empresas');
+
+        return response()->streamDownload(function () use ($plantilla) {
+            $plantilla->guardar('php://output');
+        }, 'plantilla_empresas.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    }
+
     /** simular=1 valida sin guardar; sin él, guarda solo si no hay ni un error. */
     public function store(Request $r, Importador $imp): JsonResponse
     {
@@ -33,7 +46,7 @@ class ImportacionController extends Controller
 
         try {
             $res = $imp->procesar($archivo->getRealPath(), $r->user(), $simular);
-        } catch (\PhpOffice\PhpSpreadsheet\Exception) {
+        } catch (Exception) {
             abort(422, 'No se pudo leer el archivo. Verifique que sea la plantilla Excel (.xlsx) sin protección.');
         }
 

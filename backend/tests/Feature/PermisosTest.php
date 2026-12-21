@@ -182,4 +182,36 @@ class PermisosTest extends TestCase
         $c->postJson('/api/personas', ['nombre' => 'Otra'])->assertCreated();
         $c->putJson("/api/empresas/{$id}", ['gerente' => 'X'])->assertForbidden();
     }
+
+    public function test_el_interruptor_de_consulta_de_tesoreria_da_y_quita_solo_el_ver(): void
+    {
+        $rol = $this->perfil(['contab-resultados' => ['ver'], 'flujos' => ['ver']], 'Contabilidad de prueba');
+        $this->como($rol->clave)->getJson('/api/contabilidad/flujo-efectivo?anio=2026')->assertOk();
+        $this->como($rol->clave)->getJson('/api/contabilidad/cruces')->assertForbidden();
+
+        $this->como('gerencia')->putJson("/api/roles/{$rol->id}/consulta-tesoreria", ['activo' => true])->assertOk()->assertJsonPath('consulta_tesoreria', true);
+        $mapa = Rol::findOrFail($rol->id)->mapaPermisos();
+        foreach (['flujos', 'bancos', 'deudas', 'cobros-pagos'] as $m) {
+            $this->assertSame(['ver'], $mapa[$m]);
+        }
+        $this->assertTrue(collect($this->como('gerencia')->getJson('/api/roles')->json('roles'))->firstWhere('id', $rol->id)['consulta_tesoreria']);
+
+        $this->como('gerencia')->putJson("/api/roles/{$rol->id}/consulta-tesoreria", ['activo' => false])->assertOk();
+        $mapa = Rol::findOrFail($rol->id)->mapaPermisos();
+        $this->assertSame(['ver'], $mapa['contab-resultados']);
+        $this->assertSame([], array_intersect_key($mapa, array_flip(['flujos', 'bancos', 'deudas', 'cobros-pagos'])));
+        $this->como($rol->clave)->getJson('/api/contabilidad/flujo-efectivo?anio=2026')->assertForbidden();
+    }
+
+    public function test_el_interruptor_no_quita_permisos_de_un_perfil_que_registra_y_solo_lo_usa_gerencia(): void
+    {
+        $rol = $this->perfil(['bancos' => ['ver', 'crear']], 'Registra bancos');
+        $this->como('gerencia')->putJson("/api/roles/{$rol->id}/consulta-tesoreria", ['activo' => true])->assertOk();
+        $this->como('gerencia')->putJson("/api/roles/{$rol->id}/consulta-tesoreria", ['activo' => false])->assertStatus(422);
+        $this->assertContains('crear', Rol::findOrFail($rol->id)->mapaPermisos()['bancos']);
+
+        $gerencia = Rol::where('clave', 'gerencia')->firstOrFail();
+        $this->como('gerencia')->putJson("/api/roles/{$gerencia->id}/consulta-tesoreria", ['activo' => true])->assertStatus(422);
+        $this->como($rol->clave)->putJson("/api/roles/{$rol->id}/consulta-tesoreria", ['activo' => false])->assertForbidden();
+    }
 }
