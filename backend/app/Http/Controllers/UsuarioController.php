@@ -14,13 +14,24 @@ class UsuarioController extends Controller
 {
     private const CAMPOS = ['id', 'name', 'email', 'role', 'activo', 'debe_cambiar_password', 'bloqueado_hasta', 'created_at'];
 
+    /** Filtros: buscar (nombre o correo), rol, estado (activos|inactivos) y empresa (quien la tiene asignada o no tiene límite). */
     public function index(Request $r): JsonResponse
     {
-        $pagina = User::with('empresasAsignadas:empresas.id')->when($r->query('buscar'), fn ($q, $t) => $q->where(fn ($w) => $w->where('name', 'like', "%$t%")->orWhere('email', 'like', "%$t%")))
+        $r->validate(['estado' => ['nullable', 'in:activos,inactivos'], 'empresa' => ['nullable', 'integer'], 'rol' => ['nullable', 'string', 'max:40']]);
+        $pagina = User::with('empresasAsignadas:empresas.id,empresas.razon_social')
+            ->addSelect(['ultimo_ingreso' => Auditoria::select('created_at')->whereColumn('user_id', 'users.id')->where('accion', 'login')->latest('created_at')->limit(1)])
+            ->when($r->query('buscar'), fn ($q, $t) => $q->where(fn ($w) => $w->where('name', 'like', "%$t%")->orWhere('email', 'like', "%$t%")))
+            ->when($r->query('rol'), fn ($q, $rol) => $q->where('role', $rol))
+            ->when($r->query('estado'), fn ($q, $e) => $q->where('activo', $e === 'activos'))
+            ->when($r->query('empresa'), fn ($q, $emp) => $q->where(fn ($w) => $w->whereHas('empresasAsignadas', fn ($x) => $x->where('empresas.id', $emp))->orWhereDoesntHave('empresasAsignadas')))
             ->orderBy('name')->paginate(min((int) $r->query('por_pagina', 15), 200));
-        $pagina->getCollection()->transform(fn (User $u) => $u->only(self::CAMPOS) + ['empresas' => $u->empresasAsignadas->pluck('id')->all()]);
+        $pagina->getCollection()->transform(fn (User $u) => $u->only(self::CAMPOS) + [
+            'ultimo_ingreso' => $u->ultimo_ingreso,
+            'empresas' => $u->empresasAsignadas->pluck('id')->all(),
+            'empresas_nombres' => $u->empresasAsignadas->pluck('razon_social')->all(),
+        ]);
 
-        return response()->json($pagina);
+        return response()->json($pagina->toArray() + ['resumen' => ['total' => User::count(), 'activos' => User::where('activo', true)->count()]]);
     }
 
     /** Empresas a las que se limita un usuario. Lista vacía = ve todas. Gerencia nunca se limita. */

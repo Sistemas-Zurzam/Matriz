@@ -26,11 +26,11 @@ export function Insignia({ tono = 'exito', punto = false, children, className }:
 }
 
 /** Filtro en píldora: ícono, etiqueta pequeña, valor y flecha. */
-export function Filtro({ icono, etiqueta, valor, opciones, onChange }: { icono: string; etiqueta: string; valor: string; opciones: { valor: string; texto: string }[]; onChange: (v: string) => void }) {
+export function Filtro({ icono, etiqueta, valor, opciones, onChange }: { icono: string | ReactNode; etiqueta: string; valor: string; opciones: { valor: string; texto: string }[]; onChange: (v: string) => void }) {
   const actual = opciones.find((o) => o.valor === valor)?.texto ?? valor
   return (
     <label className="relative flex cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left transition focus-within:border-azul-600 hover:border-slate-400">
-      <img src={icono} alt="" className="size-[18px]" />
+      {typeof icono === 'string' ? <img src={icono} alt="" className="size-[18px]" /> : icono}
       <span className="flex flex-col">
         <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase">{etiqueta}</span>
         <span className="max-w-48 truncate text-sm leading-5 font-semibold text-marino-950">{actual}</span>

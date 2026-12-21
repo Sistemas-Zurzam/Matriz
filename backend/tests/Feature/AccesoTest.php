@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Auditoria;
+use App\Models\Empresa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -155,5 +156,28 @@ class AccesoTest extends TestCase
             $this->postJson('/api/auth/login', ['email' => 'nadie@x.com', 'password' => 'x'])->assertUnauthorized();
         }
         $this->postJson('/api/auth/login', ['email' => 'nadie@x.com', 'password' => 'x'])->assertStatus(429);
+    }
+
+    public function test_el_listado_de_usuarios_filtra_por_perfil_estado_y_empresa_y_muestra_el_ultimo_ingreso(): void
+    {
+        $g = $this->usuario('gerencia');
+        $a = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'Empresa A']);
+        $b = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'Empresa B']);
+        $conA = $this->usuario('tesoreria', ['name' => 'Con A']);
+        $conA->empresasAsignadas()->sync([$a->id]);
+        $conB = $this->usuario('tesoreria', ['name' => 'Con B']);
+        $conB->empresasAsignadas()->sync([$b->id]);
+        $inactivo = $this->usuario('contabilidad', ['name' => 'Inactivo', 'activo' => false]);
+        Auditoria::registrar('login', userId: $conA->id);
+
+        $this->actingAs($g, 'api');
+        $this->getJson('/api/usuarios?rol=contabilidad')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Inactivo');
+        $this->getJson('/api/usuarios?estado=inactivos')->assertJsonCount(1, 'data');
+        $this->assertSame(['Con A'], collect($this->getJson("/api/usuarios?rol=tesoreria&empresa={$a->id}")->json('data'))->pluck('name')->all());
+        $r = $this->getJson('/api/usuarios')->assertJsonPath('resumen.total', 4)->assertJsonPath('resumen.activos', 3);
+        $fila = collect($r->json('data'))->firstWhere('name', 'Con A');
+        $this->assertNotNull($fila['ultimo_ingreso']);
+        $this->assertSame(['Empresa A'], $fila['empresas_nombres']);
+        $this->assertNull(collect($r->json('data'))->firstWhere('name', 'Con B')['ultimo_ingreso']);
     }
 }

@@ -87,6 +87,8 @@ export interface Usuario {
   bloqueado_hasta: string | null
   created_at: string
   empresas?: number[]
+  empresas_nombres?: string[]
+  ultimo_ingreso?: string | null
 }
 
 export interface Pagina<T> {
