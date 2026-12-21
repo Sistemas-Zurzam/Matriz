@@ -24,6 +24,7 @@ use App\Http\Controllers\RolController;
 use App\Http\Controllers\RucPdfController;
 use App\Http\Controllers\SustentoController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\PresupuestoController;
 use App\Http\Controllers\RecursosHumanosController;
 use App\Http\Controllers\TributarioController;
 use App\Http\Controllers\VinculadasController;
@@ -92,6 +93,8 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::get('tributario/simular', [TributarioController::class, 'simular']);
     Route::get('recursos-humanos/resumen', [RecursosHumanosController::class, 'resumen']);
     Route::get('legal/resumen', [LegalController::class, 'resumen']);
+    Route::get('presupuestos/ejecucion', [PresupuestoController::class, 'ejecucion']);
+    Route::get('presupuestos/simular', [PresupuestoController::class, 'simular']);
     Route::get('vinculadas/resumen', [VinculadasController::class, 'resumen']);
     Route::put('vinculadas/cotizacion', [VinculadasController::class, 'cotizar']);
     Route::put('legal/checklist', [LegalController::class, 'responder']);

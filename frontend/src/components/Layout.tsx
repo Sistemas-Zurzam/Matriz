@@ -1,4 +1,4 @@
-import { Gavel, ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma, Percent } from 'lucide-react'
+import { Calculator, Gavel, ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma, Percent } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BarraSuperiorMovil, MenuInferiorMovil, type TabMovil } from '@/components/NavegacionMovil'
@@ -30,6 +30,7 @@ const ICONOS: Record<string, LucideIcon> = {
   'plan-cuentas': ListChecks,
   tributos: Percent,
   legal: Gavel,
+  presupuestos: Calculator,
   'operaciones-vinculadas': ArrowLeftRight,
 }
 
@@ -42,6 +43,7 @@ const SECCIONES = [
   { titulo: 'Recursos humanos', recursos: ['dotacion', 'rh-obligaciones'] },
   { titulo: 'Legal y contingencias', recursos: ['legal'] },
   { titulo: 'Operaciones vinculadas', recursos: ['operaciones-vinculadas'] },
+  { titulo: 'Presupuestos y simulación', recursos: ['presupuestos'] },
 ]
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
@@ -144,7 +146,7 @@ export default function Layout() {
             if (sec.titulo === 'Tesorería') return <MenuTesoreria key={sec.titulo} user={user} />
             const items = sec.recursos.filter((r) => user.menu.includes(r))
             const informes = sec.titulo === 'Contabilidad' && (user.permisos?.['contab-resultados'] ?? []).includes('ver')
-            return items.length ? <Seccion key={sec.titulo} titulo={sec.titulo}>{informes && <Item to="/contabilidad/resultados" icono={ChartColumn}>Estado de resultados</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/situacion" icono={Scale}>Situación financiera</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.flujos ?? []).includes('ver') && <Item to="/contabilidad/flujo" icono={Waves}>Flujo de efectivo</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-resultados'] ?? []).includes('ver') && <Item to="/contabilidad/cierre" icono={ShieldCheck}>Cierre mensual</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/cruces" icono={ArrowLeftRight}>Cruce con Tesorería</Item>}{sec.titulo === 'Operaciones vinculadas' && <Item to="/vinculadas" icono={ArrowLeftRight}>Operaciones vinculadas</Item>}{sec.titulo === 'Legal y contingencias' && <Item to="/legal" icono={Gavel}>Legal y contingencias</Item>}{sec.titulo === 'Recursos humanos' && <Item to="/recursos-humanos" icono={Users}>Recursos humanos</Item>}{sec.titulo === 'Planeamiento tributario' && <Item to="/tributario" icono={Landmark}>Planeamiento tributario</Item>}{sec.titulo !== 'Planeamiento tributario' && sec.titulo !== 'Recursos humanos' && sec.titulo !== 'Legal y contingencias' && sec.titulo !== 'Operaciones vinculadas' && items.map((r) => <Item key={r} to={`/r/${r}`} icono={ICONOS[r] ?? FileText}>{RECURSOS[r] ?? r}</Item>)}</Seccion> : null
+            return items.length ? <Seccion key={sec.titulo} titulo={sec.titulo}>{informes && <Item to="/contabilidad/resultados" icono={ChartColumn}>Estado de resultados</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/situacion" icono={Scale}>Situación financiera</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.flujos ?? []).includes('ver') && <Item to="/contabilidad/flujo" icono={Waves}>Flujo de efectivo</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-resultados'] ?? []).includes('ver') && <Item to="/contabilidad/cierre" icono={ShieldCheck}>Cierre mensual</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/cruces" icono={ArrowLeftRight}>Cruce con Tesorería</Item>}{sec.titulo === 'Presupuestos y simulación' && <Item to="/presupuestos" icono={Calculator}>Presupuestos y simulación</Item>}{sec.titulo === 'Operaciones vinculadas' && <Item to="/vinculadas" icono={ArrowLeftRight}>Operaciones vinculadas</Item>}{sec.titulo === 'Legal y contingencias' && <Item to="/legal" icono={Gavel}>Legal y contingencias</Item>}{sec.titulo === 'Recursos humanos' && <Item to="/recursos-humanos" icono={Users}>Recursos humanos</Item>}{sec.titulo === 'Planeamiento tributario' && <Item to="/tributario" icono={Landmark}>Planeamiento tributario</Item>}{sec.titulo !== 'Planeamiento tributario' && sec.titulo !== 'Recursos humanos' && sec.titulo !== 'Legal y contingencias' && sec.titulo !== 'Operaciones vinculadas' && sec.titulo !== 'Presupuestos y simulación' && items.map((r) => <Item key={r} to={`/r/${r}`} icono={ICONOS[r] ?? FileText}>{RECURSOS[r] ?? r}</Item>)}</Seccion> : null
           })}
           <Seccion titulo="Sistema">
             {puedeCargar && <Item to="/importar" icono={FileSpreadsheet}>Cargar Excel</Item>}

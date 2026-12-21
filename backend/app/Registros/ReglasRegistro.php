@@ -23,6 +23,9 @@ final class ReglasRegistro
         if ($recurso === 'saldos-diarios') {
             $reglas['fecha'][] = Rule::unique('saldos_diarios', 'fecha')->where('cuenta_id', request()->input('cuenta_id'))->ignore($id);
         }
+        if ($recurso === 'presupuestos') {
+            $reglas['periodo'][] = Rule::unique('presupuestos', 'periodo')->where('empresa_id', request()->input('empresa_id'))->ignore($id);
+        }
         if ($recurso === 'reglas-categoria') {
             $reglas['texto'][] = Rule::unique('reglas_categoria', 'texto')->ignore($id);
         }

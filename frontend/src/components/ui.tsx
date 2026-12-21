@@ -70,5 +70,5 @@ export const RECURSOS: Record<string, string> = {
   'contab-resultados': 'Registro de resultados',
   'contab-balances': 'Registro de balance',
   'plan-cuentas': 'Plan de cuentas',
-  tributos: 'Obligaciones tributarias', legal: 'Expedientes y contingencias', 'operaciones-vinculadas': 'Operaciones vinculadas', 'oportunidades-tributarias': 'Oportunidades de ahorro legal', 'reglas-tributarias': 'Reglas tributarias', 'recomendaciones-tributarias': 'Recomendaciones del contador',
+  tributos: 'Obligaciones tributarias', legal: 'Expedientes y contingencias', presupuestos: 'Presupuestos por empresa y periodo', 'operaciones-vinculadas': 'Operaciones vinculadas', 'oportunidades-tributarias': 'Oportunidades de ahorro legal', 'reglas-tributarias': 'Reglas tributarias', 'recomendaciones-tributarias': 'Recomendaciones del contador',
 }
