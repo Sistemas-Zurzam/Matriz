@@ -33,10 +33,7 @@ class ImportacionController extends Controller
         abort_unless(Permisos::puede($r->user(), 'empresas', 'crear'), 403, 'Su perfil no puede cargar empresas');
 
         return response()->streamDownload(function () use ($plantilla) {
-            $ruta = tempnam(sys_get_temp_dir(), 'pe');
-            $plantilla->guardar($ruta);
-            readfile($ruta);
-            unlink($ruta);
+            $plantilla->guardar('php://output');
         }, 'plantilla_empresas.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
