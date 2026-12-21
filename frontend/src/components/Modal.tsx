@@ -22,7 +22,7 @@ export function Modal({ eyebrow, titulo, subtitulo, onClose, cerrarConEsc = true
   }, [cerrarConEsc, onClose])
 
   return createPortal(
-    <div className="modal-raiz fixed inset-0 z-20 flex items-center justify-center bg-marino-950/60 p-4 backdrop-blur-[2px]">
+    <div className="modal-raiz fixed inset-0 z-[60] flex items-center justify-center bg-marino-950/60 p-4 backdrop-blur-[2px]">
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={cn('modal-panel flex max-h-[calc(100vh-2rem)] w-full flex-col gap-5 overflow-hidden rounded-[24px] border border-slate-200 bg-white p-7 shadow-[0_24px_48px_rgba(3,18,36,0.25)] outline-none', ancho)}>
         <header className="modal-cabecera flex shrink-0 items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
