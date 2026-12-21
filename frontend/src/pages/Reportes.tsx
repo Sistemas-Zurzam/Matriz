@@ -59,7 +59,7 @@ export default function Reportes() {
       <div className="filtros-movil flex flex-wrap items-center gap-2.5">
         <Filtro icono={iconoEmpresa} etiqueta="Empresa" valor={empresa} onChange={setEmpresa} opciones={[{ valor: '', texto: 'Todas' }, ...empresas.map((e) => ({ valor: String(e.id), texto: e.razon_social }))]} />
         <label className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-600">
-          <span className="text-[11px] font-semibold tracking-[0.08em] text-slate-400 uppercase">Periodo</span>
+          <span className="text-xs font-semibold tracking-[0.08em] text-slate-400 uppercase">Periodo</span>
           <input aria-label="Periodo" type="month" value={periodo} onChange={(e) => setPeriodo(e.target.value)} className="bg-transparent outline-none" />
           {periodo && <button type="button" onClick={() => setPeriodo('')} className="text-xs text-azul-600 underline">Todos</button>}
         </label>

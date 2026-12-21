@@ -55,7 +55,7 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
   const alternar = () => setAbierta((v) => { localStorage.setItem(clave, v ? '0' : '1'); return !v })
   return (
     <div className="mb-0.5">
-      <button type="button" onClick={alternar} aria-expanded={abierta} className="flex w-full items-center justify-between rounded-md px-3 pt-3.5 pb-1.5 text-left text-[11px] leading-4 font-semibold tracking-[0.08em] text-azul-300 uppercase transition hover:text-white">
+      <button type="button" onClick={alternar} aria-expanded={abierta} className="flex w-full items-center justify-between rounded-md px-3 pt-3.5 pb-1.5 text-left text-xs leading-4 font-semibold tracking-[0.08em] text-azul-300 uppercase transition hover:text-white">
         {titulo}<ChevronDown size={12} className={cn('opacity-60 transition-transform', !abierta && '-rotate-90')} aria-hidden />
       </button>
       <div hidden={!abierta}>{children}</div>
@@ -93,7 +93,7 @@ function MenuTesoreria({ user }: { user: NonNullable<ReturnType<typeof useAuth>[
     <Seccion titulo="Tesorería">
       {grupos.map((g) => g.items.some((i) => i.visible) && (
         <div key={g.titulo} className="mb-1.5">
-          <div className="px-3 pt-2 pb-0.5 text-[10px] font-semibold tracking-[0.08em] text-azul-300/70 uppercase" title={g.nota}>{g.titulo}</div>
+          <div className="px-3 pt-2 pb-0.5 text-xs font-semibold tracking-[0.08em] text-azul-300/70 uppercase" title={g.nota}>{g.titulo}</div>
           {g.items.filter((i) => i.visible).map((i) => <Item key={i.texto} to={i.to ?? `/r/${i.recurso}`} end={i.end} icono={i.icono}>{i.texto}</Item>)}
         </div>
       ))}
@@ -140,6 +140,7 @@ export default function Layout() {
   const puedeCargar = Object.values(user.permisos ?? {}).some((a) => a.includes('crear'))
   return (
     <div className="flex min-h-screen bg-slate-50">
+      <a href="#contenido" className="saltar" onClick={(e) => { e.preventDefault(); document.getElementById("contenido")?.focus() }}>Saltar al contenido</a>
       {menuAbierto && <div className="no-print fixed inset-0 z-40 bg-marino-950/60 md:hidden" onClick={() => setMenuAbierto(false)} aria-hidden />}
       <aside className={cn('print:hidden fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-hidden bg-marino-950 px-4 pt-7 pb-5 transition-transform md:sticky md:top-0 md:z-auto md:translate-x-0 md:visible', menuAbierto ? 'translate-x-0' : 'invisible -translate-x-full')}>
         <Marca />
@@ -163,19 +164,19 @@ export default function Layout() {
             <div className="grid size-9 shrink-0 place-items-center rounded-full bg-azul-600 text-xs font-semibold tracking-[0.08em] text-white" aria-hidden>{iniciales(user.name)}</div>
             <div className="min-w-0">
               <div className="truncate text-[13px] leading-5 font-semibold text-white">{user.name}</div>
-              <div className="truncate text-[11px] leading-4 text-azul-200">{user.role_nombre}</div>
+              <div className="truncate text-xs leading-4 text-azul-200">{user.role_nombre}</div>
             </div>
           </div>
           <div className="mt-2.5 flex gap-3 border-t border-white/10 pt-2.5 text-xs text-azul-200">
-            <NavLink to="/clave" className="underline hover:text-white">Cambiar contraseña</NavLink>
-            <button onClick={() => void salir()} className="underline hover:text-white">Salir</button>
-            <button type="button" onClick={alternar} aria-label={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} title={tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'} className="ml-auto grid size-5 place-items-center hover:text-white">{tema === 'oscuro' ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />}</button>
+            <NavLink to="/clave" className="inline-flex min-h-6 items-center underline hover:text-white">Cambiar contraseña</NavLink>
+            <button onClick={() => void salir()} className="inline-flex min-h-6 items-center underline hover:text-white">Salir</button>
+            <button type="button" onClick={alternar} aria-label={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} title={tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'} className="ml-auto grid size-6 place-items-center hover:text-white">{tema === 'oscuro' ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />}</button>
           </div>
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <BarraSuperiorMovil iniciales={iniciales(user.name)} alertas={(user.permisos?.alertas ?? []).includes('ver')} onMenu={() => setMenuAbierto(true)} />
-        <main ref={principal} className="min-w-0 flex-1 overflow-x-auto p-4 pb-28 md:p-8 md:pb-8"><BarraCarga /><Outlet /></main>
+        <main id="contenido" tabIndex={-1} ref={principal} className="min-w-0 flex-1 overflow-x-auto p-4 pb-28 outline-none md:p-8 md:pb-8"><BarraCarga /><Outlet /></main>
       </div>
       <MenuInferiorMovil tabs={tabs} masIcono={tabMas} onMas={() => setMenuAbierto(true)} />
     </div>

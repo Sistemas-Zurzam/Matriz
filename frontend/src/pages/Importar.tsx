@@ -199,7 +199,7 @@ export default function Importar() {
             <div className="overflow-x-auto">
               <table className="w-full text-[13px] leading-5">
                 <thead>
-                  <tr className="text-left text-[11px] leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
+                  <tr className="text-left text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
                     <th className="rounded-l-[10px] bg-slate-50 px-4 py-2.5">Archivo</th><th className="bg-slate-50 px-4 py-2.5">Cargado por</th><th className="bg-slate-50 px-4 py-2.5">Fecha</th>
                     <th className="bg-slate-50 px-4 py-2.5 text-right">Filas</th><th className="bg-slate-50 px-4 py-2.5 text-right">Error</th><th className="bg-slate-50 px-4 py-2.5">Estado</th><th className="rounded-r-[10px] bg-slate-50 px-4 py-2.5"><span className="sr-only">Acciones</span></th>
                   </tr>
@@ -207,7 +207,7 @@ export default function Importar() {
                 <tbody>
                   {lotes.map((l) => (
                     <tr key={l.id} className="border-b border-slate-100 align-middle">
-                      <td className="px-4 py-3"><span className="block font-semibold break-all text-marino-950">{l.archivo}</span><span className="block text-[11px] leading-4 text-slate-400">{tiposDe(l)}</span></td>
+                      <td className="px-4 py-3"><span className="block font-semibold break-all text-marino-950">{l.archivo}</span><span className="block text-xs leading-4 text-slate-400">{tiposDe(l)}</span></td>
                       <td className="px-4 py-3 text-slate-800">{l.user?.name ?? '—'}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-800">{fecha(l.created_at)}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{registros(l).toLocaleString('es-PE')}</td>
@@ -280,7 +280,7 @@ export default function Importar() {
                 <div className="overflow-x-auto rounded-[14px] border border-slate-100">
                   <table className="w-full text-[13px] leading-5">
                     <thead>
-                      <tr className="bg-slate-50 text-left text-[11px] leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
+                      <tr className="bg-slate-50 text-left text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
                         <th className="px-3.5 py-2.5">Hoja</th><th className="px-3.5 py-2.5 text-right">Registros</th><th className="px-3.5 py-2.5">Resultado</th>
                       </tr>
                     </thead>

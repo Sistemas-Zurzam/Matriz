@@ -191,7 +191,7 @@ export default function Usuarios() {
           <div className="overflow-x-auto" aria-busy={cargando}>
             <table className="w-full text-[13px] leading-5">
               <thead>
-                <tr className="text-left text-[11px] leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
+                <tr className="text-left text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
                   <th className="rounded-l-[10px] bg-slate-50 px-4 py-2.5">Usuario</th><th className="bg-slate-50 px-4 py-2.5">Perfil</th><th className="bg-slate-50 px-4 py-2.5">Acceso a</th>
                   <th className="bg-slate-50 px-4 py-2.5">Estado</th><th className="bg-slate-50 px-4 py-2.5">Ingreso</th><th className="rounded-r-[10px] bg-slate-50 px-4 py-2.5"><span className="sr-only">Acciones</span></th>
                 </tr>
@@ -210,7 +210,7 @@ export default function Usuarios() {
                         </div>
                       </td>
                       <td className="px-4 py-3"><span className={cn('inline-block rounded-full px-3 py-1 text-xs leading-4 font-semibold whitespace-nowrap', u.role === 'gerencia' ? 'bg-azul-50 text-azul-600' : 'bg-slate-100 text-slate-600')}>{nombrePerfil(u.role)}</span></td>
-                      <td className="px-4 py-3"><span className="block font-semibold text-marino-950">{a.titulo}</span><span className="block text-[11px] leading-4 text-slate-400">{a.detalle}</span></td>
+                      <td className="px-4 py-3"><span className="block font-semibold text-marino-950">{a.titulo}</span><span className="block text-xs leading-4 text-slate-400">{a.detalle}</span></td>
                       <td className="px-4 py-3">
                         {!u.activo ? <Insignia tono="neutro" punto>Inactivo</Insignia> : bloqueado ? <Insignia tono="alerta" punto>Bloqueado</Insignia> : u.debe_cambiar_password ? <Insignia tono="alerta" punto>Debe cambiar clave</Insignia> : <Insignia tono="exito" punto>Activo</Insignia>}
                       </td>

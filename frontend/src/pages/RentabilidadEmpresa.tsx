@@ -171,7 +171,7 @@ function Detalle({ id }: { id: string }) {
               <div role="img" aria-label="Utilidad de los últimos seis meses, en miles de soles" className="mt-auto flex items-end justify-between px-2">
                 {d.serie.map((m) => (
                   <div key={m.periodo} className="flex flex-col items-center gap-2">
-                    <span className={cn('text-[11px] leading-4 font-semibold', m.rol !== 'otro' ? 'text-marino-950' : 'text-slate-400')}>{miles(m.utilidad)}</span>
+                    <span className={cn('text-xs leading-4 font-semibold', m.rol !== 'otro' ? 'text-marino-950' : 'text-slate-400')}>{miles(m.utilidad)}</span>
                     <div className={cn('w-12 rounded-t-[8px] rounded-b-[3px]', (m.utilidad ?? 0) < 0 ? 'bg-error' : m.rol === 'elegido' ? 'bg-azul-600' : m.rol === 'comparacion' ? 'bg-azul-300' : 'bg-azul-100')} style={{ height: Math.max(4, Math.round((Math.abs(m.utilidad ?? 0) / maxMes) * ALTO_BARRA)) }} />
                     <span className="text-xs leading-4 font-medium text-slate-600">{mesCorto(m.periodo)}</span>
                   </div>

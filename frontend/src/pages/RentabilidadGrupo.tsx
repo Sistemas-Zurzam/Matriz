@@ -28,7 +28,7 @@ function Resumen({ titulo, valor, vs }: { titulo: string; valor: number | null; 
       <div className="text-[18px] leading-8 font-semibold tracking-[-0.01em] text-white tabular-nums md:text-[22px] md:leading-10">{soles(valor)}</div>
       <div className="flex items-center gap-1">
         {vs !== null && <img src={iconoSube} alt="" className={cn('size-3.5', vs < 0 && 'rotate-180')} />}
-        <span className="text-[11px] leading-4 font-medium text-azul-300">{vs === null ? 'Sin mes anterior' : `${variacion(vs)} vs. mes anterior`}</span>
+        <span className="text-xs leading-4 font-medium text-azul-300">{vs === null ? 'Sin mes anterior' : `${variacion(vs)} vs. mes anterior`}</span>
       </div>
     </div>
   )
@@ -128,7 +128,7 @@ export default function RentabilidadGrupo() {
               <div role="img" aria-label="Ingresos y costos más personal por empresa, en miles de soles" className="mt-auto flex items-end justify-between gap-3 overflow-x-auto px-2 pb-1">
                 {d.empresas.map((e) => (
                   <div key={e.id} className="flex shrink-0 flex-col items-center gap-2">
-                    <span className="text-[11px] leading-4 font-semibold text-slate-600">{miles(e.ingresos)}</span>
+                    <span className="text-xs leading-4 font-semibold text-slate-600">{miles(e.ingresos)}</span>
                     <div className="flex items-end gap-1.5">
                       <div className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-600" style={{ height: Math.max(10, Math.round((e.ingresos / maxIngreso) * ALTO_GRAFICO)) }} />
                       <div className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-200" style={{ height: Math.max(10, Math.round(((e.costos + e.personal) / maxIngreso) * ALTO_GRAFICO)) }} />

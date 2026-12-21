@@ -124,7 +124,7 @@ export function RegistrosTabla({ recurso, incrustada = false, aviso }: { recurso
           <label className={pastilla}>
             <img src={iconoCalendario} alt="" className="size-[18px] max-md:hidden" />
             <span className="flex flex-col">
-              <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">Periodo</span>
+              <span className="text-xs leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">Periodo</span>
               <span className="text-sm leading-5 font-semibold text-marino-950">{filtros.periodo || 'Todos'}</span>
             </span>
             <img src={iconoChevron} alt="" className="size-4" />

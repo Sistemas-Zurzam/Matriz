@@ -9,7 +9,7 @@ import puntoNeutro from '@/assets/icons/punto-neutro.svg'
 
 const TONOS: Record<Tono, string> = {
   exito: 'bg-exito/12 text-exito',
-  alerta: 'bg-alerta/12 text-alerta',
+  alerta: 'bg-alerta/12 text-amber-700',
   error: 'bg-error/12 text-error',
   neutro: 'bg-slate-600/12 text-slate-600',
 }
@@ -32,7 +32,7 @@ export function Filtro({ icono, etiqueta, valor, opciones, onChange }: { icono: 
     <label className="relative flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left max-md:px-3 max-md:py-2.5 transition focus-within:border-azul-600 hover:border-slate-400">
       <span className="max-md:hidden">{typeof icono === 'string' ? <img src={icono} alt="" className="size-[18px]" /> : icono}</span>
       <span className="flex flex-col">
-        <span className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">{etiqueta}</span>
+        <span className="text-xs leading-4 font-semibold tracking-[0.08em] text-slate-400 uppercase max-md:hidden">{etiqueta}</span>
         <span className="max-w-48 truncate text-sm leading-5 font-semibold text-marino-950">{actual}</span>
       </span>
       <img src={iconoChevronAbajo} alt="" className="size-4" />
@@ -61,7 +61,7 @@ export function Tarjeta({ titulo, subtitulo, derecha, children, className }: { t
 
 export function Avatar({ sigla, tono }: { sigla: string; tono?: 'alerta' }) {
   return (
-    <span className={cn('grid size-[34px] shrink-0 place-items-center rounded-[10px] text-[11px] leading-4 font-bold', tono === 'alerta' ? 'bg-slate-100 text-alerta' : 'bg-azul-50 text-azul-600')} aria-hidden>
+    <span className={cn('grid size-[34px] shrink-0 place-items-center rounded-[10px] text-xs leading-4 font-bold', tono === 'alerta' ? 'bg-slate-100 text-amber-700' : 'bg-azul-50 text-azul-600')} aria-hidden>
       {sigla}
     </span>
   )
@@ -72,7 +72,7 @@ export function Nombre({ titulo, detalle }: { titulo: string; detalle?: string }
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate text-[13px] leading-5 font-semibold text-marino-950">{titulo}</span>
-      {detalle && <span className="block truncate text-[11px] leading-4 text-slate-400">{detalle}</span>}
+      {detalle && <span className="block truncate text-xs leading-4 text-slate-400">{detalle}</span>}
     </span>
   )
 }
@@ -82,7 +82,7 @@ export function Cabecera({ columnas, plantilla }: { columnas: string[]; plantill
   return (
     <div role="row" className="grid items-center gap-4 rounded-[10px] bg-slate-50 px-4 py-2.5" style={{ gridTemplateColumns: plantilla }}>
       {columnas.map((c, i) => (
-        <div key={i} role="columnheader" className={cn('text-[11px] leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase', i > 0 && 'text-right')}>{c || <span className="sr-only">Acciones</span>}</div>
+        <div key={i} role="columnheader" className={cn('text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase', i > 0 && 'text-right')}>{c || <span className="sr-only">Acciones</span>}</div>
       ))}
     </div>
   )
