@@ -1,8 +1,9 @@
 import { CircleAlert, Landmark, ReceiptText, Scale, TrendingUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Filtro, Insignia, Tarjeta, TarjetaKpi } from '@/components/rentabilidad'
-import { Aviso, EncabezadoPagina } from '@/components/ui'
+import { Aviso, EncabezadoPagina, Pestanas } from '@/components/ui'
+import { RegistrosTabla } from '@/pages/Registros'
 import { api, type EmpresaMin, type Pagina } from '@/lib/api'
 import { importe } from '@/lib/formato'
 import { cn } from '@/lib/utils'
@@ -27,9 +28,14 @@ function alertaDe(dias: number) {
   return <Insignia tono="neutro" punto>Vence en {dias} días</Insignia>
 }
 
+type Pestana = 'resumen' | 'obligaciones' | 'vencimientos'
+
 /** Planeamiento tributario: lo determinado, pagado y por pagar de cada empresa, y qué vence. Resume el registro de obligaciones. */
 export default function Tributario() {
   const anioActual = new Date().getFullYear()
+  const [params, setParams] = useSearchParams()
+  const pestana: Pestana = (['resumen', 'obligaciones', 'vencimientos'] as const).find((p) => p === params.get('pestana')) ?? 'resumen'
+  const cambiar = (p: Pestana) => setParams(p === 'resumen' ? {} : { pestana: p }, { replace: true })
   const [anio, setAnio] = useState(String(anioActual))
   const [empresa, setEmpresa] = useState('')
   const [empresas, setEmpresas] = useState<EmpresaMin[]>([])
@@ -48,10 +54,10 @@ export default function Tributario() {
 
   return (
     <div className={cn('flex flex-col gap-6 transition-opacity', cargando && 'opacity-60')} aria-busy={cargando}>
-      <EncabezadoPagina eyebrow="Contabilidad · Planeamiento tributario" titulo="Carga tributaria" subtitulo="Lo determinado, pagado y por pagar de cada empresa, y lo que vence. Resume el registro de obligaciones tributarias.">
-        <Link to="/r/tributos" className="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-center text-sm leading-5 font-semibold text-marino-950 transition hover:bg-slate-50">Registro de obligaciones</Link>
-      </EncabezadoPagina>
+      <EncabezadoPagina eyebrow="Contabilidad e impuestos" titulo="Planeamiento tributario" subtitulo="Lo determinado, pagado y por pagar de cada empresa, y lo que vence. El Contador valida; el sistema no calcula impuestos." />
+      <Pestanas etiqueta="Secciones" valor={pestana} onChange={cambiar} opciones={[['resumen', 'Resumen y carga tributaria'], ['obligaciones', 'Obligaciones y declaraciones'], ['vencimientos', 'Vencimientos']]} />
 
+      {pestana === 'obligaciones' ? <RegistrosTabla recurso="tributos" incrustada /> : <>
       <div className="filtros-movil flex flex-wrap items-center gap-2.5">
         <Filtro icono={iconoCalendario} etiqueta="Año" valor={anio} onChange={setAnio} opciones={anios.map((a) => ({ valor: a, texto: a }))} />
         <Filtro icono={iconoEmpresa} etiqueta="Empresa" valor={empresa} onChange={setEmpresa} opciones={[{ valor: '', texto: 'Todas' }, ...empresas.map((e) => ({ valor: String(e.id), texto: e.razon_social }))]} />
@@ -67,6 +73,7 @@ export default function Tributario() {
             <Aviso tipo="info">Gastos sin sustento en {d.anio}: {d.sin_sustento.registros} registro(s) por {soles(d.sin_sustento.importe)}. Si no se sustentan podrían no ser deducibles; el impacto lo determina el Contador.</Aviso>
           )}
 
+          {pestana === 'resumen' && <>
           <section aria-label="Resumen" className="grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-5">
             <TarjetaKpi icono={<Landmark size={18} className="text-azul-600" aria-hidden />} titulo="Determinado" valor={soles(d.totales.determinado)} nota={`Año ${d.anio}`} />
             <TarjetaKpi icono={<TrendingUp size={18} className="text-azul-600" aria-hidden />} titulo="Pagado" valor={soles(d.totales.pagado)} />
@@ -105,6 +112,9 @@ export default function Tributario() {
             </div>
           </Tarjeta>
 
+          </>}
+
+          {pestana === 'vencimientos' &&
           <Tarjeta titulo="Vencidas y próximas a vencer" subtitulo="Declaraciones pendientes que ya vencieron o vencen en los próximos 60 días (las 15 más urgentes).">
             <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
@@ -125,7 +135,7 @@ export default function Tributario() {
                 </tbody>
               </table>
             </div>
-          </Tarjeta>
+          </Tarjeta>}
 
           <div className="flex items-center gap-2.5 rounded-xl bg-azul-600/10 px-4 py-3">
             <img src={iconoAlerta} alt="" aria-hidden className="size-[18px] shrink-0" />
@@ -133,6 +143,7 @@ export default function Tributario() {
           </div>
         </>
       )}
+      </>}
     </div>
   )
 }
