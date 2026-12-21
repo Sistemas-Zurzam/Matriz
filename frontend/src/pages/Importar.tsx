@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
 import { AlertCircle, Check, Download, FileSpreadsheet, RefreshCw, Upload } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
-import { Aviso, Boton, EncabezadoPagina, Pestanas } from '@/components/ui'
+import { Aviso, Boton, EncabezadoPagina, EstadoVacio, Pestanas } from '@/components/ui'
 import { Modal } from '@/components/Modal'
 import { Insignia, Tarjeta } from '@/components/rentabilidad'
 import { api, descargar, type Lote, type ResultadoCarga } from '@/lib/api'
@@ -44,14 +44,31 @@ function Pasos({ actual }: { actual: 1 | 2 | 3 }) {
   )
 }
 
+/** Cifra grande con su explicación debajo: se lee de un vistazo cuánto entra y cuánto falta corregir. */
 function Dato({ etiqueta, valor, tono }: { etiqueta: string; valor: string | number; tono?: 'exito' | 'error' }) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-1 rounded-[14px] border px-3.5 py-3', tono === 'exito' ? 'border-emerald-100 bg-emerald-50/60' : tono === 'error' ? 'border-red-100 bg-red-50/60' : 'border-slate-100 bg-slate-50')}>
-      <span className="text-xs leading-4 text-slate-600">{etiqueta}</span>
-      <span className={cn('truncate text-[22px] leading-7 font-semibold tabular-nums', tono === 'exito' ? 'text-exito' : tono === 'error' ? 'text-error' : 'text-marino-950')}>{valor}</span>
+    <div className="flex min-w-0 flex-col gap-1 rounded-[16px] border border-slate-100 bg-white px-3 py-3 sm:px-5 sm:py-4">
+      <span className={cn('font-titulo text-[24px] leading-8 font-extrabold tabular-nums sm:text-[30px] sm:leading-9', tono === 'exito' ? 'text-exito' : tono === 'error' ? 'text-error' : 'text-marino-950')}>{valor}</span>
+      <span className="text-sm leading-5 text-slate-600">{etiqueta}</span>
     </div>
   )
 }
+
+/** Cómo corregir cada error, según el mensaje que da el servidor (lang/es/validation.php e Importador). */
+const COMO_CORREGIR: [RegExp, string][] = [
+  [/es obligatori/i, 'Escriba este dato: no puede quedar vacío.'],
+  [/debe ser un número/i, 'Escriba solo el número, sin «S/», comas de texto ni letras.'],
+  [/no es una fecha válida/i, 'Use el formato DD/MM/AAAA, por ejemplo 15/12/2026.'],
+  [/formato inválido \(use AAAA-MM\)/i, 'Escriba el mes como AAAA-MM, por ejemplo 2026-12.'],
+  [/debe tener (\d+) dígitos/i, 'Revise que tenga todos los dígitos, sin espacios ni guiones.'],
+  [/ya existe en el sistema|repetid|duplicad/i, 'Quite la fila repetida o revise si ya se cargó antes.'],
+  [/no está registrada/i, 'Escriba la razón social o el RUC tal como figura en Empresas.'],
+  [/valor no permitido|no válido/i, 'Use uno de los valores de la lista de la plantilla.'],
+  [/no puede ser menor|no puede ser mayor|debe estar entre/i, 'Revise la cifra: está fuera del rango permitido.'],
+  [/encabezados|formato de la plantilla/i, 'Use la plantilla sin mover ni borrar las filas de encabezado.'],
+  [/supera el máximo/i, 'Divida el archivo en dos y súbalos por separado.'],
+]
+const comoCorregir = (m: string) => COMO_CORREGIR.find(([r]) => r.test(m))?.[1] ?? 'Corrija el dato en el Excel y vuelva a subirlo.'
 
 export default function Importar() {
   const { user } = useAuth()
@@ -112,13 +129,14 @@ export default function Importar() {
     try { await api(`/importaciones/${l.id}/revertir`, { method: 'POST' }); cargarLotes() } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo revertir') }
   }
 
-  const errores = revision ? revision.hojas.flatMap((h) => h.errores.map((e) => ({ hoja: h.hoja, fila: e.fila, mensaje: e.mensajes.join(' ') }))) : []
+  // Una línea por problema: una fila del Excel puede tener varios.
+  const problemas = revision ? revision.hojas.flatMap((h) => h.errores.flatMap((e) => e.mensajes.map((m) => ({ hoja: h.hoja, fila: e.fila, mensaje: m })))) : []
+  const sinMostrar = revision ? revision.hojas.reduce((t, h) => t + Math.max(0, h.total_errores - h.errores.length), 0) : 0
   const hojasCargadas = revision?.hojas.filter((h) => !h.omitida) ?? []
-  const hojasCorrectas = hojasCargadas.filter((h) => h.total_errores === 0).length
 
   function descargarErrores() {
     if (!revision || !archivo) return
-    descargarCsv(`errores_${archivo.name.replace(/\.xlsx$/i, '')}`, [['Hoja', 'Fila', 'Error'], ...errores.map((e) => [e.hoja, e.fila, e.mensaje])])
+    descargarCsv(`errores_${archivo.name.replace(/\.xlsx$/i, '')}`, [['Hoja', 'Fila', 'Qué pasa', 'Cómo corregirlo'], ...problemas.map((e) => [e.hoja, e.fila, e.mensaje, comoCorregir(e.mensaje)])])
   }
 
   function ir(sec: Seccion) {
@@ -152,7 +170,7 @@ export default function Importar() {
               <h2 className="mr-auto min-w-0 truncate text-base leading-6">{c.nombre}</h2>
               <Insignia tono="neutro" punto>Sin conectar</Insignia>
             </div>
-            <dl className="flex flex-col gap-3 text-[13px] leading-5">
+            <dl className="flex flex-col gap-3 text-sm leading-5">
               <div className="flex justify-between gap-3"><dt className="text-slate-400">Última sincronización</dt><dd className="font-semibold text-marino-950">—</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-400">Registros del mes</dt><dd className="font-semibold text-marino-950">—</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-400">Qué trae</dt><dd className="text-right font-semibold text-marino-950">{c.trae}</dd></div>
@@ -180,7 +198,7 @@ export default function Importar() {
             <span className="text-base leading-6 font-semibold text-marino-950">Arrastra tu archivo aquí</span>
             <span className="text-xs leading-4 text-slate-400">o haz clic para elegirlo · .xlsx hasta {MAX_MB} MB</span>
           </button>
-          <div className="flex flex-col gap-3 text-[13px] leading-5 text-slate-600">
+          <div className="flex flex-col gap-3 text-sm leading-5 text-slate-600">
             <span className="text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">Plantillas</span>
             <button type="button" onClick={() => void bajarPlantilla()} className="flex items-center gap-2 rounded-[10px] px-1 py-1 text-left text-marino-950 transition hover:bg-slate-50">
               <FileSpreadsheet className="size-4 shrink-0 text-azul-600" aria-hidden />
@@ -196,8 +214,8 @@ export default function Importar() {
           {lotes === null ? (
             <p className="py-6 text-center text-sm text-slate-400" role="status">Cargando…</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-[13px] leading-5">
+            <div className="relative overflow-x-auto">
+              <table className="w-full text-sm leading-5">
                 <thead>
                   <tr className="text-left text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
                     <th className="rounded-l-[10px] bg-slate-50 px-4 py-2.5">Archivo</th><th className="bg-slate-50 px-4 py-2.5">Cargado por</th><th className="bg-slate-50 px-4 py-2.5">Fecha</th>
@@ -213,10 +231,10 @@ export default function Importar() {
                       <td className="px-4 py-3 text-right tabular-nums">{registros(l).toLocaleString('es-PE')}</td>
                       <td className="px-4 py-3 text-right tabular-nums text-slate-400">0</td>
                       <td className="px-4 py-3">{l.revertida_at ? <Insignia tono="neutro" punto>Revertida</Insignia> : <Insignia tono="exito" punto>Cargado</Insignia>}</td>
-                      <td className="px-4 py-3 text-right">{!l.revertida_at && <Boton variante="peligro" className="px-3 py-1.5 text-[13px]" onClick={() => void revertir(l)}>Revertir</Boton>}</td>
+                      <td className="px-4 py-3 text-right">{!l.revertida_at && <Boton variante="peligro" className="px-3 py-1.5 text-sm" onClick={() => void revertir(l)}>Revertir</Boton>}</td>
                     </tr>
                   ))}
-                  {lotes.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-slate-400">Sin cargas todavía</td></tr>}
+                  {lotes.length === 0 && <tr><td colSpan={7} className="p-0"><EstadoVacio icono={<FileSpreadsheet size={28} />} titulo="Aún no ha subido archivos" texto="Arrastre su Excel al recuadro «Subir Excel». Antes de guardar, el sistema le muestra qué filas están bien y cuáles corregir." /></td></tr>}
                 </tbody>
               </table>
             </div>
@@ -227,7 +245,7 @@ export default function Importar() {
       <section ref={refs.errores} className="scroll-mt-20">
         <Tarjeta titulo="Errores por revisar" subtitulo="Un dato con error no entra en los cálculos hasta corregirlo" derecha={nPendientes > 0 ? <Insignia tono="error" punto>{nPendientes} pendientes</Insignia> : undefined}>
           {pendientes.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-400">Sin errores pendientes. Aquí aparecen los de los archivos que revises.</p>
+            <p className="py-6 text-center text-base text-slate-600">Sin errores pendientes. Aquí aparecen los de los archivos que revise.</p>
           ) : (
             <ul className="flex flex-col">
               {pendientes.map((p) => {
@@ -236,8 +254,8 @@ export default function Importar() {
                   <li key={p.archivo.name} className="flex items-center gap-4 border-b border-slate-100 py-4 last:border-0">
                     <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-error/10 text-error"><AlertCircle className="size-[18px]" aria-hidden /></span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] leading-5 font-semibold text-marino-950">{p.archivo.name} · {p.resultado.total_errores} {p.resultado.total_errores === 1 ? 'fila' : 'filas'}</p>
-                      {primero && <p className="text-[13px] leading-5 text-slate-600">{primero.hoja}, fila {primero.fila}: {primero.mensajes.join(' ')}</p>}
+                      <p className="truncate text-sm leading-5 font-semibold text-marino-950">{p.archivo.name} · {p.resultado.total_errores} {p.resultado.total_errores === 1 ? 'fila' : 'filas'}</p>
+                      {primero && <p className="text-sm leading-5 text-slate-600">{primero.hoja}, fila {primero.fila}: {primero.mensajes.join(' ')}</p>}
                     </div>
                     <Boton variante="borde" onClick={() => { setArchivo(p.archivo); setRevision(p.resultado) }}>Ver</Boton>
                   </li>
@@ -251,65 +269,92 @@ export default function Importar() {
       {archivo && (
         <Modal
           titulo={`Revisar ${archivo.name}`}
-          subtitulo="Revisa lo que se va a cargar. Nada entra al sistema hasta que confirmes."
+          subtitulo="Revise lo que se va a cargar. Nada entra al sistema hasta que confirme."
           onClose={cerrar}
           cerrarConEsc={!ocupado}
           ancho="max-w-4xl"
           pie={<>
-            <span className="mr-auto hidden text-xs leading-4 text-slate-400 md:block">Cargado por {user?.name ?? '—'} · {new Date().toLocaleDateString('es-PE')}</span>
-            {errores.length > 0 && <Boton variante="borde" onClick={descargarErrores} className="inline-flex items-center gap-2"><Download className="size-4" aria-hidden /> Descargar errores</Boton>}
+            <span className="mr-auto hidden text-sm leading-5 text-slate-600 md:block">Al cancelar no queda nada pendiente ni guardado.</span>
             <Boton variante="borde" onClick={cerrar} disabled={ocupado}>Cancelar</Boton>
-            <Boton disabled={ocupado || !revision?.ok || revision.total_creadas === 0} onClick={() => void enviar(archivo, false)} className="inline-flex items-center gap-2">
-              <Check className="size-4" aria-hidden /> {ocupado && revision ? 'Cargando…' : revision?.ok && revision.total_creadas > 0 ? `Cargar ${revision.total_creadas.toLocaleString('es-PE')} registros` : 'Cargar'}
-            </Boton>
+            {revision && !revision.ok ? (
+              <Boton disabled={ocupado} onClick={() => entrada.current?.click()} className="inline-flex items-center gap-2"><Upload className="size-4" aria-hidden /> Subir el archivo corregido</Boton>
+            ) : (
+              <Boton disabled={ocupado || !revision?.ok || revision.total_creadas === 0} onClick={() => void enviar(archivo, false)} className="inline-flex items-center gap-2">
+                <Check className="size-4" aria-hidden /> {ocupado && revision ? 'Cargando…' : revision?.ok && revision.total_creadas > 0 ? `Cargar ${revision.total_creadas.toLocaleString('es-PE')} registros` : 'Cargar'}
+              </Boton>
+            )}
           </>}
         >
           <div className="flex flex-col gap-5">
-            <Pasos actual={2} />
+            <Pasos actual={revision?.ok ? 3 : 2} />
             {errorModal && <Aviso>{errorModal}</Aviso>}
-            {!revision && !errorModal && <p className="py-10 text-center text-sm text-slate-400" role="status">Revisando el archivo…</p>}
+            {!revision && !errorModal && <p className="py-10 text-center text-base text-slate-600" role="status">Revisando el archivo…</p>}
             {revision && (
               <>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                  <Dato etiqueta="Hojas con datos" valor={hojasCargadas.length} />
-                  <Dato etiqueta="Hojas correctas" valor={hojasCorrectas} tono="exito" />
-                  <Dato etiqueta="Filas con error" valor={revision.total_errores} tono={revision.total_errores ? 'error' : undefined} />
-                  <Dato etiqueta="Registros a cargar" valor={revision.ok ? revision.total_creadas.toLocaleString('es-PE') : 0} />
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                  <Dato etiqueta={revision.ok ? 'registros listos para cargar' : 'filas correctas'} valor={revision.total_creadas.toLocaleString('es-PE')} tono="exito" />
+                  <Dato etiqueta="filas con errores" valor={revision.total_errores.toLocaleString('es-PE')} tono={revision.total_errores ? 'error' : undefined} />
+                  <Dato etiqueta={hojasCargadas.length === 1 ? 'hoja revisada' : 'hojas revisadas'} valor={hojasCargadas.length} />
                 </div>
 
-                <div className="overflow-x-auto rounded-[14px] border border-slate-100">
-                  <table className="w-full text-[13px] leading-5">
-                    <thead>
-                      <tr className="bg-slate-50 text-left text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">
-                        <th className="px-3.5 py-2.5">Hoja</th><th className="px-3.5 py-2.5 text-right">Registros</th><th className="px-3.5 py-2.5">Resultado</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {revision.hojas.map((h) => (
-                        <tr key={h.hoja} className={cn('border-t border-slate-100 align-top', h.total_errores > 0 && 'bg-red-50/50')}>
-                          <td className="px-3.5 py-3 font-semibold text-marino-950">{h.hoja}</td>
-                          <td className="px-3.5 py-3 text-right tabular-nums">{h.creadas.toLocaleString('es-PE')}</td>
-                          <td className="px-3.5 py-3">
-                            {h.omitida
-                              ? <span className="text-slate-400">{h.omitida}</span>
-                              : h.total_errores === 0
-                                ? <Insignia tono="exito" punto>Correcta</Insignia>
-                                : (
-                                  <ul className="flex flex-col gap-1">
-                                    {h.errores.map((e) => <li key={e.fila} className="flex items-start gap-1.5 text-xs leading-4 text-error"><AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden /><span><b>Fila {e.fila}:</b> {e.mensajes.join(' ')}</span></li>)}
-                                    {h.total_errores > h.errores.length && <li className="text-xs leading-4 text-error">… y {h.total_errores - h.errores.length} más.</li>}
-                                  </ul>
-                                )}
-                          </td>
-                        </tr>
+                {revision.ok ? (
+                  <Aviso tipo="ok">Todo está bien: se cargarán {revision.total_creadas.toLocaleString('es-PE')} registro(s). Todavía no se guardó nada; confirme con «Cargar».</Aviso>
+                ) : (
+                  <section aria-labelledby="corregir" className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-start gap-3">
+                      <div className="mr-auto">
+                        <h3 id="corregir" className="text-lg leading-7">Corrija {revision.total_errores === 1 ? 'esta fila' : `estas ${revision.total_errores.toLocaleString('es-PE')} filas`} en su Excel</h3>
+                        <p className="text-sm leading-5 text-slate-600">No se carga nada hasta que todas estén bien. Así se evitan datos a medias.</p>
+                      </div>
+                      <Boton variante="borde" onClick={descargarErrores} className="inline-flex items-center gap-2"><Download className="size-4" aria-hidden /> Descargar filas con error</Boton>
+                    </div>
+                    {/* En el celular, cada error es una ficha corta en vez de una tabla que se desliza. */}
+                    <ul className="flex flex-col gap-2 md:hidden">
+                      {problemas.map((e, k) => (
+                        <li key={k} className="flex flex-col gap-1 rounded-[14px] border border-slate-100 p-3.5 text-sm leading-5">
+                          <span className="font-semibold text-marino-950">{e.hoja}, fila {e.fila}</span>
+                          <span className="inline-flex items-start gap-1.5 text-error"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{e.mensaje}</span>
+                          <span className="text-slate-700">{comoCorregir(e.mensaje)}</span>
+                        </li>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                      {sinMostrar > 0 && <li className="px-1 text-slate-600">… y {sinMostrar.toLocaleString('es-PE')} fila(s) más. Descargue la lista para verlas todas.</li>}
+                    </ul>
+                    <div className="overflow-x-auto rounded-[14px] border border-slate-100 max-md:hidden">
+                      <table className="w-full text-sm leading-5">
+                        <thead>
+                          <tr className="bg-slate-50 text-left"><th className="px-3.5 py-2.5">Hoja</th><th className="px-3.5 py-2.5 text-right">Fila</th><th className="px-3.5 py-2.5">Qué pasa</th><th className="px-3.5 py-2.5">Cómo corregirlo</th></tr>
+                        </thead>
+                        <tbody>
+                          {problemas.map((e, k) => (
+                            <tr key={k} className="border-t border-slate-100 align-top">
+                              <td className="px-3.5 py-3 text-slate-700">{e.hoja}</td>
+                              <td className="px-3.5 py-3 text-right font-semibold tabular-nums text-marino-950">{e.fila}</td>
+                              <td className="px-3.5 py-3 text-error"><span className="inline-flex items-start gap-1.5"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{e.mensaje}</span></td>
+                              <td className="px-3.5 py-3 text-slate-700">{comoCorregir(e.mensaje)}</td>
+                            </tr>
+                          ))}
+                          {sinMostrar > 0 && <tr className="border-t border-slate-100"><td colSpan={4} className="px-3.5 py-3 text-slate-600">… y {sinMostrar.toLocaleString('es-PE')} fila(s) más. Descargue la lista para verlas todas.</td></tr>}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                )}
 
-                {revision.ok
-                  ? <Aviso tipo="ok">Revisión correcta: se cargarían {revision.total_creadas} registro(s). Todavía no se guardó nada.</Aviso>
-                  : <Aviso>No se carga nada mientras haya errores: la carga es completa o no se hace. Descarga la lista de errores, corrige el Excel y vuelve a subirlo.</Aviso>}
+                {revision.hojas.length > 1 && (
+                  <details className="rounded-[14px] border border-slate-100 px-4 py-3">
+                    <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-marino-950">Ver el resultado de cada hoja ({revision.hojas.length})</summary>
+                    <ul className="mt-2 flex flex-col divide-y divide-slate-100 text-sm leading-5">
+                      {revision.hojas.map((h) => (
+                        <li key={h.hoja} className="flex flex-wrap items-center gap-3 py-2.5">
+                          <span className="mr-auto font-semibold text-marino-950">{h.hoja}</span>
+                          {h.omitida ? <span className="text-slate-600">{h.omitida}</span>
+                            : h.total_errores === 0 ? <Insignia tono="exito" punto>Correcta · {h.creadas.toLocaleString('es-PE')}</Insignia>
+                              : <Insignia tono="error" punto>{h.total_errores} con error</Insignia>}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </>
             )}
           </div>

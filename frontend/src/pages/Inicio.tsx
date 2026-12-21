@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Spinner } from '@/components/Cargando'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, ChevronDown, ChevronRight, Landmark, ReceiptText, Users } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
+import { InicioArea, recursosDelArea } from '@/components/InicioArea'
 import { Aviso, EncabezadoPagina } from '@/components/ui'
 import RentabilidadGrupo from '@/pages/RentabilidadGrupo'
 import { Insignia, Tarjeta } from '@/components/rentabilidad'
@@ -85,6 +86,9 @@ export default function Inicio() {
   const [det, setDet] = useState<string | null>(null)
   const alt = (k: string) => () => setDet(det === k ? null : k)
   useEffect(() => { api<Panel>('/panel').then(setP).catch((e: Error) => setError(e.message)) }, [])
+  // Quien registra datos (Contabilidad, Tesorería, RR. HH., Legal…) ve primero sus pendientes; Gerencia ve el panel del grupo.
+  const permisos = user?.permisos
+  const recursosArea = useMemo(() => (user?.role === 'gerencia' ? [] : recursosDelArea(permisos)), [user?.role, permisos])
   if (!user) return null
   const s = (n: number) => `S/ ${importe(n)}`
 
@@ -106,6 +110,8 @@ export default function Inicio() {
             <p className="text-sm leading-5 text-slate-600">Con lo registrado en el sistema{p?.liquidez ? ` · corte ${p.liquidez.corte.split('-').reverse().join('/')}` : ''}.</p>
           </div>
         </>
+      ) : recursosArea.length > 0 ? (
+        <InicioArea recursos={recursosArea} />
       ) : (
         <EncabezadoPagina eyebrow="Dirección · Inicio" titulo={`Hola, ${user.name}`} subtitulo="Grupo Zurzam" />
       )}

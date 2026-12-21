@@ -21,6 +21,7 @@
   --color-slate-100: #edf1f6;
   --color-slate-200: #d9e0e8;
   --color-slate-300: #c3ccd7;
+  --color-borde-campo: #7d8a9b;
   --color-slate-400: #5f6b7a;
   --color-slate-500: #566374;
   --color-slate-600: #4b5869;
@@ -149,6 +150,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
     --color-slate-100: #1a2f47;
     --color-slate-200: #29425f;
     --color-slate-300: #3a5578;
+    --color-borde-campo: #5b7594;
     --color-slate-400: #7c90a8;
     --color-slate-500: #93a5ba;
     --color-slate-600: #a7b6c8;
