@@ -115,6 +115,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::get('alertas/responsables', [AlertaController::class, 'responsables']);
     Route::post('alertas', [AlertaController::class, 'store']);
     Route::put('alertas/{id}/asignar', [AlertaController::class, 'asignar'])->whereNumber('id');
+    Route::put('alertas/{id}/avance', [AlertaController::class, 'avance'])->whereNumber('id');
     Route::post('alertas/{id}/regularizar', [AlertaController::class, 'regularizar'])->whereNumber('id');
     Route::post('alertas/{id}/validar', [AlertaController::class, 'validar'])->whereNumber('id');
     Route::post('alertas/{id}/rechazar', [AlertaController::class, 'rechazar'])->whereNumber('id');

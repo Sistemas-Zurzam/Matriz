@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils'
 
 const VERDE = ['Activo', 'Validado', 'Al día', 'Atendido', 'Confirmado', 'Cierre real', 'Natural', 'Habido', 'Operativa']
-const AMBAR = ['Por verificar', 'Registrado', 'Pendiente', 'Parcial', 'Estimado', 'En revisión', 'En proceso', 'Real parcial', 'Media', 'Por determinar', 'Alta', 'Refinanciado', 'En implementación']
-const AZUL = ['Aprobado', 'Cerrado', 'Con evidencia', 'Cerrada']
-const ROJO = ['Observado', 'Abierta', 'Baja', 'Atrasado', 'En disputa', 'Crítica', 'Suspensión temporal', 'No habido', 'No hallado', 'Inactiva']
+const AMBAR = ['Por verificar', 'Registrado', 'Pendiente', 'Parcial', 'Estimado', 'En revisión', 'En proceso', 'Real parcial', 'Media', 'Por determinar', 'Alta', 'Refinanciado', 'En implementación', 'Subsanado']
+const AZUL = ['Aprobado', 'Cerrado', 'Con evidencia', 'Cerrada', 'En ejecución']
+const ROJO = ['Observado', 'Abierta', 'Baja', 'Atrasado', 'En disputa', 'Crítica', 'Suspensión temporal', 'No habido', 'No hallado', 'Inactiva', 'Vencido']
 
 /** Etiqueta de color para valores de estado; lo desconocido va en gris, nunca en verde. */
 export function Chip({ valor, etiqueta }: { valor: string; etiqueta?: string }) {
