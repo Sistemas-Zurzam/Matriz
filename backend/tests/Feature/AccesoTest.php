@@ -161,8 +161,8 @@ class AccesoTest extends TestCase
     public function test_el_listado_de_usuarios_filtra_por_perfil_estado_y_empresa_y_muestra_el_ultimo_ingreso(): void
     {
         $g = $this->usuario('gerencia');
-        $a = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'Empresa A']);
-        $b = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'Empresa B']);
+        $a = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'Empresa A']);
+        $b = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'Empresa B']);
         $conA = $this->usuario('tesoreria', ['name' => 'Con A']);
         $conA->empresasAsignadas()->sync([$a->id]);
         $conB = $this->usuario('tesoreria', ['name' => 'Con B']);

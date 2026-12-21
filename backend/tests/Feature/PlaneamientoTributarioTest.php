@@ -25,7 +25,7 @@ class PlaneamientoTributarioTest extends TestCase
 
     public function test_contabilidad_registra_oportunidad_regla_y_recomendacion(): void
     {
-        $e = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        $e = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
         $this->comoContabilidad();
 
         $this->postJson('/api/oportunidades-tributarias', ['empresa_id' => $e->id, 'situacion' => 'Gastos sin comprobante', 'riesgo' => 'Bajo', 'ahorro_estimado' => 9500, 'validacion_contador' => 'Pendiente', 'aprobacion_gerencial' => 'Pendiente'])->assertCreated();

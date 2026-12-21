@@ -30,7 +30,7 @@ class ResumenTesoreriaTest extends TestCase
         return now()->addDays($n)->toDateString();
     }
 
-    private function empresa(string $ruc = '20100000001'): Empresa
+    private function empresa(string $ruc = '20100000017'): Empresa
     {
         return Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => "EMPRESA $ruc"]);
     }
@@ -93,7 +93,7 @@ class ResumenTesoreriaTest extends TestCase
     public function test_el_grupo_excluye_vinculadas_y_una_empresa_las_incluye(): void
     {
         $e1 = $this->empresa();
-        $e2 = $this->empresa('20100000002');
+        $e2 = $this->empresa('20100000025');
         $this->cp($e1, 'Cobrar', 1000, $this->dia(5), false, 'A');
         $this->cp($e1, 'Cobrar', 400, $this->dia(5), true, 'B');
         $g = $this->como('gerencia');
@@ -119,7 +119,7 @@ class ResumenTesoreriaTest extends TestCase
     public function test_cada_bloque_respeta_los_permisos_y_el_alcance(): void
     {
         $e1 = $this->empresa();
-        $e2 = $this->empresa('20100000002');
+        $e2 = $this->empresa('20100000025');
         $this->cp($e1, 'Cobrar', 100, $this->dia(3));
         $this->cp($e2, 'Cobrar', 900, $this->dia(3));
         $u = User::factory()->create(['role' => 'tesoreria']);

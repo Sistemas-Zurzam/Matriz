@@ -22,7 +22,7 @@ class FlujoCajaTest extends TestCase
         return $this->actingAs(User::factory()->create(['role' => $rol]), 'api');
     }
 
-    private function cuenta(string $ruc = '20100000001'): Cuenta
+    private function cuenta(string $ruc = '20100000017'): Cuenta
     {
         $e = Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => "E $ruc"]);
 
@@ -133,8 +133,8 @@ class FlujoCajaTest extends TestCase
 
     public function test_clasificar_con_reglas_nuevas_y_alcance(): void
     {
-        $c = $this->cuenta('20100000001');
-        $otra = $this->cuenta('20100000002');
+        $c = $this->cuenta('20100000017');
+        $otra = $this->cuenta('20100000025');
         $t = $this->como('tesoreria');
         $t->post('/api/flujo-caja/importar', ['archivo' => $this->csv(self::EXTRACTO), 'cuenta_id' => $c->id], ['Accept' => 'application/json'])->assertOk();
         $t->postJson('/api/reglas-categoria', ['texto' => 'proveedor xyz', 'categoria' => 'Proveedores'])->assertCreated();

@@ -48,12 +48,12 @@ class ImportacionTest extends TestCase
     private function libroValido(): UploadedFile
     {
         return $this->excel([
-            'Empresas' => ['RUC (11 dígitos)', [['B' => '20100000001', 'C' => 'LIVEX SAC', 'M' => 'ambos', 'H' => '1,500.50']]],
+            'Empresas' => ['RUC (11 dígitos)', [['B' => '20100000017', 'C' => 'LIVEX SAC', 'M' => 'ambos', 'H' => '1,500.50']]],
             'T_Bancos' => ['RUC empresa', [
-                ['B' => '20100000001', 'D' => '16/12/2026', 'E' => 'BCP', 'F' => 1234, 'G' => 'pen', 'I' => 1000, 'J' => 900, 'K' => 100],
+                ['B' => '20100000017', 'D' => '16/12/2026', 'E' => 'BCP', 'F' => 1234, 'G' => 'pen', 'I' => 1000, 'J' => 900, 'K' => 100],
             ]],
             'T_Cobros_Pagos' => ['RUC empresa', [
-                ['B' => '20100000001', 'D' => 'cobrar', 'E' => 'Cliente X', 'G' => 'Sí', 'H' => 'F001-1', 'L' => 500],
+                ['B' => '20100000017', 'D' => 'cobrar', 'E' => 'Cliente X', 'G' => 'Sí', 'H' => 'F001-1', 'L' => 500],
             ]],
         ]);
     }
@@ -82,11 +82,11 @@ class ImportacionTest extends TestCase
     public function test_un_error_cancela_todo_y_informa_la_fila(): void
     {
         $x = $this->excel([
-            'Empresas' => ['RUC', [['B' => '20100000001', 'C' => 'LIVEX SAC']]],
+            'Empresas' => ['RUC', [['B' => '20100000017', 'C' => 'LIVEX SAC']]],
             'T_Bancos' => ['RUC', [
-                ['B' => '20100000001', 'D' => '16/12/2026', 'E' => 'BCP'],
+                ['B' => '20100000017', 'D' => '16/12/2026', 'E' => 'BCP'],
                 ['B' => '20999999999', 'D' => '16/12/2026', 'E' => 'BBVA'],      // RUC no registrado
-                ['B' => '20100000001', 'D' => '31/02/2026', 'E' => 'IBK'],       // fecha imposible
+                ['B' => '20100000017', 'D' => '31/02/2026', 'E' => 'IBK'],       // fecha imposible
             ]],
         ]);
         $r = $this->como('gerencia')->post('/api/importaciones', ['archivo' => $x], ['Accept' => 'application/json']);
@@ -99,7 +99,7 @@ class ImportacionTest extends TestCase
 
     public function test_rechaza_duplicados_en_sistema_y_en_el_archivo(): void
     {
-        $fila = ['B' => '20100000001', 'C' => 'LIVEX SAC'];
+        $fila = ['B' => '20100000017', 'C' => 'LIVEX SAC'];
         $this->como('gerencia')->post('/api/importaciones', ['archivo' => $this->excel(['Empresas' => ['RUC', [$fila, $fila]]])], ['Accept' => 'application/json'])
             ->assertJsonPath('total_errores', 1);
         $this->como('gerencia')->post('/api/importaciones', ['archivo' => $this->excel(['Empresas' => ['RUC', [$fila]]])], ['Accept' => 'application/json'])->assertJsonPath('ok', true);
@@ -110,18 +110,18 @@ class ImportacionTest extends TestCase
 
     public function test_hoja_con_otro_formato_se_rechaza(): void
     {
-        $x = $this->excel(['T_Bancos' => ['Cualquier cosa', [['B' => '20100000001']]]]);
+        $x = $this->excel(['T_Bancos' => ['Cualquier cosa', [['B' => '20100000017']]]]);
         $this->como('gerencia')->post('/api/importaciones', ['archivo' => $x], ['Accept' => 'application/json'])
             ->assertJsonPath('ok', false);
     }
 
     public function test_tesoreria_no_carga_empresas_ni_planilla(): void
     {
-        Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
         $x = $this->excel([
-            'Empresas' => ['RUC', [['B' => '20100000002', 'C' => 'OTRA SAC']]],
-            'RH_Dotacion' => ['RUC', [['B' => '20100000001', 'D' => '2026-11', 'F' => 'Ventas', 'H' => 'Planilla', 'I' => 3]]],
-            'T_Bancos' => ['RUC', [['B' => '20100000001', 'D' => '16/12/2026', 'E' => 'BCP']]],
+            'Empresas' => ['RUC', [['B' => '20100000025', 'C' => 'OTRA SAC']]],
+            'RH_Dotacion' => ['RUC', [['B' => '20100000017', 'D' => '2026-11', 'F' => 'Ventas', 'H' => 'Planilla', 'I' => 3]]],
+            'T_Bancos' => ['RUC', [['B' => '20100000017', 'D' => '16/12/2026', 'E' => 'BCP']]],
         ]);
         $r = $this->como('tesoreria')->post('/api/importaciones', ['archivo' => $x], ['Accept' => 'application/json']);
         $r->assertJsonPath('ok', true)->assertJsonPath('total_creadas', 1);
@@ -161,10 +161,10 @@ class ImportacionTest extends TestCase
     public function test_importa_la_hoja_socios(): void
     {
         $x = $this->excel([
-            'Empresas' => ['RUC', [['B' => '20100000001', 'C' => 'LIVEX SAC']]],
+            'Empresas' => ['RUC', [['B' => '20100000017', 'C' => 'LIVEX SAC']]],
             'Socios' => ['RUC', [
-                ['B' => '20100000001', 'D' => 'Socio A', 'E' => 'natural', 'F' => 70, 'J' => '01/01/2025', 'K' => 35000],
-                ['B' => '20100000001', 'D' => 'Socio B', 'E' => 'Jurídica', 'F' => '30'],
+                ['B' => '20100000017', 'D' => 'Socio A', 'E' => 'natural', 'F' => 70, 'J' => '01/01/2025', 'K' => 35000],
+                ['B' => '20100000017', 'D' => 'Socio B', 'E' => 'Jurídica', 'F' => '30'],
             ]],
         ]);
         $this->como('gerencia')->post('/api/importaciones', ['archivo' => $x], ['Accept' => 'application/json'])->assertJsonPath('total_creadas', 3);
@@ -176,14 +176,14 @@ class ImportacionTest extends TestCase
     {
         $libro = $this->excel([
             'Empresas' => ['RUC (11 dígitos)', [[
-                'B' => '20100000001', 'C' => 'LIVEX SAC', 'Q' => 'habido', 'R' => 'Ana Pérez', 'S' => 'Lima; Arequipa', 'T' => 'Ventas', 'U' => 'Producción',
+                'B' => '20100000017', 'C' => 'LIVEX SAC', 'Q' => 'habido', 'R' => 'Ana Pérez', 'S' => 'Lima; Arequipa', 'T' => 'Ventas', 'U' => 'Producción',
                 'V' => '3,800.00', 'W' => 6500, 'X' => 'Licencia vigente', 'Y' => 'CM-001', 'Z' => 'operativa', 'AA' => '20/11/2026',
             ]]],
-            'Socios' => ['RUC empresa', [['B' => '20100000001', 'D' => 'Socio A', 'F' => 100]]],
+            'Socios' => ['RUC empresa', [['B' => '20100000017', 'D' => 'Socio A', 'F' => 100]]],
         ]);
         $this->como('gerencia')->post('/api/importaciones', ['archivo' => $libro], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('ok', true);
 
-        $e = Empresa::where('ruc', '20100000001')->first();
+        $e = Empresa::where('ruc', '20100000017')->first();
         $this->assertSame('Habido', $e->condicion_tributaria);
         $this->assertSame('Ana Pérez', $e->gerente);
         $this->assertSame('Operativa', $e->estado_operativo);
@@ -202,7 +202,7 @@ class ImportacionTest extends TestCase
         $libro = IOFactory::load($ruta);
         $hoja = $libro->getSheetByName('Empresas');
         $this->assertStringStartsWith('RUC', (string) $hoja->getCell('B7')->getValue());
-        $hoja->setCellValueExplicit('B8', '20100000077', DataType::TYPE_STRING);
+        $hoja->setCellValueExplicit('B8', '20100000777', DataType::TYPE_STRING);
         $hoja->setCellValue('C8', 'EMPRESA NUEVA SAC');
         $hoja->setCellValue('F8', 'Activo');
         $hoja->setCellValue('M8', 'Ambos');
@@ -211,7 +211,7 @@ class ImportacionTest extends TestCase
         $archivo = new UploadedFile($ruta, 'plantilla_empresas.xlsx', null, null, true);
         $this->post('/api/importaciones', ['archivo' => $archivo], ['Accept' => 'application/json'])
             ->assertOk()->assertJsonPath('ok', true)->assertJsonPath('total_creadas', 1);
-        $this->assertDatabaseHas('empresas', ['ruc' => '20100000077', 'razon_social' => 'EMPRESA NUEVA SAC']);
+        $this->assertDatabaseHas('empresas', ['ruc' => '20100000777', 'razon_social' => 'EMPRESA NUEVA SAC']);
     }
 
     public function test_la_plantilla_de_empresas_exige_permiso_de_crear(): void

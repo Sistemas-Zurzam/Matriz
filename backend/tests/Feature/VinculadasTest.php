@@ -16,7 +16,7 @@ class VinculadasTest extends TestCase
 
     private function empresas(): array
     {
-        return [Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'OUTSOURCING']), Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'LIVEX'])];
+        return [Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'OUTSOURCING']), Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'LIVEX'])];
     }
 
     private function operacion(array $e, array $datos = []): OperacionVinculada

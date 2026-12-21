@@ -30,7 +30,7 @@ class PermisosTest extends TestCase
 
     private function empresa(): Empresa
     {
-        return Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        return Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
     }
 
     public function test_los_tres_perfiles_originales_conservan_sus_permisos(): void
@@ -98,7 +98,7 @@ class PermisosTest extends TestCase
     public function test_quien_valida_solo_alcanza_las_empresas_que_tiene_asignadas(): void
     {
         $a = $this->empresa();
-        $b = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'OTRA SAC']);
+        $b = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'OTRA SAC']);
         $rol = $this->perfil(['bancos' => ['ver', 'validar']], 'Validador');
         $u = User::factory()->create(['role' => $rol->clave]);
         $u->empresasAsignadas()->attach($a->id);
@@ -177,7 +177,7 @@ class PermisosTest extends TestCase
     {
         $rol = $this->perfil(['empresas' => ['ver', 'crear']], 'Alta de empresas');
         $c = $this->como($rol->clave);
-        $id = $c->postJson('/api/empresas', ['ruc' => '20100000055', 'razon_social' => 'NUEVA SAC', 'socios' => [['socio' => 'Ana', 'participacion_directa' => 100]]])->assertCreated()->json('id');
+        $id = $c->postJson('/api/empresas', ['ruc' => '20100000556', 'razon_social' => 'NUEVA SAC', 'socios' => [['socio' => 'Ana', 'participacion_directa' => 100]]])->assertCreated()->json('id');
         $this->assertSame(1, Socio::count());
         $c->postJson('/api/personas', ['nombre' => 'Otra'])->assertCreated();
         $c->putJson("/api/empresas/{$id}", ['gerente' => 'X'])->assertForbidden();

@@ -25,7 +25,7 @@ class CierreMensualTest extends TestCase
 
     private function empresa(): Empresa
     {
-        return Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        return Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
     }
 
     public function test_no_cierra_si_faltan_condiciones(): void

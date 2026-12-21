@@ -134,7 +134,7 @@ export default function Inicio() {
               </div>
             </section>
           ) : (
-            <Aviso tipo="info">Aún no hay datos registrados. Use el menú de la izquierda o «Cargar Excel» para comenzar.</Aviso>
+            <Aviso tipo="info">{['bancos', 'deudas', 'cobros-pagos', 'dotacion'].some((m) => (user.permisos?.[m] ?? []).includes('ver')) ? 'Aún no hay datos registrados. Use el menú de la izquierda o «Cargar Excel» para comenzar.' : 'Este panel muestra cifras de Tesorería y personal, que su perfil no consulta. Trabaje con sus registros desde el menú de la izquierda.'}</Aviso>
           )}
           {det === 'liq' && p.liquidez && <Detalle titulo="Liquidez disponible por empresa" filas={p.liquidez.desglose} enlace="/tesoreria" />}
           {det === 'deu' && p.deuda && <Detalle titulo="Deuda financiera por empresa" filas={p.deuda.desglose} enlace="/r/deudas" />}
@@ -151,10 +151,15 @@ export default function Inicio() {
                     <div role="img" aria-label="Cobros por ventas frente a costo laboral por empresa" className="mt-auto flex items-end justify-around gap-3 overflow-x-auto px-2 pb-1">
                       {p.grafico.empresas.map((d) => (
                         <div key={d.empresa} className="flex shrink-0 flex-col items-center gap-2">
-                          <span className="text-[11px] leading-4 font-semibold text-slate-600">{importe(d.cobros)}</span>
-                          <div className="flex items-end gap-1.5">
-                            <div title={`Cobros: S/ ${importe(d.cobros)}`} className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-600" style={{ height: alto(d.cobros) }} />
-                            <div title={`Costo laboral: S/ ${importe(d.costo_laboral)}`} className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-200" style={{ height: alto(d.costo_laboral) }} />
+                          <div className="flex items-end gap-2">
+                            <div className="flex flex-col items-center gap-1">
+                              <span className="text-[11px] leading-4 font-semibold text-slate-600">{importe(d.cobros)}</span>
+                              <div title={`Cobros: S/ ${importe(d.cobros)}`} className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-600" style={{ height: alto(d.cobros) }} />
+                            </div>
+                            <div className="flex flex-col items-center gap-1">
+                              <span className="text-[11px] leading-4 font-semibold text-slate-600">{importe(d.costo_laboral)}</span>
+                              <div title={`Costo laboral: S/ ${importe(d.costo_laboral)}`} className="w-7 rounded-t-[8px] rounded-b-[3px] bg-azul-200" style={{ height: alto(d.costo_laboral) }} />
+                            </div>
                           </div>
                           <span className="max-w-24 truncate text-xs leading-4 font-medium text-slate-600" title={d.empresa}>{d.empresa}</span>
                         </div>

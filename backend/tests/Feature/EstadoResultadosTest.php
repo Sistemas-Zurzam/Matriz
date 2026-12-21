@@ -22,7 +22,7 @@ class EstadoResultadosTest extends TestCase
     /** @return array{0: Empresa, 1: Empresa, 2: Empresa} */
     private function grupo(): array
     {
-        return [Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']), Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'TEXAJO SAC']), Empresa::forceCreate(['ruc' => '20100000003', 'razon_social' => 'OVERSHARK SAC'])];
+        return [Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']), Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'TEXAJO SAC']), Empresa::forceCreate(['ruc' => '20100000033', 'razon_social' => 'OVERSHARK SAC'])];
     }
 
     public function test_calcula_subtotales_eliminaciones_y_grupo(): void

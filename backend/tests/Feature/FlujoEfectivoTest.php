@@ -20,8 +20,8 @@ class FlujoEfectivoTest extends TestCase
 
     public function test_separa_operacion_financiamiento_y_grupo_y_avisa_si_no_cuadra(): void
     {
-        $a = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
-        $b = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'TEXAJO SAC']);
+        $a = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
+        $b = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'TEXAJO SAC']);
         $this->mov($a, 'Entrada', 'Ventas', 1000);
         $this->mov($a, 'Salida', 'Planilla', 300);
         $this->mov($a, 'Entrada', 'Préstamos', 500);
@@ -46,8 +46,8 @@ class FlujoEfectivoTest extends TestCase
 
     public function test_exige_permiso_y_respeta_el_alcance(): void
     {
-        $a = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
-        $b = Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'TEXAJO SAC']);
+        $a = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
+        $b = Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'TEXAJO SAC']);
         $this->mov($a, 'Entrada', 'Ventas', 100);
         $this->mov($b, 'Entrada', 'Ventas', 70);
         $this->actingAs(User::factory()->create(['role' => 'contabilidad']), 'api')->getJson('/api/contabilidad/flujo-efectivo?anio=2026')->assertForbidden();

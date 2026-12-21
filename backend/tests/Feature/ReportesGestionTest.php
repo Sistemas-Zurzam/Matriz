@@ -17,7 +17,7 @@ class ReportesGestionTest extends TestCase
 
     private function empresa(): Empresa
     {
-        return Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        return Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
     }
 
     private function como(string $rol): User

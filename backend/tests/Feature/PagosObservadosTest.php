@@ -22,7 +22,7 @@ class PagosObservadosTest extends TestCase
         return $this->actingAs(User::factory()->create(['role' => $rol]), 'api');
     }
 
-    private function cuenta(string $ruc = '20100000001'): Cuenta
+    private function cuenta(string $ruc = '20100000017'): Cuenta
     {
         $e = Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => "E $ruc"]);
 
@@ -90,8 +90,8 @@ class PagosObservadosTest extends TestCase
 
     public function test_quien_sustenta_no_da_la_conformidad_y_se_respeta_el_alcance(): void
     {
-        $c1 = $this->cuenta('20100000001');
-        $c2 = $this->cuenta('20100000002');
+        $c1 = $this->cuenta('20100000017');
+        $c2 = $this->cuenta('20100000025');
         $m1 = $this->mov($c1, -3500, null, 'X');
         $m2 = $this->mov($c2, -3500, null, 'Y');
         $g = $this->como('gerencia');

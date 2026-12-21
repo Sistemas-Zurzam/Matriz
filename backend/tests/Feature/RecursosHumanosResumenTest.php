@@ -31,7 +31,7 @@ class RecursosHumanosResumenTest extends TestCase
 
     public function test_resume_costos_personas_y_filas_incompletas_sin_asumir_cero(): void
     {
-        $e = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        $e = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
         $this->dotacion($e, '2026-10', 'Planilla', 3);
         $this->dotacion($e, '2026-11', 'Planilla', 4);
         $this->dotacion($e, '2026-11', 'Honorarios', 2, ['aportes' => null]);
@@ -54,7 +54,7 @@ class RecursosHumanosResumenTest extends TestCase
     public function test_lista_obligaciones_criticas_y_proximas_pero_no_las_atendidas(): void
     {
         Carbon::setTestNow('2026-12-17');
-        $e = Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        $e = Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
         $base = ['empresa_id' => $e->id, 'categoria' => 'CTS', 'estado' => 'Registrado'];
         RhObligacion::forceCreate($base + ['caso' => 'CTS noviembre', 'vencimiento' => '2026-12-10', 'prioridad' => 'Alta', 'estado_caso' => 'Pendiente']);
         RhObligacion::forceCreate($base + ['caso' => 'Reclamo', 'prioridad' => 'Crítica']);

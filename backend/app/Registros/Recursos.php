@@ -11,31 +11,32 @@ use App\Models\Cuenta;
 use App\Models\Deuda;
 use App\Models\Dotacion;
 use App\Models\Empresa;
+use App\Models\ExpedienteLegal;
 use App\Models\Flujo;
 use App\Models\ItemCatalogo;
 use App\Models\Marca;
 use App\Models\MovimientoBancario;
 use App\Models\NtvLinea;
+use App\Models\OperacionVinculada;
+use App\Models\OportunidadTributaria;
 use App\Models\PagoProgramado;
 use App\Models\PartidaConciliacion;
 use App\Models\Persona;
 use App\Models\PlanCuenta;
+use App\Models\Presupuesto;
+use App\Models\Proceso;
+use App\Models\RecomendacionTributaria;
 use App\Models\ReglaCategoria;
+use App\Models\ReglaTributaria;
 use App\Models\RhObligacion;
+use App\Models\Riesgo;
 use App\Models\SaldoDiario;
 use App\Models\Socio;
 use App\Models\TransferenciaInterna;
-use App\Models\ExpedienteLegal;
-use App\Models\OperacionVinculada;
-use App\Models\Presupuesto;
-use App\Models\Proceso;
-use App\Models\Riesgo;
-use App\Models\OportunidadTributaria;
-use App\Models\RecomendacionTributaria;
-use App\Models\ReglaTributaria;
 use App\Models\Tributo;
 use App\Registros\Reglas\CuentaDeLaEmpresa;
 use App\Registros\Reglas\MarcaDeLaEmpresa;
+use App\Registros\Reglas\RucValido;
 use Illuminate\Validation\Rule;
 
 /**
@@ -64,13 +65,13 @@ final class Recursos
 
         return [
             'empresas' => ['modelo' => Empresa::class, 'reglas' => [
-                'ruc' => ['required', 'digits:11'],
+                'ruc' => ['required', 'digits:11', new RucValido],
                 'razon_social' => ['required', 'string', 'max:255'],
                 'nombre_comercial' => ['nullable', 'string', 'max:255'], 'marcas' => ['nullable', 'string', 'max:255'],
                 'actividad' => ['nullable', 'string', 'max:255'],
                 'estado_ruc' => ['nullable', Rule::in(['Activo', 'Suspensión temporal', 'Baja', 'Por verificar'])],
                 'condicion_tributaria' => ['nullable', Rule::in(['Habido', 'No habido', 'No hallado', 'Por verificar'])],
-                'fecha_constitucion' => ['nullable', 'date', 'before_or_equal:today'], 'capital_social' => $imp,
+                'fecha_constitucion' => ['nullable', 'date', 'before_or_equal:today'], 'capital_social' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
                 'regimen_tributario' => ['nullable', 'string', 'max:40'], 'regimen_laboral' => ['nullable', 'string', 'max:40'],
                 'representante_legal' => ['nullable', 'string', 'max:255'], 'gerente' => ['nullable', 'string', 'max:255'],
                 'domicilio_fiscal' => ['nullable', 'string', 'max:255'], 'sedes' => ['nullable', 'string', 'max:255'],
@@ -107,14 +108,14 @@ final class Recursos
 
             'bancos' => ['modelo' => Banco::class, 'reglas' => [
                 'empresa_id' => $emp, 'fecha_corte' => ['required', 'date'], 'banco' => ['required', 'string', 'max:100'],
-                'ultimos4' => ['nullable', 'string', 'max:4'], 'moneda' => ['nullable', Rule::in(['PEN', 'USD'])],
-                'tipo_cambio' => ['nullable', 'numeric', 'min:0'],
-                'saldo_extracto' => $imp, 'saldo_libros' => $imp, 'fondos_restringidos' => $imp,
+                'ultimos4' => ['nullable', 'digits:4'], 'moneda' => ['nullable', Rule::in(['PEN', 'USD'])],
+                'tipo_cambio' => ['nullable', 'numeric', 'min:0', 'required_if:moneda,USD'],
+                'saldo_extracto' => $imp, 'saldo_libros' => $imp, 'fondos_restringidos' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             ] + $comunes],
 
             'cuentas' => ['modelo' => Cuenta::class, 'sin_validacion' => true, 'reglas' => [
                 'empresa_id' => $emp, 'nombre' => ['required', 'string', 'max:100'], 'entidad' => ['nullable', 'string', 'max:100'],
-                'ultimos4' => ['nullable', 'string', 'max:4'], 'moneda' => ['required', Rule::in(['PEN', 'USD'])],
+                'ultimos4' => ['nullable', 'digits:4'], 'moneda' => ['required', Rule::in(['PEN', 'USD'])],
                 'tipo_saldo' => ['required', Rule::in(Cuenta::TIPOS)], 'activa' => ['nullable', 'boolean'],
             ] + $comunes],
 
@@ -164,14 +165,14 @@ final class Recursos
                 'empresa_id' => $emp, 'acreedor' => ['required', 'string', 'max:255'], 'tipo' => ['nullable', 'string', 'max:40'],
                 'moneda' => ['nullable', Rule::in(['PEN', 'USD'])], 'fecha_corte' => ['nullable', 'date'],
                 'monto_original' => $imp, 'capital_pendiente' => ['required', 'numeric', 'min:0'], 'cuota' => $imp,
-                'tasa' => ['nullable', 'numeric', 'min:0'], 'proximo_vencimiento' => ['nullable', 'date'],
+                'tasa' => ['nullable', 'numeric', 'min:0', 'max:100'], 'proximo_vencimiento' => ['nullable', 'date'],
                 'cuotas_pendientes' => ['nullable', 'integer', 'min:0'], 'garantia' => ['nullable', 'string', 'max:255'],
                 'estado_deuda' => ['nullable', Rule::in(['Al día', 'Atrasado', 'Refinanciado', 'Cancelado'])],
             ] + $comunes],
 
             'cobros-pagos' => ['modelo' => CobroPago::class, 'reglas' => [
                 'empresa_id' => $emp, 'tipo' => ['required', Rule::in(['Cobrar', 'Pagar'])],
-                'contraparte' => ['required', 'string', 'max:255'], 'ruc_contraparte' => ['nullable', 'digits:11'],
+                'contraparte' => ['required', 'string', 'max:255'], 'ruc_contraparte' => ['nullable', 'digits:11', new RucValido],
                 'vinculada' => $si, 'documento' => ['required', 'string', 'max:255'],
                 'fecha_emision' => ['nullable', 'date'], 'fecha_vencimiento' => ['nullable', 'date', 'after_or_equal:fecha_emision'], 'fecha_corte' => ['nullable', 'date'],
                 'saldo' => ['required', 'numeric'], 'estado_pago' => ['nullable', Rule::in(['Pendiente', 'Parcial', 'En disputa'])],
@@ -236,7 +237,7 @@ final class Recursos
                 'empresa_id' => $emp, 'periodo' => $per, 'tipo_corte' => $corte, 'area_id' => ['required', 'integer', 'exists:catalogos,id,tipo,departamento'],
                 'marca_id' => ['nullable', 'integer', 'exists:marcas,id', new MarcaDeLaEmpresa],
                 'modalidad' => ['required', Rule::in(['Planilla', 'Honorarios', 'Practicante', 'Tercero', 'Otra', 'Por verificar'])],
-                'personas' => ['required', 'integer', 'min:0'],
+                'personas' => ['required', 'integer', 'min:1'],
                 'remuneracion' => $imp, 'aportes' => $imp, 'provision' => $imp, 'otros' => $imp,
                 'jornada' => ['nullable', 'string', 'max:255'],
             ] + $comunes],
@@ -313,7 +314,7 @@ final class Recursos
                 'empresa_id' => $emp, 'fecha_corte' => ['nullable', 'date'],
                 'categoria' => ['required', Rule::in(['CTS', 'Gratificación', 'Vacaciones', 'Planilla', 'Aportes', 'Contratos', 'Honorarios', 'Liquidaciones', 'Reclamo / inspección', 'Terceros', 'Otro'])],
                 'caso' => ['required', 'string', 'max:255'], 'descripcion' => ['nullable', 'string', 'max:2000'],
-                'personas' => ['nullable', 'integer', 'min:0'], 'monto' => $imp,
+                'personas' => ['nullable', 'integer', 'min:0'], 'monto' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
                 'base_importe' => ['nullable', Rule::in(['Confirmado', 'Estimado', 'Por determinar'])],
                 'vencimiento' => ['nullable', 'date'], 'prioridad' => ['nullable', Rule::in(['Crítica', 'Alta', 'Media', 'Baja'])],
                 'estado_caso' => ['nullable', Rule::in(['Pendiente', 'En revisión', 'En proceso', 'Atendido'])],

@@ -15,7 +15,7 @@ class AlcanceAlertasTest extends TestCase
 
     private function empresas(): array
     {
-        return [Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']), Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'TEXAJO SAC'])];
+        return [Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']), Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'TEXAJO SAC'])];
     }
 
     public function test_usuario_con_empresas_asignadas_solo_ve_y_registra_esas(): void
@@ -52,10 +52,10 @@ class AlcanceAlertasTest extends TestCase
     public function test_alertas_de_revision_licencias_y_ruc(): void
     {
         $hoy = now();
-        Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'A SAC', 'fecha_ultima_revision' => $hoy->copy()->subDays(120)->toDateString(), 'licencias_vence' => $hoy->copy()->addDays(10)->toDateString(), 'estado_ruc' => 'Suspensión temporal']);
-        Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'B SAC', 'fecha_ultima_revision' => $hoy->copy()->subDays(10)->toDateString(), 'licencias_vence' => $hoy->copy()->subDays(3)->toDateString(), 'condicion_tributaria' => 'No habido']);
-        Empresa::forceCreate(['ruc' => '20100000003', 'razon_social' => 'C SAC', 'fecha_ultima_revision' => $hoy->copy()->subDays(5)->toDateString(), 'licencias_vence' => $hoy->copy()->addDays(200)->toDateString(), 'estado_ruc' => 'Activo']);
-        Empresa::forceCreate(['ruc' => '20100000004', 'razon_social' => 'D SAC']);
+        Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'A SAC', 'fecha_ultima_revision' => $hoy->copy()->subDays(120)->toDateString(), 'licencias_vence' => $hoy->copy()->addDays(10)->toDateString(), 'estado_ruc' => 'Suspensión temporal']);
+        Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'B SAC', 'fecha_ultima_revision' => $hoy->copy()->subDays(10)->toDateString(), 'licencias_vence' => $hoy->copy()->subDays(3)->toDateString(), 'condicion_tributaria' => 'No habido']);
+        Empresa::forceCreate(['ruc' => '20100000033', 'razon_social' => 'C SAC', 'fecha_ultima_revision' => $hoy->copy()->subDays(5)->toDateString(), 'licencias_vence' => $hoy->copy()->addDays(200)->toDateString(), 'estado_ruc' => 'Activo']);
+        Empresa::forceCreate(['ruc' => '20100000041', 'razon_social' => 'D SAC']);
 
         $a = $this->actingAs(User::factory()->create(['role' => 'rrhh']), 'api')->getJson('/api/panel')->assertOk()->json('alertas');
         $this->assertSame(1, $a['sin_revision']);

@@ -225,3 +225,9 @@ input[type=file] { max-width: 100%; }
   /* Los botones de acción del encabezado se reparten el ancho. */
   .acciones-pagina > * { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Campo con error: borde rojo además del mensaje, para no depender solo del color del texto. */
+[aria-invalid="true"] {
+  border-color: #b91c1c !important;
+  box-shadow: 0 0 0 1px #b91c1c;
+}

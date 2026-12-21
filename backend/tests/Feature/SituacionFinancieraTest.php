@@ -22,7 +22,7 @@ class SituacionFinancieraTest extends TestCase
     /** @return array{0: Empresa, 1: Empresa, 2: Empresa} */
     private function grupo(): array
     {
-        return [Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']), Empresa::forceCreate(['ruc' => '20100000002', 'razon_social' => 'TEXAJO SAC']), Empresa::forceCreate(['ruc' => '20100000003', 'razon_social' => 'IMPORT SAC'])];
+        return [Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']), Empresa::forceCreate(['ruc' => '20100000025', 'razon_social' => 'TEXAJO SAC']), Empresa::forceCreate(['ruc' => '20100000033', 'razon_social' => 'IMPORT SAC'])];
     }
 
     public function test_calcula_cuadre_endeudamiento_y_grupo_sin_saldos_entre_vinculadas(): void

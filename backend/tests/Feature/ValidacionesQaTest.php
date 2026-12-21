@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Empresa;
 use App\Models\ItemCatalogo;
 use App\Models\User;
+use App\Registros\Reglas\RucValido;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,13 +16,13 @@ class ValidacionesQaTest extends TestCase
 
     private function empresa(): Empresa
     {
-        return Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        return Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
     }
 
     public function test_no_acepta_fechas_futuras_en_empresas(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'gerencia']), 'api');
-        $base = ['ruc' => '20555555551', 'razon_social' => 'NUEVA SAC'];
+        $base = ['ruc' => '20555555513', 'razon_social' => 'NUEVA SAC'];
 
         $this->postJson('/api/empresas', $base + ['fecha_constitucion' => now()->addYear()->toDateString()])->assertStatus(422)->assertJsonValidationErrors('fecha_constitucion')
             ->assertJsonPath('errors.fecha_constitucion.0', 'Fecha de constitución no puede ser una fecha futura.');
@@ -71,5 +72,28 @@ class ValidacionesQaTest extends TestCase
 
         $r = $this->postJson('/api/auth/cambiar-password', ['actual' => 'password', 'nueva' => 'SoloLetrasAqui', 'nueva_confirmation' => 'SoloLetrasAqui']);
         $this->assertStringNotContainsString('validation.', json_encode($r->json()));
+    }
+
+    public function test_el_ruc_debe_tener_digito_verificador_correcto(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'gerencia']), 'api');
+
+        $this->postJson('/api/empresas', ['ruc' => '20123456789', 'razon_social' => 'MALA SAC'])->assertStatus(422)->assertJsonPath('errors.ruc.0', 'El RUC no es válido: el dígito verificador no coincide.');
+        $this->postJson('/api/empresas', ['ruc' => '20131312955', 'razon_social' => 'BUENA SAC'])->assertCreated();
+        $this->assertTrue(RucValido::esValido('20131312955'));
+        $this->assertFalse(RucValido::esValido('2013131295'));
+    }
+
+    public function test_otras_validaciones_de_qa(): void
+    {
+        $e = $this->empresa();
+        $this->actingAs(User::factory()->create(['role' => 'gerencia']), 'api');
+
+        $this->postJson('/api/empresas', ['ruc' => '20131312955', 'razon_social' => 'CAP SAC', 'capital_social' => -5])->assertStatus(422)->assertJsonValidationErrors('capital_social');
+        $banco = ['empresa_id' => $e->id, 'fecha_corte' => '2026-12-16', 'banco' => 'BCP', 'saldo_extracto' => 100, 'saldo_libros' => 100];
+        $this->postJson('/api/bancos', ['ultimos4' => 'abcd'] + $banco)->assertStatus(422)->assertJsonValidationErrors('ultimos4');
+        $this->postJson('/api/bancos', ['moneda' => 'USD'] + $banco)->assertStatus(422)->assertJsonValidationErrors('tipo_cambio');
+        $this->postJson('/api/bancos', ['fondos_restringidos' => -1] + $banco)->assertStatus(422)->assertJsonValidationErrors('fondos_restringidos');
+        $this->postJson('/api/rh-obligaciones', ['empresa_id' => $e->id, 'categoria' => 'CTS', 'caso' => 'X', 'monto' => -10])->assertStatus(422)->assertJsonValidationErrors('monto');
     }
 }

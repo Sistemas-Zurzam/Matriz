@@ -21,7 +21,7 @@ class TributarioTest extends TestCase
         parent::tearDown();
     }
 
-    private function empresa(string $ruc = '20100000001', string $nombre = 'LIVEX SAC'): Empresa
+    private function empresa(string $ruc = '20100000017', string $nombre = 'LIVEX SAC'): Empresa
     {
         return Empresa::forceCreate(['ruc' => $ruc, 'razon_social' => $nombre, 'regimen_tributario' => 'Régimen General']);
     }
@@ -103,7 +103,7 @@ class TributarioTest extends TestCase
     public function test_respeta_las_empresas_asignadas_y_los_gastos_sin_sustento_son_informativos(): void
     {
         $propia = $this->empresa();
-        $ajena = $this->empresa('20100000002', 'TEXAJO SAC');
+        $ajena = $this->empresa('20100000025', 'TEXAJO SAC');
         $this->tributo($propia);
         $this->tributo($ajena, ['determinado' => 777]);
         ContabResultado::forceCreate(['empresa_id' => $propia->id, 'periodo' => '2026-10', 'cuenta_contable' => '63', 'concepto_contable' => 'Servicios', 'clasificacion' => 'Gasto operativo', 'importe_sin_igv' => 400, 'estado' => 'Registrado']);

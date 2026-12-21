@@ -17,7 +17,7 @@ class PresupuestosTest extends TestCase
 
     private function empresa(): Empresa
     {
-        return Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        return Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
     }
 
     private function resultado(Empresa $e, string $clasificacion, float $importe, string $periodo = '2026-11', array $extra = []): void

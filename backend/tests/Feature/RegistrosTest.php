@@ -18,7 +18,7 @@ class RegistrosTest extends TestCase
 
     private function empresa(): Empresa
     {
-        return Empresa::forceCreate(['ruc' => '20100000001', 'razon_social' => 'LIVEX SAC']);
+        return Empresa::forceCreate(['ruc' => '20100000017', 'razon_social' => 'LIVEX SAC']);
     }
 
     public function test_rrhh_no_ve_tesoreria_ni_tesoreria_ve_planilla(): void
@@ -66,9 +66,9 @@ class RegistrosTest extends TestCase
 
     public function test_solo_gerencia_crea_empresas_y_ruc_es_unico(): void
     {
-        $this->como('tesoreria')->postJson('/api/empresas', ['ruc' => '20100000002', 'razon_social' => 'X'])->assertForbidden();
-        $this->como('gerencia')->postJson('/api/empresas', ['ruc' => '20100000002', 'razon_social' => 'X'])->assertCreated();
-        $this->como('gerencia')->postJson('/api/empresas', ['ruc' => '20100000002', 'razon_social' => 'Y'])->assertStatus(422);
+        $this->como('tesoreria')->postJson('/api/empresas', ['ruc' => '20100000025', 'razon_social' => 'X'])->assertForbidden();
+        $this->como('gerencia')->postJson('/api/empresas', ['ruc' => '20100000025', 'razon_social' => 'X'])->assertCreated();
+        $this->como('gerencia')->postJson('/api/empresas', ['ruc' => '20100000025', 'razon_social' => 'Y'])->assertStatus(422);
     }
 
     public function test_validar_no_a_si_mismo_y_validado_no_se_edita(): void
