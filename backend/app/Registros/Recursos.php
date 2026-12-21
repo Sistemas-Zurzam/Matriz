@@ -25,6 +25,7 @@ use App\Models\RhObligacion;
 use App\Models\SaldoDiario;
 use App\Models\Socio;
 use App\Models\TransferenciaInterna;
+use App\Models\Tributo;
 use App\Registros\Reglas\CuentaDeLaEmpresa;
 use App\Registros\Reglas\MarcaDeLaEmpresa;
 use Illuminate\Validation\Rule;
@@ -39,7 +40,7 @@ final class Recursos
     public const TITULOS = [
         'empresas' => 'Empresas', 'bancos' => 'Bancos y caja', 'deudas' => 'Préstamos', 'cobros-pagos' => 'Por cobrar y pagar',
         'flujos' => 'Ingresos y egresos', 'transferencias-internas' => 'Transferencias internas',
-        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales',
+        'dotacion' => 'Dotación y costo de personal', 'rh-obligaciones' => 'Obligaciones laborales', 'tributos' => 'Obligaciones tributarias',
         'cuentas' => 'Cuentas', 'contab-resultados' => 'Registro de resultados', 'contab-balances' => 'Registro de balance', 'alertas' => 'Alertas y planes de acción', 'ntv-lineas' => 'Conciliación de ventas (NTV)', 'pagos-programados' => 'Programación de pagos', 'partidas-conciliacion' => 'Conciliación bancaria', 'movimientos-bancarios' => 'Movimientos bancarios', 'reglas-categoria' => 'Reglas de categoría', 'saldos-diarios' => 'Cierre de caja diario', 'socios' => 'Socios', 'personas' => 'Personas', 'marcas' => 'Marcas', 'catalogos' => 'Catálogos', 'plan-cuentas' => 'Plan de cuentas',
     ];
 
@@ -216,6 +217,16 @@ final class Recursos
                 'cuenta_contable' => ['required', 'string', 'max:20'], 'concepto_contable' => ['required', 'string', 'max:255'],
                 'grupo_contable' => ['required', Rule::in(ContabBalance::GRUPOS)], 'naturaleza' => ['nullable', Rule::in(['Deudor', 'Acreedor'])],
                 'vinculada' => $si, 'contraparte' => ['nullable', 'string', 'max:255'], 'importe_saldo' => ['required', 'numeric', 'between:-999999999999,999999999999'],
+            ] + $comunes],
+
+            'tributos' => ['modelo' => Tributo::class, 'reglas' => [
+                'empresa_id' => $emp, 'periodo' => $per, 'tipo_corte' => $corte,
+                'tributo' => ['required', Rule::in(Tributo::TRIBUTOS)],
+                'estado_declaracion' => ['required', Rule::in(Tributo::ESTADOS_DECLARACION)],
+                'base_imponible' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'determinado' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+                'credito_fiscal' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'pagado' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+                'multas_intereses' => ['nullable', 'numeric', 'min:0', 'max:999999999999'], 'fraccionamiento' => $si,
+                'fecha_vencimiento' => ['nullable', 'date'], 'fecha_presentacion' => ['nullable', 'date'],
             ] + $comunes],
 
             'rh-obligaciones' => ['modelo' => RhObligacion::class, 'reglas' => [

@@ -35,6 +35,7 @@ final class Presentacion
         'participacion_directa' => 'Participación directa (%)', 'participacion_indirecta' => 'Participación indirecta (%)',
         'grupo' => 'Empresa vinculada / grupo', 'fecha_vigencia' => 'Fecha de vigencia', 'aportes' => 'Aportes / capital (S/)', 'nombre' => 'Nombre', 'documento_identidad' => 'Documento de identidad (DNI, CE o RUC)', 'cuenta_id' => 'Cuenta', 'tipo_saldo' => 'Tipo de saldo', 'entidad' => 'Entidad', 'activa' => 'Activa', 'saldo_cierre' => 'Saldo al cierre', 'nro_documento' => 'N.º de documento / operación', 'estado_partida' => 'Estado de la partida', 'fecha_conciliada' => 'Fecha en que se conciliró', 'codigo' => 'Código', 'ambito' => 'Se usa en', 'beneficiario' => 'Beneficiario', 'texto' => 'Si el concepto contiene', 'prioridad' => 'Prioridad', 'estado_caso' => 'Estado', 'accion' => 'Acción / responsable',
         'cuenta_contable' => 'Cuenta / código', 'concepto_contable' => 'Concepto / descripción', 'clasificacion' => 'Clasificación', 'fijo_variable' => 'Fijo / variable',
+        'tributo' => 'Tributo', 'estado_declaracion' => 'Estado de la declaración', 'base_imponible' => 'Base imponible (S/)', 'determinado' => 'Determinado (S/)', 'credito_fiscal' => 'Crédito fiscal (S/)', 'pagado' => 'Pagado (S/)', 'multas_intereses' => 'Multas e intereses (S/)', 'fraccionamiento' => 'Con fraccionamiento', 'fecha_presentacion' => 'Fecha de presentación',
         'importe_sin_igv' => 'Importe sin IGV recuperable (S/)', 'grupo_contable' => 'Grupo contable', 'naturaleza' => 'Naturaleza (deudor / acreedor)', 'importe_saldo' => 'Importe saldo (S/)',
     ];
 
@@ -43,6 +44,7 @@ final class Presentacion
         'bancos' => ['disponible' => 'Disponible (S/)', 'diferencia_por_conciliar' => 'Dif. por conciliar (S/)'],
         'deudas' => ['interes_mensual' => 'Interés mensual (S/)'],
         'cobros-pagos' => ['dias_atraso' => 'Días de atraso'],
+        'tributos' => ['saldo_por_pagar' => 'Saldo por pagar (S/)'],
         'dotacion' => ['costo_total' => 'Costo total (S/)', 'costo_por_persona' => 'Costo por persona (S/)'],
     ];
 
@@ -68,6 +70,7 @@ final class Presentacion
         'plan-cuentas' => ['Cuenta' => ['codigo', 'nombre', 'ambito', 'grupo_contable', 'clasificacion', 'naturaleza', 'activa']],
         'contab-resultados' => ['Registro' => ['empresa_id', 'periodo', 'tipo_corte', 'marca_id', 'centro_costo_id'], 'Cuenta' => ['cuenta_contable', 'concepto_contable', 'clasificacion', 'fijo_variable', 'vinculada'], 'Importe' => ['importe_sin_igv']],
         'contab-balances' => ['Cuenta' => ['empresa_id', 'fecha_corte', 'cuenta_contable', 'concepto_contable', 'grupo_contable', 'naturaleza', 'vinculada', 'contraparte'], 'Saldo' => ['importe_saldo']],
+        'tributos' => ['Obligación' => ['empresa_id', 'periodo', 'tipo_corte', 'tributo', 'estado_declaracion'], 'Importes (S/)' => ['base_imponible', 'determinado', 'credito_fiscal', 'pagado', 'multas_intereses', 'fraccionamiento'], 'Fechas' => ['fecha_vencimiento', 'fecha_presentacion']],
         'rh-obligaciones' => ['Caso' => ['empresa_id', 'fecha_corte', 'categoria', 'caso', 'descripcion', 'personas'], 'Importe y seguimiento' => ['monto', 'base_importe', 'vencimiento', 'prioridad', 'estado_caso', 'accion']],
     ];
 

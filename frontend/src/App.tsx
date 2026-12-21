@@ -24,6 +24,7 @@ import FlujoEfectivo from '@/pages/FlujoEfectivo'
 import SituacionFinanciera from '@/pages/SituacionFinanciera'
 import ProgramacionPagos from '@/pages/ProgramacionPagos'
 import Antiguedad from '@/pages/Antiguedad'
+import Tributario from '@/pages/Tributario'
 import Conciliacion from '@/pages/Conciliacion'
 import Registros from '@/pages/Registros'
 import Usuarios from '@/pages/Usuarios'
@@ -62,6 +63,7 @@ export default function App() {
             <Route path="tesoreria/prestamos/:id" element={<Cronograma />} />
             <Route path="contabilidad/cruces" element={<CrucesTesoreria />} />
             <Route path="contabilidad/cierre" element={<CierreContable />} />
+            <Route path="tributario" element={<Tributario />} />
             <Route path="contabilidad/flujo" element={<FlujoEfectivo />} />
             <Route path="contabilidad/situacion" element={<SituacionFinanciera />} />
             <Route path="contabilidad/resultados" element={<EstadoResultados />} />

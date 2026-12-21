@@ -23,6 +23,7 @@ use App\Http\Controllers\ResumenTesoreriaController;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\RucPdfController;
 use App\Http\Controllers\SustentoController;
+use App\Http\Controllers\TributarioController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ValidacionController;
 use Illuminate\Support\Facades\Route;
@@ -84,6 +85,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::post('contabilidad/cierres/reabrir', [ContabilidadController::class, 'reabrirMes']);
     Route::get('contabilidad/flujo-efectivo', [ContabilidadController::class, 'flujoEfectivo']);
     Route::get('contabilidad/situacion-financiera', [ContabilidadController::class, 'situacionFinanciera']);
+    Route::get('tributario/resumen', [TributarioController::class, 'resumen']);
     Route::get('tesoreria/calendario', CalendarioTesoreriaController::class);
     Route::get('ntv/conciliacion', [NtvController::class, 'index']);
     Route::get('ntv/conciliacion/{ntv}', [NtvController::class, 'detalle'])->where('ntv', '.+');

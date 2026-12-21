@@ -70,4 +70,5 @@ export const RECURSOS: Record<string, string> = {
   'contab-resultados': 'Registro de resultados',
   'contab-balances': 'Registro de balance',
   'plan-cuentas': 'Plan de cuentas',
+  tributos: 'Obligaciones tributarias',
 }

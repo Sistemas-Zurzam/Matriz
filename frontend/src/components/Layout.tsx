@@ -1,4 +1,4 @@
-import { ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma } from 'lucide-react'
+import { ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma, Percent } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BarraSuperiorMovil, MenuInferiorMovil, type TabMovil } from '@/components/NavegacionMovil'
@@ -28,6 +28,7 @@ const ICONOS: Record<string, LucideIcon> = {
   'contab-resultados': BookOpenCheck,
   'contab-balances': Sigma,
   'plan-cuentas': ListChecks,
+  tributos: Percent,
 }
 
 /** Agrupa los registros por área, como el prototipo. Un registro que el perfil no puede ver no aparece. */
@@ -35,6 +36,7 @@ const SECCIONES = [
   { titulo: 'Grupo', recursos: ['empresas'] },
   { titulo: 'Tesorería', recursos: ['cuentas', 'bancos', 'deudas', 'cobros-pagos', 'flujos', 'transferencias-internas'] },
   { titulo: 'Contabilidad', recursos: ['contab-resultados', 'contab-balances', 'plan-cuentas'] },
+  { titulo: 'Planeamiento tributario', recursos: ['tributos'] },
   { titulo: 'Recursos humanos', recursos: ['dotacion', 'rh-obligaciones'] },
 ]
 
@@ -138,7 +140,7 @@ export default function Layout() {
             if (sec.titulo === 'Tesorería') return <MenuTesoreria key={sec.titulo} user={user} />
             const items = sec.recursos.filter((r) => user.menu.includes(r))
             const informes = sec.titulo === 'Contabilidad' && (user.permisos?.['contab-resultados'] ?? []).includes('ver')
-            return items.length ? <Seccion key={sec.titulo} titulo={sec.titulo}>{informes && <Item to="/contabilidad/resultados" icono={ChartColumn}>Estado de resultados</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/situacion" icono={Scale}>Situación financiera</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.flujos ?? []).includes('ver') && <Item to="/contabilidad/flujo" icono={Waves}>Flujo de efectivo</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-resultados'] ?? []).includes('ver') && <Item to="/contabilidad/cierre" icono={ShieldCheck}>Cierre mensual</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/cruces" icono={ArrowLeftRight}>Cruce con Tesorería</Item>}{items.map((r) => <Item key={r} to={`/r/${r}`} icono={ICONOS[r] ?? FileText}>{RECURSOS[r] ?? r}</Item>)}</Seccion> : null
+            return items.length ? <Seccion key={sec.titulo} titulo={sec.titulo}>{informes && <Item to="/contabilidad/resultados" icono={ChartColumn}>Estado de resultados</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/situacion" icono={Scale}>Situación financiera</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.flujos ?? []).includes('ver') && <Item to="/contabilidad/flujo" icono={Waves}>Flujo de efectivo</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-resultados'] ?? []).includes('ver') && <Item to="/contabilidad/cierre" icono={ShieldCheck}>Cierre mensual</Item>}{sec.titulo === 'Contabilidad' && (user.permisos?.['contab-balances'] ?? []).includes('ver') && <Item to="/contabilidad/cruces" icono={ArrowLeftRight}>Cruce con Tesorería</Item>}{sec.titulo === 'Planeamiento tributario' && <Item to="/tributario" icono={Landmark}>Carga tributaria</Item>}{items.map((r) => <Item key={r} to={`/r/${r}`} icono={ICONOS[r] ?? FileText}>{RECURSOS[r] ?? r}</Item>)}</Seccion> : null
           })}
           <Seccion titulo="Sistema">
             {puedeCargar && <Item to="/importar" icono={FileSpreadsheet}>Cargar Excel</Item>}
