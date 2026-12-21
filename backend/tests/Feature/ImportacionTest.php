@@ -2,10 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Banco;
+use App\Models\CobroPago;
+use App\Models\Dotacion;
 use App\Models\Empresa;
+use App\Models\Socio;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Tests\TestCase;
@@ -22,7 +27,7 @@ class ImportacionTest extends TestCase
     /** Arma un .xlsx con la misma disposición que la plantilla: encabezados en la fila 7, datos desde la 8. */
     private function excel(array $hojas): UploadedFile
     {
-        $x = new Spreadsheet();
+        $x = new Spreadsheet;
         $x->removeSheetByIndex(0);
         foreach ($hojas as $nombre => [$encabezadoB, $filas]) {
             $h = $x->createSheet();
@@ -60,11 +65,11 @@ class ImportacionTest extends TestCase
         $e = Empresa::first();
         $this->assertEquals(1500.5, $e->capital_social);
         $this->assertSame('Ambos', $e->clientes);
-        $b = \App\Models\Banco::first();
+        $b = Banco::first();
         $this->assertSame('1234', $b->ultimos4);
         $this->assertSame('2026-12-16', substr((string) $b->fecha_corte, 0, 10));
         $this->assertSame('900.00', $b->disponible);
-        $this->assertTrue((bool) \App\Models\CobroPago::first()->vinculada);
+        $this->assertTrue((bool) CobroPago::first()->vinculada);
     }
 
     public function test_simulacion_no_guarda_nada(): void
@@ -89,7 +94,7 @@ class ImportacionTest extends TestCase
         $this->assertSame([9, 10], collect($r->json('hojas.1.errores'))->pluck('fila')->all());
         $this->assertCount(1, $r->json('hojas.1.errores.0.mensajes'), 'un solo mensaje por problema, sin repetir');
         $this->assertSame(0, Empresa::count(), 'no debe quedar nada a medias');
-        $this->assertSame(0, \App\Models\Banco::count());
+        $this->assertSame(0, Banco::count());
     }
 
     public function test_rechaza_duplicados_en_sistema_y_en_el_archivo(): void
@@ -121,7 +126,7 @@ class ImportacionTest extends TestCase
         $r = $this->como('tesoreria')->post('/api/importaciones', ['archivo' => $x], ['Accept' => 'application/json']);
         $r->assertJsonPath('ok', true)->assertJsonPath('total_creadas', 1);
         $this->assertSame(1, Empresa::count());
-        $this->assertSame(0, \App\Models\Dotacion::count());
+        $this->assertSame(0, Dotacion::count());
         $this->assertCount(2, array_filter($r->json('hojas'), fn ($h) => isset($h['omitida'])));
     }
 
@@ -130,11 +135,11 @@ class ImportacionTest extends TestCase
         $g = $this->como('gerencia');
         $id = $g->post('/api/importaciones', ['archivo' => $this->libroValido()], ['Accept' => 'application/json'])->json('importacion_id');
         $this->assertNotNull($id);
-        \App\Models\Banco::first()->forceFill(['estado' => 'Validado'])->save();
+        Banco::first()->forceFill(['estado' => 'Validado'])->save();
         $g->postJson("/api/importaciones/$id/revertir")->assertStatus(409);
-        $this->assertSame(1, \App\Models\Banco::count());
+        $this->assertSame(1, Banco::count());
 
-        \App\Models\Banco::first()->forceFill(['estado' => 'Registrado'])->save();
+        Banco::first()->forceFill(['estado' => 'Registrado'])->save();
         $g->postJson("/api/importaciones/$id/revertir")->assertOk();
         $this->assertSame(0, Empresa::count());
         $g->postJson("/api/importaciones/$id/revertir")->assertStatus(409);
@@ -163,8 +168,8 @@ class ImportacionTest extends TestCase
             ]],
         ]);
         $this->como('gerencia')->post('/api/importaciones', ['archivo' => $x], ['Accept' => 'application/json'])->assertJsonPath('total_creadas', 3);
-        $this->assertSame(2, \App\Models\Socio::count());
-        $this->assertSame('Natural', \App\Models\Socio::first()->tipo_persona);
+        $this->assertSame(2, Socio::count());
+        $this->assertSame('Natural', Socio::first()->tipo_persona);
     }
 
     public function test_empresas_carga_los_campos_de_la_ficha_completa_y_los_socios(): void
@@ -184,6 +189,33 @@ class ImportacionTest extends TestCase
         $this->assertSame('Operativa', $e->estado_operativo);
         $this->assertEquals(3800, $e->costo_tributario_mensual);
         $this->assertSame('2026-11-20', substr((string) $e->fecha_ultima_revision, 0, 10));
-        $this->assertSame(1, \App\Models\Socio::where('empresa_id', $e->id)->count());
+        $this->assertSame(1, Socio::where('empresa_id', $e->id)->count());
+    }
+
+    public function test_la_plantilla_de_empresas_se_descarga_y_se_puede_importar(): void
+    {
+        $this->como('gerencia');
+        $res = $this->get('/api/importaciones/plantilla-empresas')->assertOk();
+        $ruta = tempnam(sys_get_temp_dir(), 'pl').'.xlsx';
+        file_put_contents($ruta, $res->streamedContent());
+
+        $libro = IOFactory::load($ruta);
+        $hoja = $libro->getSheetByName('Empresas');
+        $this->assertStringStartsWith('RUC', (string) $hoja->getCell('B7')->getValue());
+        $hoja->setCellValueExplicit('B8', '20100000077', DataType::TYPE_STRING);
+        $hoja->setCellValue('C8', 'EMPRESA NUEVA SAC');
+        $hoja->setCellValue('F8', 'Activo');
+        $hoja->setCellValue('M8', 'Ambos');
+        IOFactory::createWriter($libro, 'Xlsx')->save($ruta);
+
+        $archivo = new UploadedFile($ruta, 'plantilla_empresas.xlsx', null, null, true);
+        $this->post('/api/importaciones', ['archivo' => $archivo], ['Accept' => 'application/json'])
+            ->assertOk()->assertJsonPath('ok', true)->assertJsonPath('total_creadas', 1);
+        $this->assertDatabaseHas('empresas', ['ruc' => '20100000077', 'razon_social' => 'EMPRESA NUEVA SAC']);
+    }
+
+    public function test_la_plantilla_de_empresas_exige_permiso_de_crear(): void
+    {
+        $this->como('tesoreria')->get('/api/importaciones/plantilla-empresas')->assertForbidden();
     }
 }

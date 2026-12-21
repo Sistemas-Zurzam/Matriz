@@ -123,6 +123,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
     Route::post('cierre-caja/reabrir', [CierreCajaController::class, 'reabrir']);
     Route::get('relaciones', RelacionesController::class);
     Route::get('importaciones', [ImportacionController::class, 'index']);
+    Route::get('importaciones/plantilla-empresas', [ImportacionController::class, 'plantillaEmpresas']);
     Route::post('importaciones', [ImportacionController::class, 'store'])->middleware('throttle:20,1');
     Route::post('importaciones/{id}/revertir', [ImportacionController::class, 'revertir'])->whereNumber('id');
 

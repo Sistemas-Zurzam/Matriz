@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { Aviso, Boton, EncabezadoPagina } from '@/components/ui'
 import { Modal } from '@/components/Modal'
 import { Insignia, Tarjeta } from '@/components/rentabilidad'
-import { api, type Lote, type ResultadoCarga } from '@/lib/api'
+import { api, descargar, type Lote, type ResultadoCarga } from '@/lib/api'
 import { descargarCsv } from '@/lib/rentabilidad'
 import { cn } from '@/lib/utils'
 
@@ -81,6 +81,11 @@ export default function Importar() {
     void enviar(f, true)
   }
 
+  async function bajarPlantilla() {
+    setError('')
+    try { await descargar('/importaciones/plantilla-empresas', 'plantilla_empresas.xlsx') } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo descargar la plantilla') }
+  }
+
   function cerrar() { setArchivo(null); setRevision(null); setErrorModal(''); if (entrada.current) entrada.current.value = '' }
 
   function soltar(e: DragEvent) { e.preventDefault(); setEncima(false); elegir(e.dataTransfer.files[0]) }
@@ -124,9 +129,14 @@ export default function Importar() {
             <span className="text-base leading-6 font-semibold text-marino-950">Arrastra tu archivo aquí</span>
             <span className="text-xs leading-4 text-slate-400">o haz clic para elegirlo · .xlsx hasta {MAX_MB} MB</span>
           </button>
-          <div className="flex flex-col gap-2 text-[13px] leading-5 text-slate-600">
-            <span className="text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">Plantilla</span>
-            <p className="flex items-start gap-2"><FileSpreadsheet className="mt-0.5 size-4 shrink-0 text-azul-600" aria-hidden /><span>«Zurzam Matriz Maestra 2027»: encabezados en la fila 7, datos desde la fila 8.</span></p>
+          <div className="flex flex-col gap-3 text-[13px] leading-5 text-slate-600">
+            <span className="text-xs leading-4 font-semibold tracking-[0.04em] text-slate-400 uppercase">Plantillas</span>
+            <button type="button" onClick={() => void bajarPlantilla()} className="flex items-center gap-2 rounded-[10px] px-1 py-1 text-left text-marino-950 transition hover:bg-slate-50">
+              <FileSpreadsheet className="size-4 shrink-0 text-azul-600" aria-hidden />
+              <span className="min-w-0 flex-1">Alta de empresas</span>
+              <Download className="size-4 shrink-0 text-azul-600" aria-hidden />
+            </button>
+            <p className="text-xs leading-4 text-slate-400">Una empresa por fila desde la fila 8; el RUC no se puede repetir. Para cargar otros registros (cobros, deudas, personal…) use «Zurzam Matriz Maestra 2027».</p>
             {user?.role !== 'gerencia' && <p>Solo se cargan las hojas de su área; las demás se omiten.</p>}
           </div>
         </Tarjeta>
