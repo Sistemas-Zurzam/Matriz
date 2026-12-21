@@ -54,7 +54,7 @@ final class PlantillaEmpresas
         $hoja = $libro->getActiveSheet();
         $hoja->setTitle('Empresas');
 
-        $hoja->setCellValue('B2', 'Plantilla de carga de empresas · Zurzam Matriz');
+        $hoja->setCellValue('B2', 'Plantilla de carga de empresas · Gestión Zurzam');
         $hoja->getStyle('B2')->getFont()->setBold(true)->setSize(14);
         $hoja->setCellValue('B3', 'Escriba una empresa por fila desde la fila 8. Las columnas con * son obligatorias. No use fórmulas ni cambie los encabezados de la fila 7.');
         $hoja->setCellValue('B4', 'El RUC va como texto de 11 dígitos y no se puede repetir. Las columnas con lista (estado, clientes, condición) muestran sus opciones al elegir la celda.');

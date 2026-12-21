@@ -6,7 +6,7 @@ import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 type Permisos = Record<string, string[]>
-type Perfil = { id: number; clave: string; nombre: string; descripcion: string | null; sistema: boolean; usuarios: number; permisos: Permisos }
+type Perfil = { id: number; clave: string; nombre: string; descripcion: string | null; sistema: boolean; usuarios: number; permisos: Permisos; consulta_tesoreria?: boolean }
 type Modulo = { clave: string; titulo: string; acciones: string[] }
 type Accion = { clave: string; titulo: string }
 type Datos = { roles: Perfil[]; modulos: Modulo[]; acciones: Accion[] }
@@ -66,6 +66,20 @@ export default function Perfiles() {
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar') } finally { setGuardando(false) }
   }
 
+  const sinGuardar = !!actual && JSON.stringify(Object.entries(permisos).map(([k, v]) => [k, [...v].sort()]).sort()) !== JSON.stringify(Object.entries(actual.permisos).map(([k, v]) => [k, [...v].sort()]).sort())
+
+  /** Da o quita al instante el ver de flujo de efectivo y cruces (Tesorería, solo lectura). */
+  async function consultaTesoreria(activo: boolean) {
+    if (!actual) return
+    if (activo && !confirm(`¿Permitir que «${actual.nombre}» consulte Tesorería (flujo de efectivo y cruces)? Solo podrá ver, no registrar. Confirme antes con Gerencia.`)) return
+    setError(''); setOk('')
+    try {
+      await api(`/roles/${actual.id}/consulta-tesoreria`, { method: 'PUT', body: JSON.stringify({ activo }) })
+      await cargar(actual.id)
+      setOk(activo ? 'Listo: este perfil ya puede consultar el flujo de efectivo y los cruces.' : 'Listo: este perfil ya no ve Tesorería.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cambiar') }
+  }
+
   async function eliminar() {
     if (!actual || !confirm(`¿Eliminar el perfil «${actual.nombre}»?`)) return
     try { await api(`/roles/${actual.id}`, { method: 'DELETE' }); await cargar(NUEVO) } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo eliminar') }
@@ -105,6 +119,20 @@ export default function Perfiles() {
             <div className="mt-5"><Aviso tipo="info">Gerencia tiene acceso total: ve y hace todo, valida, administra usuarios y perfiles, y no tiene límite por empresa. Este perfil no se puede modificar.</Aviso></div>
           ) : (
             <>
+              {actual && (
+                <div className="mt-5 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-marino-950">Consultar Tesorería (flujo de efectivo y cruces)</p>
+                    <p className="text-xs leading-4 text-slate-500">Solo lectura: Ingresos y egresos, Bancos, Préstamos y Por cobrar y pagar. Es lo que necesita para ver el flujo de efectivo y los cruces con Contabilidad. Rige al instante.</p>
+                    {sinGuardar && <p className="mt-1 text-xs text-amber-700">Guarde primero los cambios de la tabla para usar el interruptor.</p>}
+                  </div>
+                  <button type="button" role="switch" aria-checked={!!actual.consulta_tesoreria} aria-label="Consultar Tesorería" disabled={sinGuardar} onClick={() => void consultaTesoreria(!actual.consulta_tesoreria)}
+                    className={cn('relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50', actual.consulta_tesoreria ? 'bg-azul-600' : 'bg-slate-300')}>
+                    <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform', actual.consulta_tesoreria && 'translate-x-5')} />
+                  </button>
+                  <span className="w-16 text-sm font-semibold text-marino-950">{actual.consulta_tesoreria ? 'Activado' : 'Apagado'}</span>
+                </div>
+              )}
               <div className="mt-5 overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-50 text-xs text-slate-600">

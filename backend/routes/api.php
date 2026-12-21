@@ -51,6 +51,7 @@ Route::middleware(['auth:api', 'sesion'])->group(function () {
         Route::get('roles', [RolController::class, 'index']);
         Route::post('roles', [RolController::class, 'store']);
         Route::put('roles/{rol}', [RolController::class, 'update'])->whereNumber('rol');
+        Route::put('roles/{rol}/consulta-tesoreria', [RolController::class, 'consultaTesoreria'])->whereNumber('rol');
         Route::delete('roles/{rol}', [RolController::class, 'destroy'])->whereNumber('rol');
         Route::get('auditoria', [AuditoriaController::class, 'index']);
         Route::get('auditoria/verificar', [AuditoriaController::class, 'verificar']);

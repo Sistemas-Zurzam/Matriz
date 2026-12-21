@@ -140,7 +140,7 @@ export function Ficha({ eyebrow, titulo, subtitulo, def, fila: inicial, empresas
       {def.valida && puedeValidar && estado === 'Validado' && <Boton disabled={ocupado} onClick={() => void ejecutar('cerrar')}><Lock size={15} className="mr-1.5 inline" />Cerrar</Boton>}
     </>}>
       <div className="mb-4 hidden border-b border-slate-200 pb-2 text-xs text-slate-600 print:block">
-        Grupo Zurzam · Matriz de gestión y control — {eyebrow}: {titulo}. Generado el {new Date().toLocaleDateString('es-PE')} por {user?.name}. Estado: {fila.estado}.
+        Gestión Zurzam — {eyebrow}: {titulo}. Generado el {new Date().toLocaleDateString('es-PE')} por {user?.name}. Estado: {fila.estado}.
       </div>
       {def.valida && (
         <div className={`mb-6 rounded-lg border px-4 py-3 ${validado ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-200 bg-slate-50'}`}>
