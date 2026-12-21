@@ -2,6 +2,7 @@
 
 namespace App\Reportes;
 
+use App\Contabilidad\EstadoResultados;
 use App\Inteligencia\Recomendaciones;
 use App\Models\Empresa;
 use App\Models\User;
@@ -14,7 +15,7 @@ final class InformeEjecutivo
 {
     private const MAX_FILAS = 5;
 
-    public function __construct(private readonly CatalogoReportes $catalogo, private readonly Recomendaciones $recomendaciones) {}
+    public function __construct(private readonly CatalogoReportes $catalogo, private readonly Recomendaciones $recomendaciones, private readonly EstadoResultados $resultados) {}
 
     public function permitido(User $u): bool
     {
@@ -32,7 +33,7 @@ final class InformeEjecutivo
 
         if ($this->catalogo->visibles($u, 'financiero')) {
             $f = $this->catalogo->generar($u, 'financiero', $periodo, $empresa);
-            $secciones['financiero'] = $this->financiero($f);
+            $secciones['financiero'] = $this->financiero($f, $this->resultados->generar($u, $periodo, $empresa)['grupo']);
             $avisos = array_merge($avisos, $f['avisos']);
         }
         if ($this->catalogo->visibles($u, 'riesgos')) {
@@ -63,17 +64,24 @@ final class InformeEjecutivo
             'nota' => 'Cifras tomadas de los registros del sistema. Las tasas, normas y criterios tributarios los valida el Contador.'];
     }
 
-    /** Totales solo de las empresas con datos: las que no tienen se cuentan aparte y no suman cero. */
-    private function financiero(array $f): array
+    /**
+     * Cifras del grupo con las ventas entre empresas ya eliminadas, como en Rentabilidad. Con una sola empresa, las de esa empresa.
+     * Las empresas sin datos se cuentan aparte y no suman cero.
+     *
+     * @param  array{estado: string, valores: array<string, float>}|null  $grupo
+     */
+    private function financiero(array $f, ?array $grupo): array
     {
         $con = array_values(array_filter($f['filas'], fn ($x) => $x['estado'] !== 'Sin datos' && $x['ingresos'] !== null));
         $suma = fn (string $k) => $con ? round(array_sum(array_map(fn ($x) => (float) ($x[$k] ?? 0), $con)), 2) : null;
-        $ingresos = $suma('ingresos');
+        $valor = fn (string $k) => $con ? ($grupo ? round((float) ($grupo['valores'][$k] ?? 0), 2) : $suma($k)) : null;
+        $ingresos = $valor('ingresos');
+        $neta = $valor('utilidad_neta');
 
         return [
             'empresas' => count($f['filas']), 'con_datos' => count($con), 'preliminares' => count(array_filter($con, fn ($x) => $x['estado'] === 'Preliminar')),
-            'ingresos' => $ingresos, 'utilidad_operativa' => $suma('utilidad_operativa'), 'utilidad_neta' => $suma('utilidad_neta'),
-            'margen_neto' => ($ingresos && $ingresos > 0) ? round($suma('utilidad_neta') / $ingresos * 100, 1) : null,
+            'ingresos' => $ingresos, 'utilidad_operativa' => $valor('utilidad_operativa'), 'utilidad_neta' => $neta,
+            'margen_neto' => ($ingresos && $ingresos > 0) ? round($neta / $ingresos * 100, 1) : null, 'eliminado' => (bool) $grupo,
             'detalle' => array_map(fn ($x) => ['empresa' => $x['empresa'], 'ingresos' => $x['ingresos'], 'utilidad_neta' => $x['utilidad_neta'], 'estado' => $x['estado']], $f['filas']),
         ];
     }

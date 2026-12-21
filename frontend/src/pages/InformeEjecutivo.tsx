@@ -10,7 +10,7 @@ import iconoEmpresa from '@/assets/icons/empresa.svg'
 interface Informe {
   periodo: string; empresa: string; generado: string; responsable: string; nota: string; avisos: string[]
   secciones: {
-    financiero?: { empresas: number; con_datos: number; preliminares: number; ingresos: number | null; utilidad_operativa: number | null; utilidad_neta: number | null; margen_neto: number | null; detalle: { empresa: string; ingresos: number | null; utilidad_neta: number | null; estado: string }[] }
+    financiero?: { empresas: number; con_datos: number; preliminares: number; ingresos: number | null; utilidad_operativa: number | null; utilidad_neta: number | null; margen_neto: number | null; eliminado: boolean; detalle: { empresa: string; ingresos: number | null; utilidad_neta: number | null; estado: string }[] }
     riesgos?: { total: number; por_nivel: Record<string, number>; principales: { riesgo: string; empresa: string | null; nivel: string; responsable: string | null; limite: string | null }[] }
     planes?: { total: number; por_estado: Record<string, number>; vencidos: number }
     obligaciones?: { total: number; vencidas: number; proximas: { fecha: string; dias: number; obligacion: string; empresa: string | null; importe: number | null }[] }
@@ -84,12 +84,12 @@ export default function InformeEjecutivo() {
           {s.financiero && (
             <Tarjeta titulo="Resultados del periodo" subtitulo={`${s.financiero.con_datos} de ${s.financiero.empresas} empresas con datos${s.financiero.preliminares ? ` · ${s.financiero.preliminares} preliminares` : ''}`}>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <Dato titulo="Ingresos" valor={vacio(s.financiero.ingresos, importe)} />
+                <Dato titulo="Ingresos" valor={vacio(s.financiero.ingresos, importe)} nota={s.financiero.eliminado ? 'Sin ventas entre empresas del grupo' : undefined} />
                 <Dato titulo="Utilidad operativa" valor={vacio(s.financiero.utilidad_operativa, importe)} />
                 <Dato titulo="Utilidad neta" valor={vacio(s.financiero.utilidad_neta, importe)} />
-                <Dato titulo="Margen neto" valor={vacio(s.financiero.margen_neto, (n) => `${n.toFixed(1)}%`)} nota="Sobre las empresas con datos" />
+                <Dato titulo="Margen neto" valor={vacio(s.financiero.margen_neto, (n) => `${n.toFixed(1)}%`)} nota="Sobre los ingresos del grupo" />
               </div>
-              <Tabla cols={['Empresa', 'Ingresos', 'Utilidad neta', 'Estado']} filas={s.financiero.detalle.map((e) => [e.empresa, vacio(e.ingresos, importe), vacio(e.utilidad_neta, importe), <Chip key="e" valor={e.estado} />])} />
+              <Tabla cols={['Empresa', 'Ingresos propios', 'Utilidad neta', 'Estado']} filas={s.financiero.detalle.map((e) => [e.empresa, vacio(e.ingresos, importe), vacio(e.utilidad_neta, importe), <Chip key="e" valor={e.estado} />])} />
             </Tarjeta>
           )}
 
