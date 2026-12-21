@@ -148,7 +148,7 @@ class ImportacionTest extends TestCase
     public function test_esquema_depende_del_rol(): void
     {
         $r = $this->como('rrhh')->getJson('/api/esquema')->assertOk();
-        $this->assertSame(['empresas', 'personas', 'socios', 'marcas', 'catalogos', 'dotacion', 'rh-obligaciones'], array_keys($r->json()));
+        $this->assertSame(['empresas', 'personas', 'socios', 'marcas', 'catalogos', 'dotacion', 'rh-indicadores', 'rh-obligaciones'], array_keys($r->json()));
         $this->assertNotContains('crear', $r->json('empresas.acciones'));
         $this->assertContains('crear', $r->json('dotacion.acciones'));
         $tipo = collect($r->json('dotacion.campos'))->keyBy('clave');

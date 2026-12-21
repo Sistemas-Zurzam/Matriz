@@ -1,4 +1,4 @@
-import { ClipboardList, Lightbulb, Calculator, ShieldAlert, Workflow, Gavel, ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma, Percent } from 'lucide-react'
+import { ClipboardList, Lightbulb, UserMinus, Calculator, ShieldAlert, Workflow, Gavel, ChartPie, LayoutDashboard, ArrowLeftRight, Building2, CircleDollarSign, FileSpreadsheet, FileText, Landmark, ScrollText, ShieldCheck, TrendingUp, UserCog, Users, type LucideIcon, KeyRound, Vault, WalletCards, ChartColumn, Waves, SearchCheck, Hourglass, Scale, BellRing, Receipt, ChevronDown, Moon, Sun, CalendarDays, ListChecks, BookOpenCheck, Sigma, Percent } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BarraSuperiorMovil, MenuInferiorMovil, type TabMovil } from '@/components/NavegacionMovil'
@@ -25,6 +25,7 @@ const ICONOS: Record<string, LucideIcon> = {
   'transferencias-internas': ArrowLeftRight,
   dotacion: Users,
   'rh-obligaciones': ShieldCheck,
+  'rh-indicadores': UserMinus,
   'contab-resultados': BookOpenCheck,
   'contab-balances': Sigma,
   'plan-cuentas': ListChecks,
@@ -42,7 +43,7 @@ const SECCIONES = [
   { titulo: 'Tesorería', recursos: ['cuentas', 'bancos', 'deudas', 'cobros-pagos', 'flujos', 'transferencias-internas'] },
   { titulo: 'Contabilidad', recursos: ['contab-resultados', 'contab-balances', 'plan-cuentas'] },
   { titulo: 'Planeamiento tributario', recursos: ['tributos', 'oportunidades-tributarias', 'reglas-tributarias', 'recomendaciones-tributarias'] },
-  { titulo: 'Recursos humanos', recursos: ['dotacion', 'rh-obligaciones'] },
+  { titulo: 'Recursos humanos', recursos: ['dotacion', 'rh-obligaciones', 'rh-indicadores'] },
   { titulo: 'Legal y contingencias', recursos: ['legal'] },
   { titulo: 'Operaciones vinculadas', recursos: ['operaciones-vinculadas'] },
   { titulo: 'Presupuestos y simulación', recursos: ['presupuestos'] },
