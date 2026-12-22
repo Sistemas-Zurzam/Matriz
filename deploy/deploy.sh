@@ -1,20 +1,42 @@
 #!/usr/bin/env bash
 #
-# Despliegue de Matriz en https://uat.zurzam.com (droplet ERP-ZURZAM, Apache + mod_php).
+# Despliegue de Matriz en el droplet ERP-ZURZAM (Apache + mod_php). El entorno sale
+# del nombre con que esta instalado el script:
+#   deploy-matriz-gestion -> rama main en /var/www/gestion (https://gestion.zurzam.com)
+#   deploy-matriz-uat     -> rama dev  en /var/www/Matriz  (https://uat.zurzam.com)
+#
 # Lo ejecuta Jenkins por SSH (ver Jenkinsfile):
-#   sudo flock -w 1800 /var/lock/matriz-uat.lock /usr/local/sbin/deploy-matriz-uat <sha> <tar del frontend>
+#   sudo flock -w 1800 /var/lock/matriz-<entorno>.lock /usr/local/sbin/deploy-matriz-<entorno> <sha> <tar del frontend>
 #
 # Instalacion inicial en el servidor:
-#   install -o root -g root -m 750 /var/www/Matriz/deploy/deploy-uat.sh /usr/local/sbin/deploy-matriz-uat
+#   install -o root -g root -m 750 deploy/deploy.sh /usr/local/sbin/deploy-matriz-gestion
+#   install -o root -g root -m 750 deploy/deploy.sh /usr/local/sbin/deploy-matriz-uat
 
 set -Eeuo pipefail
 
-readonly DEPLOY_ROOT="/var/www/Matriz"
+readonly SCRIPT_NAME="$(basename "$0")"
+
+case "${SCRIPT_NAME}" in
+  deploy-matriz-gestion)
+    readonly DEPLOY_ROOT="/var/www/gestion"
+    readonly BRANCH="main"
+    readonly DOMAIN="gestion.zurzam.com"
+    ;;
+  deploy-matriz-uat)
+    readonly DEPLOY_ROOT="/var/www/Matriz"
+    readonly BRANCH="dev"
+    readonly DOMAIN="uat.zurzam.com"
+    ;;
+  *)
+    echo "Entorno desconocido para ${SCRIPT_NAME}: instalar como deploy-matriz-gestion o deploy-matriz-uat." >&2
+    exit 1
+    ;;
+esac
+
 readonly BACKEND_ROOT="${DEPLOY_ROOT}/backend"
 readonly FRONTEND_ROOT="${DEPLOY_ROOT}/frontend"
 readonly DIST_NEXT="${FRONTEND_ROOT}/.dist-next"
 readonly DIST_PREV="${FRONTEND_ROOT}/.dist-prev"
-readonly DOMAIN="uat.zurzam.com"
 readonly RELEASE_SHA="${1:-}"
 readonly RELEASE_ARCHIVE="${2:-}"
 
@@ -49,11 +71,11 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   exit 1
 fi
 
-git fetch origin main
+git fetch origin "${BRANCH}"
 git cat-file -e "${RELEASE_SHA}^{commit}"
 
-if ! git merge-base --is-ancestor "${RELEASE_SHA}" origin/main; then
-  echo "El commit solicitado no pertenece a origin/main." >&2
+if ! git merge-base --is-ancestor "${RELEASE_SHA}" "origin/${BRANCH}"; then
+  echo "El commit solicitado no pertenece a origin/${BRANCH}." >&2
   exit 1
 fi
 
@@ -83,8 +105,14 @@ php artisan down --retry=60
 maintenance_enabled=1
 
 cd "${DEPLOY_ROOT}"
-git checkout main
-git merge --ff-only "${RELEASE_SHA}"
+if git show-ref --verify --quiet "refs/heads/${BRANCH}"; then
+  git checkout "${BRANCH}"
+  git merge --ff-only "${RELEASE_SHA}"
+else
+  # Primera vez en esta rama (p. ej. /var/www/Matriz al pasar de main a dev).
+  git checkout -b "${BRANCH}" "${RELEASE_SHA}"
+  git branch --set-upstream-to="origin/${BRANCH}" "${BRANCH}"
+fi
 
 cd "${BACKEND_ROOT}"
 COMPOSER_ALLOW_SUPERUSER=1 composer install \
@@ -148,9 +176,9 @@ fi
 
 # La version nueva del script queda instalada para el siguiente despliegue.
 install -o root -g root -m 750 \
-  "${DEPLOY_ROOT}/deploy/deploy-uat.sh" \
-  /usr/local/sbin/deploy-matriz-uat
+  "${DEPLOY_ROOT}/deploy/deploy.sh" \
+  "/usr/local/sbin/${SCRIPT_NAME}"
 
 rm -f -- "${RELEASE_ARCHIVE}"
 
-echo "Matriz desplegada en ${RELEASE_SHA} (https://${DOMAIN})."
+echo "Matriz (${BRANCH}) desplegada en ${RELEASE_SHA} (https://${DOMAIN})."

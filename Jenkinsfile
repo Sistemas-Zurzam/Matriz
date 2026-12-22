@@ -51,8 +51,12 @@ pipeline {
             }
         }
 
-        stage('Desplegar UAT') {
-            when { branch 'main' }
+        stage('Desplegar') {
+            // main -> /var/www/gestion (gestion.zurzam.com); dev -> /var/www/Matriz (uat.zurzam.com).
+            when { anyOf { branch 'main'; branch 'dev' } }
+            environment {
+                DEPLOY_ENV = "${env.BRANCH_NAME == 'main' ? 'gestion' : 'uat'}"
+            }
             steps {
                 // Matriz vive en el mismo droplet que el ERP: se usan sus credenciales SSH.
                 withCredentials([
@@ -73,13 +77,13 @@ pipeline {
                           -o BatchMode=yes -o StrictHostKeyChecking=yes \
                           -o UserKnownHostsFile="$KNOWN_HOSTS_FILE" \
                           frontend-dist.tar.gz \
-                          "$SSH_USER@$SSH_HOST:/tmp/matriz-frontend-${GIT_COMMIT}.tar.gz"
+                          "$SSH_USER@$SSH_HOST:/tmp/matriz-frontend-${DEPLOY_ENV}-${GIT_COMMIT}.tar.gz"
 
                         ssh -i "$SSH_KEY" -p "$SSH_PORT" \
                           -o BatchMode=yes -o StrictHostKeyChecking=yes \
                           -o UserKnownHostsFile="$KNOWN_HOSTS_FILE" \
                           "$SSH_USER@$SSH_HOST" \
-                          "sudo flock -w 1800 /var/lock/matriz-uat.lock /usr/local/sbin/deploy-matriz-uat '${GIT_COMMIT}' '/tmp/matriz-frontend-${GIT_COMMIT}.tar.gz'"
+                          "sudo flock -w 1800 /var/lock/matriz-${DEPLOY_ENV}.lock /usr/local/sbin/deploy-matriz-${DEPLOY_ENV} '${GIT_COMMIT}' '/tmp/matriz-frontend-${DEPLOY_ENV}-${GIT_COMMIT}.tar.gz'"
                     '''
                 }
             }
